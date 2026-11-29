@@ -34,7 +34,23 @@ function rcEmo(id, k, nick) {
   if (m.emo && now - m.emo.t0 < Math.min(RC_EMO_GAP, e.dur * 1000) * .9) return false; // too often: the last one plays on
   m.emo = { k, t0: now, dur: e.dur };
   if (id !== myId() && typeof LVS !== 'undefined') LVS.tone(1320, 1568, .12, .05, 'triangle');
+  rcCheerCheck(id, k, now);
   return true;
+}
+/* 원정대 응원: two or more anglers make the same move within 4 seconds — the whole deck cheers (a burst of light, the
+   word in the middle, everyone on the deck joins the move). Only the picture and the sound; the damage is the server's. */
+const RC_CHEER_WIN = 4000;
+function rcCheerCheck(id, k, now) {
+  RCW.emos = (RCW.emos || []).filter(x => now - x.t < RC_CHEER_WIN && x.id !== id); RCW.emos.push({ id, k, t: now });
+  const who = new Set(RCW.emos.filter(x => x.k === k).map(x => x.id)), n = who.size;
+  if (n < 2) return;
+  const c = RCW.cheer; if (c && c.k === k && now - c.t0 < 2600 && c.n >= n) return;
+  RCW.cheer = { k, n, t0: now, sparks: [...Array(26)].map((_, i) => ({ a: i / 26 * 6.283 + Math.random() * .2, v: .5 + Math.random() * .7, s: 2 + Math.random() * 3 })) };
+  RCW.cheers = (RCW.cheers || 0) + 1;
+  // everyone else on the deck joins in
+  const e = typeof EMO_BY !== 'undefined' && EMO_BY[k];
+  if (e) for (const m of RCW.m.values()) if (!who.has(m.id) && !m.gone && !(m.emo && now - m.emo.t0 < e.dur * 1000)) m.emo = { k, t0: now, dur: e.dur, join: true };
+  if (typeof LVS !== 'undefined') { LVS.play('rare'); LVS.buzz([25, 40, 25, 40, 60]); }
 }
 // the moves I own (waving is free), as small buttons by the strike button
 function rdEmoBarHTML() {
@@ -50,7 +66,7 @@ function rdEmo(k) {
   if (typeof LVS !== 'undefined') LVS.buzz(12);
   if (typeof RD !== 'undefined' && RD.room) RD.room.send('emo', { a: myId(), n: S.me && S.me.nick, k });
 }
-function rcReset() { RCW.m.clear(); RCW.combo = null; RCW.flash = 0; RCW.last = []; }
+function rcReset() { RCW.m.clear(); RCW.combo = null; RCW.flash = 0; RCW.last = []; RCW.emos = []; RCW.cheer = null; }
 // someone struck: rear back, flash the line, the damage over the head, maybe a combo
 function rcHit(id, dmg, crit, nick) {
   const now = performance.now();
@@ -130,6 +146,20 @@ function rcDraw(g, W, H, T, now, mx, my, st) {
   if (L.extra) { g.font = '600 12px "IBM Plex Sans KR", system-ui, sans-serif'; g.textAlign = 'right'; g.fillStyle = 'rgba(227,243,255,.75)'; g.fillText('+' + L.extra, W - 14, L.foot - 6); }
   // 합동 챔질: a flash and a big word in the middle
   if (RCW.flash > 0) { g.fillStyle = `rgba(227,243,255,${RCW.flash * .18})`; g.fillRect(0, 0, W, H); RCW.flash = Math.max(0, RCW.flash - .05); }
+  // 원정대 응원: rings and sparks from the middle of the deck, the word above
+  const ch = RCW.cheer; if (ch && now - ch.t0 < 2600 && !won) {
+    const a = (now - ch.t0) / 2600, cx = W / 2, cy = L.foot - (W < 640 ? 90 : 120);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const r = (a * 1.6 - i * .18) * Math.max(W, H) * .5; if (r <= 0) continue; g.globalAlpha = Math.max(0, .5 - a * .5 - i * .1); g.strokeStyle = '#7CC4FF'; g.lineWidth = 6 - i * 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.stroke(); }
+    if (!reduce) for (const p of ch.sparks) { const d = a * p.v * Math.min(W, H) * .7, x = cx + Math.cos(p.a) * d, y = cy + Math.sin(p.a) * d * .7 + a * a * 120; g.globalAlpha = Math.max(0, 1 - a * 1.2); g.fillStyle = p.s > 3.5 ? '#FFFFFF' : '#E3F3FF'; g.beginPath(); g.arc(x, y, p.s, 0, 6.283); g.fill(); }
+    g.restore();
+    const s = 1 + .35 * Math.max(0, 1 - a * 6);
+    g.save(); g.translate(W / 2, H * (on ? .36 : .3)); g.scale(s, s); g.globalAlpha = Math.min(1, (1 - a) * 3); g.textAlign = 'center';
+    g.font = `italic 800 ${W < 640 ? 28 : 40}px "Chakra Petch", "IBM Plex Sans KR", system-ui, sans-serif`; g.fillStyle = '#E3F3FF'; g.shadowColor = '#3989D2'; g.shadowBlur = 28;
+    g.fillText(t('rd_cheer', { n: ch.n }), 0, 0);
+    g.font = `600 ${W < 640 ? 13 : 15}px "IBM Plex Sans KR", system-ui, sans-serif`; g.shadowBlur = 8; g.fillStyle = '#FFFFFF'; g.fillText(t('rd_cheer_sub', { m: typeof emoName === 'function' ? emoName(ch.k) : ch.k }), 0, W < 640 ? 24 : 32);
+    g.restore();
+  }
   const cb = RCW.combo; if (cb && now - cb.t0 < 1500 && on) {
     const a = (now - cb.t0) / 1500, s = 1 + .25 * Math.max(0, 1 - a * 5);
     g.save(); g.translate(W / 2, H * .25); g.scale(s, s); g.globalAlpha = 1 - a * a; g.textAlign = 'center';

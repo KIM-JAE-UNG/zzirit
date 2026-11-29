@@ -82,6 +82,7 @@ VIEWS.home = {
         </div>
       </section>
 
+      ${tpCardHTML()}
       ${raidCardHTML()}
       ${liveTeaserHTML()}
       ${msCardHTML()}

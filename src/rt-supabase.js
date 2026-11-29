@@ -253,7 +253,15 @@
     turfClaim: () => zpRpc('live_turf_claim'),
     void: (wk, uid, on) => zpRpc('live_void', { p_wk: wk, p_acct: uid, p_void: on !== false })
   };
-  window.APP_AUTH = { sb, session, acct, link, news, review, admin, ids, push, chat, dm, rt, account, board, zp, live: liveGame, error: () => authErr };
+  // 0031: 출조 약속 (fishing trips with friends)
+  const trip = {
+    make: (day, place, lat, lon, fresh, rg, note) => zpRpc('trip_new', { p_day: day, p_place: place, p_lat: lat, p_lon: lon, p_fresh: !!fresh, p_rg: rg || null, p_note: note || '' }),
+    get: code => zpRpc('trip_get', { p_code: code }),
+    answer: (code, ans) => zpRpc('trip_answer', { p_code: code, p_ans: ans }),
+    mine: () => zpRpc('trip_mine'),
+    cancel: code => zpRpc('trip_cancel', { p_code: code })
+  };
+  window.APP_AUTH = { sb, session, acct, link, news, review, admin, ids, push, chat, dm, rt, account, board, zp, live: liveGame, trip, error: () => authErr };
 
   /* ---- document paths → tables ---- */
   function route(path) {

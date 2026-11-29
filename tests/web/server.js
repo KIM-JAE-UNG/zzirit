@@ -4,7 +4,8 @@ const LIB = p => require.resolve(p, { paths: [require('path').join(__dirname, '.
 const ROOT = path.resolve(__dirname, '..', '..'), LEAFLET = LIB('leaflet/dist/leaflet.js');
 let ver = 1; const events = []; const STATS = { photoSelects: 0 };
 const T = { anglers: {}, photos: {}, labels: {}, orders: {}, suggest: {}, admin_docs: {}, spots: {}, board: {}, teams: {}, news: {}, points: {}, reviews: {}, chat: {}, dm: {} };
-const FEATURES = { del: true, wd: true, zp: true, live: true };
+const FEATURES = { del: true, wd: true, zp: true, live: true, trip: true };
+const TRIPS = {}, TRIPLOG = []; // 출조 약속 (0031)
 // live chat: the open chat and 1:1 between friends (the same rules as private.chat_guard / dm_guard), mutes, rate limits
 let seq = 100; const MUTES = {}; const RATE = {};
 function tryOk(k, max, ms) { const now = Date.now(); const a = (RATE[k] || []).filter(x => now - x < ms); if (a.length >= max) { RATE[k] = a; return false; } a.push(now); RATE[k] = a; return true; }
@@ -347,6 +348,47 @@ http.createServer(async (req, res) => {
       delete ZPS.wal[me]; delete ZPS.owned[me]; delete ZPS.runs[me]; ZPS.led = ZPS.led.filter(x => x.acct !== me); for (const [k, x] of Object.entries(ZPS.scores)) if (x.acct === me) delete ZPS.scores[k];
       return send({ data: { ok: true } });
     }
+    // 0031: 출조 약속 (the same rules as the SQL; FEATURES.trip=0 plays a server without it)
+    if (/^trip_/.test(q.name)) {
+      const err = m => send({ error: { code: 'P0001', message: m } });
+      if (FEATURES.trip === false) return send({ error: { code: 'PGRST202', message: 'Could not find the function public.' + q.name + ' in the schema cache' } });
+      if (!uid) return err('not_signed_in');
+      const me = acct(uid), A = q.args || {}, today = lvDay(), addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+      const code = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
+      const clean = (v, n) => String(v || '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+      const linky = v => /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|kr|io|me|ly|gg|co|app|link|xyz)(\W|$))/i.test(v) || /\d[\d\s.-]{7,}\d/.test(v);
+      const card = c => { const t = TRIPS[c]; if (!t) return null; const who = t.who.slice().sort((x, y) => (y.a === t.host) - (x.a === t.host) || x.at - y.at).slice(0, 60);
+        return { code: t.code, host: t.host, day: t.day, place: t.place, lat: t.lat, lon: t.lon, fresh: t.fresh, rg: t.rg, note: t.note, gone: t.gone, today, mine: t.host === me,
+          me: (t.who.find(w => w.a === me) || {}).k || null, y: t.who.filter(w => w.k === 'y').length, who: who.map(w => ({ a: w.a, k: w.k })) }; };
+      if (q.name === 'trip_new') {
+        if (!zpNick(me)) return send({ data: { err: 'no_profile' } });
+        const day = String(A.p_day || ''); if (!/^\d{4}-\d\d-\d\d$/.test(day) || day < today || day > addD(today, 30)) return send({ data: { err: 'bad_day' } });
+        const place = clean(A.p_place, 30), note = clean(A.p_note, 80); if (!place) return send({ data: { err: 'bad_place' } });
+        if (linky(place + ' ' + note)) return send({ data: { err: 'no_links' } });
+        const mineT = Object.values(TRIPS).filter(t => t.host === me);
+        if (mineT.filter(t => Date.now() - t.made < 864e5).length >= 10) return send({ data: { err: 'slow' } });
+        if (mineT.filter(t => !t.gone && t.day >= today).length >= 8) return send({ data: { err: 'too_many' } });
+        const AL = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c; do { c = ''; for (let i = 0; i < 7; i++) c += AL[Math.floor(Math.random() * 31)]; } while (TRIPS[c]);
+        const geo = A.p_lat != null && A.p_lon != null && Math.abs(A.p_lat) <= 85 && Math.abs(A.p_lon) <= 180;
+        TRIPS[c] = { code: c, host: me, day, place, note, lat: geo ? Math.round(A.p_lat * 10) / 10 : null, lon: geo ? Math.round(A.p_lon * 10) / 10 : null, fresh: !!A.p_fresh, rg: /^[A-Z]{2}$/.test(A.p_rg || '') ? A.p_rg : null, gone: false, made: Date.now(), who: [{ a: me, k: 'y', at: Date.now() }] };
+        TRIPLOG.push({ name: q.name, args: A });
+        return send({ data: card(c) });
+      }
+      if (q.name === 'trip_get') return send({ data: card(code(A.p_code)) || { err: 'none' } });
+      if (q.name === 'trip_answer') {
+        const c = code(A.p_code), t = TRIPS[c]; if (!t) return send({ data: { err: 'none' } });
+        if (t.gone) return send({ data: { err: 'gone' } }); if (t.day < today) return send({ data: { err: 'past' } });
+        if (!['y', 'm', 'n'].includes(A.p_ans)) return err('bad_input');
+        if (t.host === me) return send({ data: { err: 'host' } }); if (!zpNick(me)) return send({ data: { err: 'no_profile' } });
+        const w = t.who.find(x => x.a === me);
+        if (A.p_ans === 'y' && !(w && w.k === 'y') && t.who.filter(x => x.k === 'y').length >= 30) return send({ data: { err: 'full' } });
+        if (w) { if (w.k !== A.p_ans) { w.k = A.p_ans; w.at = Date.now(); } } else t.who.push({ a: me, k: A.p_ans, at: Date.now() });
+        return send({ data: card(c) });
+      }
+      if (q.name === 'trip_mine') return send({ data: { today, trips: Object.values(TRIPS).filter(t => !t.gone && t.day >= addD(today, -3) && t.who.some(w => w.a === me && w.k !== 'n')).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.made - b.made)).slice(0, 12).map(t => card(t.code)) } });
+      if (q.name === 'trip_cancel') { const t = TRIPS[code(A.p_code)]; if (!t || t.host !== me) return send({ data: { err: 'none' } }); t.gone = true; return send({ data: { ok: true } }); }
+      return err('bad_input');
+    }
     if (/^live_/.test(q.name)) {
       const err = m => send({ error: { code: 'P0001', message: m } });
       if (!FEATURES.live) return send({ error: { code: 'PGRST202', message: 'Could not find the function public.' + q.name + ' in the schema cache' } });
@@ -678,6 +720,7 @@ http.createServer(async (req, res) => {
   if (u.pathname === '/__sb/live_seed') { const q = await body(req); const wk = zpAddDays(zpWeek(), q.weeksAgo ? -7 * q.weeksAgo : 0); for (const r of q.rows || []) LVS.catches.push({ id: ++LVS.seq, acct: r.acct, sp: r.sp || 'kurodai', cm: r.cm || 40, tier: 4, big: false, score: r.score, pts: 12, onsite: true, anon: !!r.anon, gx: r.gx != null ? r.gx : 1, gy: r.gy != null ? r.gy : 1, wk, at: r.now ? Date.now() : Date.now() - 864e5 * 8 }); return send({ ok: true, wk }); }
   if (u.pathname === '/__sb/live_dex') { const q = await body(req); const dx = LVS.dex[q.acct] || (LVS.dex[q.acct] = {}); for (const sp of q.sps || []) dx[sp] = { n: 1, best: 30 }; return send({ ok: true }); }
   if (u.pathname === '/__sb/live_cfg') { const q = await body(req); Object.assign(LVS.cfg, q.cfg || {}); if (q.raid) Object.assign(lvRaid().cfg, q.raid); if (q.raidReset) { lvRaid().list = {}; lvRaid().hits = {}; } if (q.raidHp != null) { for (const r of Object.values(lvRaid().list)) if (!r.beaten) r.hp = Math.min(r.hp, q.raidHp); } if (q.weeksBack) for (const c of LVS.catches) c.wk = zpAddDays(c.wk, -7 * q.weeksBack); if (q.reset) { LVS.casts = {}; LVS.days = {}; LVS.catches = []; LVS.dex = {}; LVS.settled = {}; } if (q.streak) for (const [a, x] of Object.entries(q.streak)) LVS.streak[a] = x; return send({ cfg: LVS.cfg, n: LVS.catches.length, casts: LVS.casts }); }
+  if (u.pathname === '/__sb/trips') { const q = await body(req); if (q.shift) for (const t of Object.values(TRIPS)) if (!q.code || t.code === q.code) t.day = new Date(Date.parse(t.day + 'T00:00:00Z') + q.shift * 864e5).toISOString().slice(0, 10); return send({ TRIPS, TRIPLOG }); }
   if (u.pathname === '/__sb/feature') { for (const [k, v] of u.searchParams) FEATURES[k] = v === '1'; return send(FEATURES); }
   if (u.pathname === '/__sb/dump') return send({ T, admins: [...admins], links, STATS, PUSH, PUSHLOG, PUSHPREFS, logins: Object.keys(logins), MUTES, RTSTATS, ZPS, RT: Object.fromEntries(Object.entries(RT).map(([k, m]) => [k, [...m.values()].map(x => x.key)])) });
   if (u.pathname === '/__sb/config') { const q = await body(req); const g = T.admin_docs.config || (T.admin_docs.config = { id: 'config', data: {} }); g.data = Object.assign({}, g.data, q); push('admin_docs', 'UPDATE', g, { id: 'config' }); return send({ ok: true }); }

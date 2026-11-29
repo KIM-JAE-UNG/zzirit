@@ -126,7 +126,7 @@ function plDetailHTML(c) {
       <div class="fs-say"><p class="fs-verdict lvl-${s.level || 'none'}">${esc(say.title)}</p>${say.why ? `<p class="fs-why">${esc(say.why)}</p>` : ''}</div></div>
     <ul class="fs-tiles">${tile('wind', 'fs_t_wind', fsWind(dd))}${tile('wave', 'fs_t_wave', fsWave(dd))}${tile('cloud', 'fs_t_sky', sky)}${tile('moon', 'fs_tide', tide)}</ul>
     <div class="fs-rows">${hrs}${fish}</div>
-    <div class="actions pl-acts"><button class="btn btn-primary" data-plshare>${icon('share')}${t('pl_share')}</button>${s.go !== 'bad' ? `<button class="btn btn-line" data-plics>${icon('clock')}${t('pl_ics')}</button>` : ''}</div>
+    <div class="actions pl-acts">${typeof tpOn === 'function' && tpOn() && s.go !== 'bad' ? `<button class="btn btn-primary" data-tpnew>${icon('users')}${t('tp_make')}</button>` : ''}<button class="btn ${typeof tpOn === 'function' && tpOn() && s.go !== 'bad' ? 'btn-line' : 'btn-primary'}" data-plshare>${icon('share')}${t('pl_share')}</button>${s.go !== 'bad' ? `<button class="btn btn-line" data-plics>${icon('clock')}${t('pl_ics')}</button>` : ''}</div>
   </section>`;
 }
 function plSelCell() {

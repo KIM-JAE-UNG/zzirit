@@ -2465,6 +2465,107 @@ body[data-route="live"] #main { padding-left: 0; padding-right: 0; }
   .tf-big b { font-size: 34px; }
 }
 
+/* ===== 출조 약속 (trip.js) ===== */
+.tp-card { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: center; border-radius: 22px; padding: 22px; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 120% at 100% 0%, #3989D2 0%, #123A7A 45%, #0B1730 80%, #050A13 100%); }
+.tp-card::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: repeating-linear-gradient(180deg, rgba(124,196,255,.14) 0 2px, transparent 2px 16px); pointer-events: none; }
+.tp-card.is-today { box-shadow: 0 0 0 2px var(--spark), 0 12px 40px rgba(57,137,210,.35); }
+.tp-c-txt { position: relative; z-index: 1; min-width: 0; }
+.tp-c-eye { display: flex; align-items: center; gap: 6px; font: 600 12.5px/1.2 var(--f-disp); letter-spacing: .08em; text-transform: uppercase; color: var(--spark-2); }
+.tp-c-d { margin-left: 4px; padding: 3px 9px; border-radius: 99px; background: var(--spark); color: var(--night); font: 700 12.5px/1 var(--f-disp); letter-spacing: .02em; }
+.tp-card h2 { font-size: 24px; margin: 6px 0 2px; color: #fff; }
+.tp-c-place { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.88); margin: 0 0 6px; overflow-wrap: anywhere; }
+.tp-c-line { color: var(--spark-2); margin: 0 0 14px; }
+.tp-c-line b { font-size: 1.25em; color: #fff; }
+.tp-c-acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tp-c-more { font-size: 13px; color: rgba(255,255,255,.75); }
+.tp-c-art { position: relative; height: 140px; display: flex; align-items: flex-end; justify-content: center; }
+.tp-c-art img { width: 84px; height: 84px; margin: 0 -14px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); animation: tpBob 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.45s); }
+.tp-c-n { position: absolute; right: 4px; top: 0; font: 700 italic 64px/1 var(--f-disp); color: rgba(227,243,255,.9); text-shadow: 0 4px 20px rgba(124,196,255,.6); }
+.tp-c-n.pop { animation: tpPop .9s cubic-bezier(.2,1.6,.4,1); }
+@keyframes tpBob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+@keyframes tpPop { 0% { transform: scale(1) } 30% { transform: scale(1.5); color: #fff } 100% { transform: scale(1) } }
+@media (max-width: 640px) { .tp-card { grid-template-columns: 1fr; padding: 18px; } .tp-c-art { order: -1; height: 96px; } .tp-c-art img { width: 70px; height: 70px; } .tp-c-n { font-size: 48px; } .tp-card h2 { font-size: 21px; } }
+
+.tp-new .tp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tp-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; font: inherit; }
+.tp-day small { font-size: 11px; color: var(--ink-3); }
+.tp-day b { font: 700 18px/1.1 var(--f-disp); }
+.tp-day.we small { color: var(--accent); }
+.tp-day i { font: 600 10.5px/1 var(--f-disp); font-style: normal; padding: 2px 5px; border-radius: 6px; background: var(--line-2); }
+.tp-day[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tp-day[aria-checked="true"] small { color: inherit; opacity: .85; }
+.tp-new .field { margin-bottom: 12px; }
+.tp-msg { color: var(--warn); font-weight: 600; }
+
+.tp { color: var(--ink); }
+.tp-tix { position: relative; display: flex; justify-content: space-between; gap: 14px; padding: 20px 20px 22px; margin: -4px 0 0; border-radius: 20px; color: #fff; background: linear-gradient(130deg, #2B6CD4, #10285E 60%, #050A13); overflow: hidden; }
+.tp-tix::after { content: ""; position: absolute; right: 118px; top: 10px; bottom: 10px; border-left: 2px dashed rgba(227,243,255,.3); }
+.tp-tix.gone { filter: grayscale(.8); opacity: .8; }
+.tp-tix-l { min-width: 0; }
+.tp-eye { display: flex; align-items: center; gap: 6px; font: 600 12.5px/1.2 var(--f-disp); letter-spacing: .08em; text-transform: uppercase; color: var(--spark-2); margin: 0 0 4px; }
+.tp-tix h2 { color: #fff; font-size: 26px; margin: 0 0 6px; }
+.tp-place { display: flex; align-items: center; gap: 6px; margin: 0; overflow-wrap: anywhere; }
+.tp-note { margin: 8px 0 0; color: rgba(227,243,255,.85); font-style: italic; overflow-wrap: anywhere; }
+.tp-tix-r { flex: 0 0 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.tp-dd { font: 700 italic 32px/1 var(--f-disp); color: #fff; }
+.tp-wx { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; line-height: 1.25; color: var(--spark-2); }
+.tp-wx span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.tp-wx small { font-size: 11.5px; white-space: nowrap; }
+.tp-wx b { font: 700 16px/1 var(--f-disp); color: #fff; }
+.tp-wx:empty { display: none; }
+.tp-fresh { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-2); font-weight: 600; }
+.tp-dock { position: relative; height: 200px; margin: 14px 0 6px; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #9FD3FF 0%, #E3F3FF 55%, #7CC4FF 56%, #3989D2 100%); }
+:root[data-theme="dark"] .tp-dock { background: linear-gradient(180deg, #0B1730 0%, #15294B 55%, #1E4FA8 56%, #0B1730 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tp-dock { background: linear-gradient(180deg, #0B1730 0%, #15294B 55%, #1E4FA8 56%, #0B1730 100%); } }
+.tp-pier { position: absolute; left: 6%; right: 6%; top: 132px; height: 16px; border-radius: 4px; background: linear-gradient(180deg, #8A6A4A 0 40%, #5E4630 40%); box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.tp-pier::before, .tp-pier::after { content: ""; position: absolute; top: 16px; width: 12px; height: 60px; background: #4A3726; }
+.tp-pier::before { left: 12%; } .tp-pier::after { right: 12%; }
+.tp-sea i { position: absolute; left: -10%; right: -10%; height: 2px; background: rgba(255,255,255,.45); border-radius: 2px; animation: tpWave 5s linear infinite; }
+.tp-sea i:nth-child(1) { top: 162px; } .tp-sea i:nth-child(2) { top: 182px; animation-duration: 7s; opacity: .6; }
+@keyframes tpWave { 0% { transform: translateX(-6%) } 50% { transform: translateX(6%) } 100% { transform: translateX(-6%) } }
+.tp-crew { position: absolute; left: 6%; right: 6%; top: 20px; height: 118px; z-index: 1; display: flex; justify-content: center; align-items: flex-end; gap: 0; }
+.tp-mate { position: relative; margin: 0 -6px; display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 0 1 104px; animation: tpIn .6s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * 70ms); }
+.tp-mate img { width: 100%; max-width: 104px; aspect-ratio: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.tp-mate figcaption { position: absolute; bottom: -32px; max-width: 100px; padding: 2px 8px; border-radius: 99px; background: rgba(5,10,19,.75); color: #fff; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-mate.host figcaption { background: var(--spark); color: var(--night); }
+.tp-mate.me figcaption { box-shadow: 0 0 0 2px #fff; }
+.tp-mate.maybe { opacity: .55; filter: saturate(.5); }
+.tp-mate.jump img { animation: tpJump .8s cubic-bezier(.3,1.6,.5,1); }
+.tp-q { position: absolute; top: -4px; right: 8px; z-index: 1; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--sea-2); font: 700 13px/1 var(--f-disp); }
+.tp-flag { position: absolute; top: 6px; left: calc(50% - 40px); z-index: 1; color: var(--spark-2); filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.tp-ghost { width: 60px; height: 80px; border-radius: 30px 30px 10px 10px; background: rgba(255,255,255,.5); }
+.tp-extra { align-self: center; margin-left: 10px; padding: 4px 10px; border-radius: 99px; background: rgba(5,10,19,.7); color: #fff; font: 700 13px/1 var(--f-disp); }
+@keyframes tpIn { from { transform: translateY(-40px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes tpJump { 0% { transform: translateY(0) } 35% { transform: translateY(-34px) rotate(-6deg) } 70% { transform: translateY(0) scale(1.05, .95) } 100% { transform: none } }
+.tp-dock.live::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 0%, rgba(255,255,255,.45), transparent); animation: tpGlow 3s ease-in-out infinite; pointer-events: none; }
+@keyframes tpGlow { 50% { opacity: .3 } }
+.tp-count { display: flex; justify-content: center; gap: 18px; margin: 10px 0 12px; color: var(--ink-2); }
+.tp-count b { font: 700 22px/1 var(--f-disp); color: var(--ink); margin-right: 3px; }
+.tp-ans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.tp-a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); font: 700 15px/1 var(--f-body); cursor: pointer; }
+.tp-a[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); }
+.tp-a-y[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.tp-a:active { transform: scale(.97); }
+.tp-rec { margin: 4px 0 14px; padding: 16px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line-2); }
+.tp-rec h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 16px; }
+.tp-rec-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.tp-rec-big div { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--surface); }
+.tp-rec-big b { font: 700 italic 26px/1.1 var(--f-disp); color: var(--sea); }
+.tp-rec-big span { font-size: 12px; color: var(--ink-3); }
+.tp-rec-top { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-weight: 600; }
+.tp-rec-top img { width: 90px; height: auto; }
+.tp-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tp-rows li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 4px; border-bottom: 1px solid var(--line-2); }
+.tp-rows li b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-rows li .num { font: 700 15px/1 var(--f-disp); }
+.tp-rows li small { flex-basis: 100%; padding-left: 38px; }
+.tp-mvp { display: inline-flex; align-items: center; gap: 3px; background: var(--accent-soft); color: var(--accent-2); }
+.tp-acts { flex-wrap: wrap; }
+.tp-x { color: var(--ink-3); }
+@media (max-width: 480px) { .tp { padding-top: 30px; } .tp-tix { padding: 16px; } .tp-tix h2 { font-size: 21px; } .tp-tix::after { right: 92px; } .tp-tix-r { flex-basis: 74px; } .tp-dd { font-size: 25px; } .tp-mate { flex-basis: 70px; } .tp-mate figcaption { font-size: 10.5px; max-width: 76px; } .tp-a { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .tp-c-art img, .tp-sea i, .tp-dock.live::after, .tp-mate, .tp-mate.jump img { animation: none !important; } }
+
 </style>
 <div class="app">
   <aside class="rail">
@@ -4598,6 +4699,82 @@ Object.assign(T, {
   wn_tf_p: ['라이브에서 낚은 점수로 10km 바다 칸의 주인이 돼요. 누가 빼앗으면 알려 주고, 「되찾기」로 바로 가요. 지난주 지킨 칸마다 10P.', 'Your live catches make you lord of 10 km squares of sea. You hear when someone takes one — and can take it back. 10P for every square held last week.', 'ライブの点数で10kmの海のマスの主に。奪われたら知らせ、「取り返す」ですぐ行けます。先週守ったマスごとに10P。', '用直播钓到的分数成为10公里海域的主人。被夺走时会通知你，可立刻「夺回」。上周守住的每格10P。'],
   wn_club_h: ['동호회 대항전', 'Club war', '同好会対抗戦', '钓友会对抗'],
   wn_club_p: ['동호회 사람들의 점수를 합쳐 바다를 나눠 가져요. 지도에 동호회 색 깃발이 서요.', 'Club members add up their points to win seas — the map flies each club\'s colours.', '同好会メンバーの点数を合わせて海を取り合い、地図に同好会の色の旗が立ちます。', '钓友会成员合计分数争夺海域，地图上插满各会颜色的旗帜。'],
+  /* 출조 약속 (trip.js) */
+  tp_title: ['출조 약속', 'Fishing trip', '釣行の約束', '出钓约定'],
+  tp_today: ['오늘!', 'Today!', '今日!', '今天!'],
+  tp_done: ['지난 약속', 'Past', '終了', '已结束'],
+  tp_someone: ['낚시꾼', 'An angler', '釣り人', '钓友'],
+  tp_off: ['출조 약속은 서버 업데이트 뒤에 쓸 수 있어요.', 'Fishing trips arrive with the next server update.', '釣行の約束はサーバー更新後に使えます。', '出钓约定将在服务器更新后开放。'],
+  tp_e_no_profile: ['먼저 닉네임을 만들어 주세요.', 'Make your profile (nickname) first.', '先にニックネームを作ってください。', '请先创建昵称。'],
+  tp_e_bad_day: ['오늘부터 30일 안의 날만 고를 수 있어요.', 'Pick a day within the next 30 days.', '今日から30日以内の日を選んでください。', '请选择30天内的日期。'],
+  tp_e_bad_place: ['어디서 만날지 적어 주세요.', 'Say where you\'ll meet.', 'どこで会うか書いてください。', '请写下见面地点。'],
+  tp_e_no_links: ['인터넷 주소나 전화번호는 쓸 수 없어요.', 'Web links and phone numbers aren\'t allowed.', 'URLや電話番号は書けません。', '不能填写网址或电话号码。'],
+  tp_e_slow: ['오늘은 약속을 너무 많이 만들었어요. 내일 다시 해 주세요.', 'That\'s a lot of trips for one day — try again tomorrow.', '今日は約束を作りすぎました。明日またどうぞ。', '今天创建的约定太多了，请明天再试。'],
+  tp_e_too_many: ['다가오는 약속이 8개예요. 지난 약속이 끝나면 더 만들 수 있어요.', 'You have 8 trips coming up. Make more once some are done.', '予定中の約束が8件あります。終わったらまた作れます。', '已有8个即将到来的约定，结束后可再创建。'],
+  tp_e_none: ['약속을 찾을 수 없어요. 링크를 다시 확인해 주세요.', 'That trip can\'t be found — check the link.', '約束が見つかりません。リンクを確認してください。', '找不到该约定，请检查链接。'],
+  tp_e_gone: ['취소된 약속이에요.', 'This trip was called off.', 'この約束は取り消されました。', '该约定已取消。'],
+  tp_e_past: ['이미 지난 약속이에요.', 'This trip is over.', 'もう終わった約束です。', '该约定已结束。'],
+  tp_e_host: ['내가 만든 약속은 언제나 「갈래요」예요.', 'You made this trip — you\'re always going.', '自分で作った約束はいつも「行く」です。', '你创建的约定始终是「去」。'],
+  tp_e_full: ['자리가 꽉 찼어요 (30명).', 'The trip is full (30 people).', '満員です(30人)。', '人数已满(30人)。'],
+  tp_e_any: ['잠시 뒤에 다시 해 주세요.', 'Please try again in a moment.', 'しばらくしてからもう一度どうぞ。', '请稍后再试。'],
+  tp_card_going: ['<b class="num">{n}</b>명이 같이 가요', '<b class="num">{n}</b> going', '<b class="num">{n}</b>人が行きます', '<b class="num">{n}</b>人一起去'],
+  tp_card_live: ['오늘 출조! 함께 <b class="num">{n}</b>마리 낚았어요', 'Trip day! <b class="num">{n}</b> fish so far, together', '釣行の日! みんなで<b class="num">{n}</b>匹', '出钓日! 大家一共<b class="num">{n}</b>条'],
+  tp_card_rec: ['함께 <b class="num">{n}</b>마리 · {s}종을 낚았어요', 'Together: <b class="num">{n}</b> fish · {s} kinds', 'みんなで<b class="num">{n}</b>匹・{s}種', '一共<b class="num">{n}</b>条 · {s}种'],
+  tp_see: ['약속 보기', 'Open', '約束を見る', '查看约定'],
+  tp_more: ['약속 {n}개 더', '+{n} more', 'ほか{n}件', '还有{n}个'],
+  tp_cheer: ['출조 동료가 한 마리 더! 오늘 함께 {n}마리', 'Your crew landed another! {n} today', '仲間がもう1匹! 今日はみんなで{n}匹', '同伴又钓到一条! 今天共{n}条'],
+  tp_make: ['친구와 출조 약속', 'Plan a trip with friends', '友だちと釣行の約束', '约朋友出钓'],
+  tp_new_h: ['출조 약속 만들기', 'Plan a fishing trip', '釣行の約束を作る', '创建出钓约定'],
+  tp_new_p: ['날과 만날 곳을 정하면 링크가 생겨요. 링크를 받은 친구가 「갈래요」를 누르면 함께 부두에 서요.', 'Pick a day and a place to get a link. Friends who tap 「Going」 join you on the pier.', '日と場所を決めるとリンクができます。「行く」を押した友だちが一緒に桟橋に立ちます。', '选好日期和地点就会生成链接。点了「去」的朋友会和你一起站上码头。'],
+  tp_day: ['날짜', 'Day', '日にち', '日期'],
+  tp_place: ['만날 곳', 'Where', '待ち合わせ場所', '见面地点'],
+  tp_place_ph: ['예: 기장 방파제 주차장', 'e.g. the harbour car park', '例: 港の駐車場', '例: 港口停车场'],
+  tp_note: ['한마디', 'Note', 'ひとこと', '备注'],
+  tp_opt: ['(안 써도 돼요)', '(optional)', '(任意)', '(可不填)'],
+  tp_note_ph: ['예: 새벽 5시에 만나요. 미끼는 제가 챙길게요', 'e.g. 5 am. I\'ll bring the bait', '例: 朝5時に。エサは持っていきます', '例: 早上5点见，鱼饵我带'],
+  tp_priv: ['약속은 링크를 받은 사람만 봐요. 자리는 10km 정도로만 남겨서 그날 날씨만 함께 봐요.', 'Only people with the link see the trip. The spot is kept to about 10 km — just for the day\'s weather.', '約束はリンクを持つ人だけが見られます。場所は10kmほどだけ残し、その日の天気だけを一緒に見ます。', '只有拿到链接的人能看到约定。位置只保留约10公里，只用于查看当天天气。'],
+  tp_priv2: ['링크를 받은 사람만 이 약속을 봐요. 함께 낚은 기록은 사람들이 올린 조과로 세요.', 'Only people with the link see this trip. The crew record counts the catches people post.', 'リンクを持つ人だけがこの約束を見られます。記録はみんなが登録した釣果で数えます。', '只有拿到链接的人能看到此约定。共同记录按大家登记的渔获计算。'],
+  tp_make_go: ['약속 만들기', 'Make the trip', '約束を作る', '创建约定'],
+  tp_made: ['약속을 만들었어요! 이제 친구를 불러 보세요.', 'Trip made! Now invite your friends.', '約束を作りました! 友だちを呼びましょう。', '约定已创建! 现在邀请朋友吧。'],
+  tp_ans_h: ['갈 수 있나요?', 'Can you go?', '行けますか?', '能去吗?'],
+  tp_a_y: ['갈래요', 'Going', '行く', '去'],
+  tp_a_m: ['고민 중', 'Maybe', '検討中', '考虑中'],
+  tp_a_n: ['못 가요', 'Can\'t', '行けない', '去不了'],
+  tp_ok_y: ['부두에 올라섰어요! 그날 만나요', 'You\'re on the pier! See you there', '桟橋に立ちました! 当日会いましょう', '已站上码头! 当天见'],
+  tp_ok_m: ['고민 중으로 해 뒀어요', 'Marked as maybe', '検討中にしました', '已标记为考虑中'],
+  tp_ok_n: ['이번엔 못 가는 걸로 해 뒀어요', 'Marked as can\'t go', '今回は行けないにしました', '已标记为去不了'],
+  tp_crew: ['같이 가는 사람 {n}명', '{n} going', '一緒に行く人 {n}人', '一起去的 {n}人'],
+  tp_n_y: ['명 갈래요', ' going', '人 行く', '人去'],
+  tp_n_m: ['명 고민 중', ' maybe', '人 検討中', '人考虑中'],
+  tp_rec_live: ['오늘 함께 낚은 고기 (지금까지)', 'Today\'s catch, together (so far)', '今日みんなで釣った魚(今まで)', '今天一起钓到的(目前)'],
+  tp_rec_h: ['함께 낚은 기록', 'The crew record', 'みんなの釣果', '共同记录'],
+  tp_rec_fish: ['마리', 'fish', '匹', '条'],
+  tp_rec_sp: ['종', 'kinds', '種', '种'],
+  tp_rec_bigl: ['가장 큰 고기', 'Biggest', '一番大きい魚', '最大的鱼'],
+  tp_rec_bigw: ['{n}님의 {f} {l}', '{n}\'s {f}, {l}', '{n}さんの{f} {l}', '{n}的{f} {l}'],
+  tp_rec_wait: ['아직 한 마리도 없어요. 첫 고기를 올리면 여기에 바로 보여요!', 'Nothing yet. The first fish posted shows here at once!', 'まだ0匹。最初の魚を登録するとすぐここに出ます!', '还没有。第一条鱼登记后会马上显示!'],
+  tp_rec_none: ['이날 올린 조과가 없어요.', 'No catches were posted that day.', 'この日の釣果はありません。', '这天没有登记渔获。'],
+  tp_rec_n: ['{n}마리', '{n}', '{n}匹', '{n}条'],
+  tp_rec_how: ['같이 가는 사람이 오늘 날짜로 올린 조과가 바로 더해져요.', 'Catches the crew posts for today are added straight away.', '一緒に行く人が今日の日付で登録した釣果がすぐ加わります。', '同伴登记的今天的渔获会立刻加上。'],
+  tp_gone: ['취소', 'Off', '取消', '已取消'],
+  tp_gone_p: ['만든 사람이 이 약속을 취소했어요.', 'The host called this trip off.', '作った人がこの約束を取り消しました。', '发起人取消了这个约定。'],
+  tp_gone_ok: ['약속을 취소했어요', 'Trip called off', '約束を取り消しました', '已取消约定'],
+  tp_inv: ['친구 부르기', 'Invite friends', '友だちを呼ぶ', '邀请朋友'],
+  tp_inv_p: ['이 링크를 받은 친구는 약속을 보고 「갈래요」를 누를 수 있어요.', 'Friends who get this link can see the trip and tap 「Going」.', 'このリンクを受け取った友だちは約束を見て「行く」を押せます。', '收到链接的朋友可以查看约定并点「去」。'],
+  tp_inv_msg: ['{n}님이 {day} {place} 출조에 같이 가자고 해요!', '{n} is going fishing at {place} on {day} — come along!', '{n}さんが{day} {place}の釣行に誘っています!', '{n}邀请你{day}去{place}一起出钓!'],
+  tp_img: ['그림으로 보내기', 'Send as a picture', '画像で送る', '以图片发送'],
+  tp_img_rec: ['기록 카드 공유', 'Share the record card', '記録カードを共有', '分享记录卡'],
+  tp_img_p: ['친구에게 보내거나 저장해요. 정확한 자리는 들어가지 않아요.', 'Send it or save it. No exact spot is in it.', '友だちに送るか保存します。正確な場所は入りません。', '发送或保存。不含精确位置。'],
+  tp_img_join: ['{n}명이 함께 가요. 같이 갈래요?', '{n} going. Coming along?', '{n}人で行きます。一緒にどう?', '{n}人一起去，你来吗?'],
+  tp_img_sub: ['찌릿에서 「갈래요」를 누르면 함께 부두에 서요', 'Tap 「Going」 on ZZIRIT to join the pier', 'ZZIRITで「行く」を押すと桟橋に並びます', '在ZZIRIT点「去」就能一起站上码头'],
+  tp_cancel: ['약속 취소', 'Call it off', '約束を取り消す', '取消约定'],
+  tp_cancel_sure: ['한 번 더 누르면 취소돼요', 'Tap again to call it off', 'もう一度押すと取り消し', '再点一次即取消'],
+  wn_trip_h: ['친구와 출조 약속', 'Fishing trips with friends', '友だちと釣行の約束', '约朋友出钓'],
+  wn_trip_p: ['플래너에서 날과 곳을 골라 약속을 만들고 링크를 보내요. 「갈래요」를 누른 친구가 부두에 함께 서고, 그날은 함께 낚은 고기가 실시간으로 쌓여요.', 'Pick a day and a place in the planner and send the link. Friends who tap 「Going」 stand on the pier with you, and on the day the crew\'s catch adds up live.', 'プランナーで日と場所を選んで約束を作り、リンクを送ります。「行く」を押した友だちが桟橋に並び、当日はみんなの釣果がリアルタイムで積み上がります。', '在计划中选好日期和地点创建约定并发送链接。点「去」的朋友会一起站上码头，当天大家的渔获实时累计。'],
+  rd_cheer: ['원정대 응원! ×{n}', 'Crew cheer! ×{n}', '遠征隊の応援! ×{n}', '远征队应援! ×{n}'],
+  rd_cheer_sub: ['다 같이 {m}!', 'Everyone: {m}!', 'みんなで{m}!', '大家一起{m}!'],
+  wn_cheer_h: ['원정대 응원', 'Crew cheer', '遠征隊の応援', '远征队应援'],
+  wn_cheer_p: ['레이드에서 둘 이상이 4초 안에 같은 감정 표현을 하면 배 전체가 빛나고 모두 함께 따라 해요.', 'In a raid, when two or more make the same move within 4 seconds, the whole deck lights up and everyone joins in.', 'レイドで2人以上が4秒以内に同じエモートをすると、甲板全体が光ってみんなでまねします。', '团战中两人以上在4秒内做同一个表情动作，整艘船会发光，大家一起跟着做。'],
 });
 
 /* ===== Tackle dictionaries: [ko, en, ja, zh] ===== */
@@ -8730,7 +8907,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-11-29a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-11-30a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -8755,7 +8932,8 @@ const WN_ITEMS = [
   ['2026-11-26b', 'users', 'wn_crew'],
   ['2026-11-27a', 'fish', 'wn_gy'], ['2026-11-27a', 'target', 'wn_ms'], ['2026-11-27a', 'smile', 'wn_rdemo'],
   ['2026-11-28a', 'map', 'wn_jn'], ['2026-11-28a', 'users', 'wn_rcb'],
-  ['2026-11-29a', 'flag', 'wn_tf'], ['2026-11-29a', 'users', 'wn_club']
+  ['2026-11-29a', 'flag', 'wn_tf'], ['2026-11-29a', 'users', 'wn_club'],
+  ['2026-11-30a', 'users', 'wn_trip'], ['2026-11-30a', 'smile', 'wn_cheer']
 ];
 // the new look already says the fish were redrawn
 const WN_PART = { wn_fish: 'wn_look' };
@@ -8764,10 +8942,11 @@ function maybeWhatsNew(tries = 0) {
   if (!S.ready || $('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
   // a first visit gets the welcome dialog instead, and someone who joined after the update has nothing to catch up on
   if (!S.me || !S.me.nick || (S.me.joined && S.me.joined >= Math.min(WN_TS, BOOT_AT))) { lsSet('wn', WHATS_NEW); return; }
-  // today's notes need the sea turf on the server (0030): until it is there, wait for a later visit
-  const srv = typeof tfOn === 'function' && tfOn() ? tfLoad(true).then(() => !TF.off) : Promise.resolve(true);
+  // the notes need the sea turf (0030) and the fishing trips (0031) on the server: until they are there, wait for a later visit
+  const srv = Promise.all([typeof tfOn === 'function' && tfOn() ? tfLoad(true).then(() => !TF.off) : true,
+    typeof tpOn === 'function' && tpOn() ? tpLoad(true).then(() => !TP.off) : true]).then(a => a.every(Boolean));
   Promise.all([myLoginId(), srv]).then(([id, ready]) => {
-    if (S.idOff || !ready || TF.off || lsGet('wn', '') === WHATS_NEW) return; // the server update isn't in yet: try again next visit
+    if (S.idOff || !ready || TF.off || TP.off || lsGet('wn', '') === WHATS_NEW) return; // the server update isn't in yet: try again next visit
     if ($('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
     const seen = lsGet('wn', '') || ''; lsSet('wn', WHATS_NEW); openWhatsNew(id, seen);
   });
@@ -8922,6 +9101,7 @@ VIEWS.home = {
         </div>
       </section>
 
+      ${tpCardHTML()}
       ${raidCardHTML()}
       ${liveTeaserHTML()}
       ${msCardHTML()}
@@ -15016,7 +15196,23 @@ function rcEmo(id, k, nick) {
   if (m.emo && now - m.emo.t0 < Math.min(RC_EMO_GAP, e.dur * 1000) * .9) return false; // too often: the last one plays on
   m.emo = { k, t0: now, dur: e.dur };
   if (id !== myId() && typeof LVS !== 'undefined') LVS.tone(1320, 1568, .12, .05, 'triangle');
+  rcCheerCheck(id, k, now);
   return true;
+}
+/* 원정대 응원: two or more anglers make the same move within 4 seconds — the whole deck cheers (a burst of light, the
+   word in the middle, everyone on the deck joins the move). Only the picture and the sound; the damage is the server's. */
+const RC_CHEER_WIN = 4000;
+function rcCheerCheck(id, k, now) {
+  RCW.emos = (RCW.emos || []).filter(x => now - x.t < RC_CHEER_WIN && x.id !== id); RCW.emos.push({ id, k, t: now });
+  const who = new Set(RCW.emos.filter(x => x.k === k).map(x => x.id)), n = who.size;
+  if (n < 2) return;
+  const c = RCW.cheer; if (c && c.k === k && now - c.t0 < 2600 && c.n >= n) return;
+  RCW.cheer = { k, n, t0: now, sparks: [...Array(26)].map((_, i) => ({ a: i / 26 * 6.283 + Math.random() * .2, v: .5 + Math.random() * .7, s: 2 + Math.random() * 3 })) };
+  RCW.cheers = (RCW.cheers || 0) + 1;
+  // everyone else on the deck joins in
+  const e = typeof EMO_BY !== 'undefined' && EMO_BY[k];
+  if (e) for (const m of RCW.m.values()) if (!who.has(m.id) && !m.gone && !(m.emo && now - m.emo.t0 < e.dur * 1000)) m.emo = { k, t0: now, dur: e.dur, join: true };
+  if (typeof LVS !== 'undefined') { LVS.play('rare'); LVS.buzz([25, 40, 25, 40, 60]); }
 }
 // the moves I own (waving is free), as small buttons by the strike button
 function rdEmoBarHTML() {
@@ -15032,7 +15228,7 @@ function rdEmo(k) {
   if (typeof LVS !== 'undefined') LVS.buzz(12);
   if (typeof RD !== 'undefined' && RD.room) RD.room.send('emo', { a: myId(), n: S.me && S.me.nick, k });
 }
-function rcReset() { RCW.m.clear(); RCW.combo = null; RCW.flash = 0; RCW.last = []; }
+function rcReset() { RCW.m.clear(); RCW.combo = null; RCW.flash = 0; RCW.last = []; RCW.emos = []; RCW.cheer = null; }
 // someone struck: rear back, flash the line, the damage over the head, maybe a combo
 function rcHit(id, dmg, crit, nick) {
   const now = performance.now();
@@ -15112,6 +15308,20 @@ function rcDraw(g, W, H, T, now, mx, my, st) {
   if (L.extra) { g.font = '600 12px "IBM Plex Sans KR", system-ui, sans-serif'; g.textAlign = 'right'; g.fillStyle = 'rgba(227,243,255,.75)'; g.fillText('+' + L.extra, W - 14, L.foot - 6); }
   // 합동 챔질: a flash and a big word in the middle
   if (RCW.flash > 0) { g.fillStyle = `rgba(227,243,255,${RCW.flash * .18})`; g.fillRect(0, 0, W, H); RCW.flash = Math.max(0, RCW.flash - .05); }
+  // 원정대 응원: rings and sparks from the middle of the deck, the word above
+  const ch = RCW.cheer; if (ch && now - ch.t0 < 2600 && !won) {
+    const a = (now - ch.t0) / 2600, cx = W / 2, cy = L.foot - (W < 640 ? 90 : 120);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const r = (a * 1.6 - i * .18) * Math.max(W, H) * .5; if (r <= 0) continue; g.globalAlpha = Math.max(0, .5 - a * .5 - i * .1); g.strokeStyle = '#7CC4FF'; g.lineWidth = 6 - i * 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.stroke(); }
+    if (!reduce) for (const p of ch.sparks) { const d = a * p.v * Math.min(W, H) * .7, x = cx + Math.cos(p.a) * d, y = cy + Math.sin(p.a) * d * .7 + a * a * 120; g.globalAlpha = Math.max(0, 1 - a * 1.2); g.fillStyle = p.s > 3.5 ? '#FFFFFF' : '#E3F3FF'; g.beginPath(); g.arc(x, y, p.s, 0, 6.283); g.fill(); }
+    g.restore();
+    const s = 1 + .35 * Math.max(0, 1 - a * 6);
+    g.save(); g.translate(W / 2, H * (on ? .36 : .3)); g.scale(s, s); g.globalAlpha = Math.min(1, (1 - a) * 3); g.textAlign = 'center';
+    g.font = `italic 800 ${W < 640 ? 28 : 40}px "Chakra Petch", "IBM Plex Sans KR", system-ui, sans-serif`; g.fillStyle = '#E3F3FF'; g.shadowColor = '#3989D2'; g.shadowBlur = 28;
+    g.fillText(t('rd_cheer', { n: ch.n }), 0, 0);
+    g.font = `600 ${W < 640 ? 13 : 15}px "IBM Plex Sans KR", system-ui, sans-serif`; g.shadowBlur = 8; g.fillStyle = '#FFFFFF'; g.fillText(t('rd_cheer_sub', { m: typeof emoName === 'function' ? emoName(ch.k) : ch.k }), 0, W < 640 ? 24 : 32);
+    g.restore();
+  }
   const cb = RCW.combo; if (cb && now - cb.t0 < 1500 && on) {
     const a = (now - cb.t0) / 1500, s = 1 + .25 * Math.max(0, 1 - a * 5);
     g.save(); g.translate(W / 2, H * .25); g.scale(s, s); g.globalAlpha = 1 - a * a; g.textAlign = 'center';
@@ -15586,7 +15796,7 @@ function plDetailHTML(c) {
       <div class="fs-say"><p class="fs-verdict lvl-${s.level || 'none'}">${esc(say.title)}</p>${say.why ? `<p class="fs-why">${esc(say.why)}</p>` : ''}</div></div>
     <ul class="fs-tiles">${tile('wind', 'fs_t_wind', fsWind(dd))}${tile('wave', 'fs_t_wave', fsWave(dd))}${tile('cloud', 'fs_t_sky', sky)}${tile('moon', 'fs_tide', tide)}</ul>
     <div class="fs-rows">${hrs}${fish}</div>
-    <div class="actions pl-acts"><button class="btn btn-primary" data-plshare>${icon('share')}${t('pl_share')}</button>${s.go !== 'bad' ? `<button class="btn btn-line" data-plics>${icon('clock')}${t('pl_ics')}</button>` : ''}</div>
+    <div class="actions pl-acts">${typeof tpOn === 'function' && tpOn() && s.go !== 'bad' ? `<button class="btn btn-primary" data-tpnew>${icon('users')}${t('tp_make')}</button>` : ''}<button class="btn ${typeof tpOn === 'function' && tpOn() && s.go !== 'bad' ? 'btn-line' : 'btn-primary'}" data-plshare>${icon('share')}${t('pl_share')}</button>${s.go !== 'bad' ? `<button class="btn btn-line" data-plics>${icon('clock')}${t('pl_ics')}</button>` : ''}</div>
   </section>`;
 }
 function plSelCell() {
@@ -15657,6 +15867,326 @@ document.addEventListener('click', e => {
   if (c) { const [pi, di] = c.dataset.plc.split(':').map(Number); PL.sel = [pi, di]; plPaint(); if (typeof LVS !== 'undefined' && LVS.buzz) LVS.buzz(8); const det = $('.pl-det', PL.wrap); if (det && c.classList.contains('pl-pick')) det.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
   const sh = e.target.closest('[data-plshare]'); if (sh) { plShare(sh); return; }
   if (e.target.closest('[data-plics]')) plIcsSave();
+});
+
+/* ===== 출조 약속 (fishing trips with friends): pick a day and a place in the week planner, make a trip, send the link.
+   Whoever opens it answers 「갈래요」 / 「고민 중」 / 「못 가요」 and their character steps onto the pier with the others.
+   The home card counts down to the day; on the day it adds up, live, what everyone going has caught (their catches are
+   public already), and afterwards it is the crew's record card to share. The server keeps the trips (0031) and shows a
+   trip only to people with its code; the spot is kept to about 10 km, only so everyone sees the same weather.
+   Website only. ===== */
+const TP = { list: null, at: 0, p: null, off: false, wrap: null, cur: null, n: {}, sel: 'y', want: null, busy: false };
+const tpOn = () => window.APP_RT === 'web' && typeof APP_AUTH !== 'undefined' && !!(APP_AUTH && APP_AUTH.trip) && !TP.off;
+const tpUrl = code => (SITE_URL || (location.origin + location.pathname)) + '#trip=' + code;
+const tpToday = () => new Date(nowMs() + 9 * 3600e3).toISOString().slice(0, 10);
+const tpDayOf = ms => new Date((+ms || 0) + 9 * 3600e3).toISOString().slice(0, 10);
+const tpD = card => Math.round((Date.parse(card.day + 'T00:00:00Z') - Date.parse(tpToday() + 'T00:00:00Z')) / 864e5);
+const tpDayName = day => (typeof plDayName === 'function' ? plDayName(day) : day.slice(5));
+function tpDLabel(card) { const d = tpD(card); return d > 0 ? 'D-' + d : d === 0 ? t('tp_today') : t('tp_done'); }
+function tpAng(uid) { if (uid === myId()) return S.me || null; return (S.anglers && S.anglers.get(uid)) || null; }
+function tpNick(uid) { const a = tpAng(uid); return (a && a.nick) || t('tp_someone'); }
+function tpErr(e) {
+  if (e && (e.code === 'need_update' || e.code === 'not_granted')) { TP.off = true; return t('tp_off'); }
+  const k = e && (e.err || e.code);
+  return t('tp_e_' + k) !== 'tp_e_' + k ? t('tp_e_' + k) : t('tp_e_any');
+}
+
+/* --- my trips (for the home card) --- */
+function tpLoad(force) {
+  if (!tpOn() || !S.me || !S.me.nick) return Promise.resolve(null);
+  if (TP.p) return TP.p;
+  if (!force && TP.list && nowMs() - TP.at < 60e3) return Promise.resolve(TP.list);
+  TP.p = APP_AUTH.trip.mine().then(r => {
+    if (!r || !Array.isArray(r.trips)) return null;
+    const was = JSON.stringify(TP.list); TP.list = r.trips; TP.at = nowMs();
+    if (was !== JSON.stringify(TP.list) && S.route === 'home') rerenderSoon();
+    return TP.list;
+  }).catch(e => { if (e && (e.code === 'need_update' || e.code === 'not_granted')) { TP.off = true; if (S.route === 'home') rerenderSoon(); } return null; }).finally(() => { TP.p = null; });
+  return TP.p;
+}
+function tpKeep(card) {
+  if (!card || !card.code) return;
+  const l = (TP.list || []).filter(x => x.code !== card.code);
+  if (!card.gone && (card.me === 'y' || card.me === 'm') && tpD(card) >= -3) l.push(card);
+  l.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+  TP.list = l; TP.at = nowMs();
+  if (S.route === 'home') rerenderSoon();
+}
+
+/* --- what the crew caught on the day (from everyone's public catches; rejected ones left out) --- */
+function tpRecord(card) {
+  const rows = []; let tot = 0, big = null; const sps = new Set();
+  for (const w of card.who || []) {
+    if (w.k !== 'y') continue;
+    const a = tpAng(w.a), cs = ((a && a.catches) || []).filter(c => c && SPI[c.sp] && catchState(w.a, c) !== 'no' && tpDayOf(c.ts || c.at) === card.day);
+    let best = null; for (const c of cs) { sps.add(c.sp); if (c.len && (!best || c.len > best.len)) best = c; if (c.len && (!big || c.len > big.c.len)) big = { c, uid: w.a }; }
+    tot += cs.length; rows.push({ uid: w.a, a, n: cs.length, best });
+  }
+  rows.sort((x, y) => y.n - x.n || ((y.best && y.best.len) || 0) - ((x.best && x.best.len) || 0));
+  return { tot, sp: sps.size, big, rows, mvp: rows[0] && rows[0].n ? rows[0].uid : null };
+}
+
+/* --- the home card: the next trip (or today's, with the live count) --- */
+function tpCardHTML() {
+  if (tpOn() && S.me && S.me.nick && !TP.p && (!TP.list || nowMs() - TP.at > 60e3)) setTimeout(() => tpLoad(), 0);
+  if (!tpOn() || !TP.list || !TP.list.length) return '';
+  const list = TP.list.filter(x => !x.gone && tpD(x) >= -3);
+  if (!list.length) return '';
+  const now = list.find(x => tpD(x) === 0) || list.find(x => tpD(x) > 0) || list[list.length - 1];
+  const d = tpD(now), rec = d <= 0 ? tpRecord(now) : null, going = (now.who || []).filter(w => w.k === 'y');
+  // a fish landed by the crew today: a cheer (once per new fish)
+  if (rec && d === 0) { const was = TP.n[now.code]; TP.n[now.code] = rec.tot; if (was != null && rec.tot > was) setTimeout(() => tpCheer(now, rec), 300); }
+  const more = list.length - 1;
+  const lineMain = d > 0 ? t('tp_card_going', { n: now.y }) : d === 0 ? t('tp_card_live', { n: rec.tot }) : t('tp_card_rec', { n: rec.tot, s: rec.sp });
+  return `<section class="tp-card${d === 0 ? ' is-today' : ''}" aria-label="${esc(t('tp_title'))}">
+    <div class="tp-c-txt">
+      <p class="tp-c-eye">${icon('users')}${t('tp_title')}<span class="tp-c-d num">${esc(tpDLabel(now))}</span></p>
+      <h2>${esc(tpDayName(now.day))}</h2>
+      <p class="tp-c-place">${icon('pin')}<span>${esc(now.place)}</span></p>
+      <p class="tp-c-line" data-tpline>${lineMain}</p>
+      <div class="tp-c-acts"><button class="btn btn-light" data-tpopen="${esc(now.code)}">${icon('users')}${t('tp_see')}</button>${more > 0 ? `<span class="tp-c-more">${t('tp_more', { n: more })}</span>` : ''}</div>
+    </div>
+    <div class="tp-c-art" aria-hidden="true">${going.slice(0, 5).map((w, i) => { const a = tpAng(w.a); return a ? `<img style="--i:${i}" src="${CH.url(charOf(a, w.a), 'body')}" alt="">` : ''; }).join('')}${d === 0 ? `<b class="tp-c-n num">${rec.tot}</b>` : ''}</div>
+  </section>`;
+}
+function tpCheer(card, rec) {
+  if (typeof LVS !== 'undefined') { LVS.play('land'); LVS.buzz([20, 40, 20]); }
+  const last = rec.rows.find(r => r.n) || null;
+  toast(t('tp_cheer', { n: rec.tot }), 'ok', 4200);
+  $$('.tp-card .tp-c-n').forEach(b => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
+  if (TP.wrap && TP.cur && TP.cur.code === card.code) tpPaint();
+  return last;
+}
+
+/* --- making a trip (from the planner's day) --- */
+function tpNewOpen(c) {
+  if (!tpOn()) { toast(t('tp_off'), 'warn'); return; }
+  if (!S.me || !S.me.nick) { openOnboarding(() => tpNewOpen(c)); return; }
+  const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.parse(tpToday() + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10));
+  const p = (c && c.p) || (typeof wxPlaces === 'function' ? wxPlaces()[0] : null) || { name: '' };
+  let day = c && c.dd && days.includes(c.dd.day) ? c.dd.day : days[1];
+  const w = openModal(`<form class="tp-new" id="tp-new" novalidate>
+    <p class="eyebrow">${icon('users')} ${t('tp_title')}</p>
+    <h2>${t('tp_new_h')}</h2>
+    <p class="lede">${t('tp_new_p')}</p>
+    <div class="field"><span class="lbl">${t('tp_day')}</span><div class="tp-days" role="radiogroup" aria-label="${esc(t('tp_day'))}">${days.map(d => {
+      const cell = c && typeof plCells === 'function' ? plCells().find(x => x.p === p && x.dd.day === d) : null;
+      return `<button type="button" class="tp-day${plWeekend(d) ? ' we' : ''}" role="radio" aria-checked="${d === day}" data-tpday="${d}"><small>${d === tpToday() ? t('pl_today') : esc(plWd(d))}</small><b class="num">${esc(plDay(d, { day: 'numeric' }).replace(/[^0-9]/g, ''))}</b>${cell && cell.s.total != null ? `<i class="lvl-${cell.s.level}">${cell.s.total}</i>` : ''}</button>`;
+    }).join('')}</div></div>
+    <label class="field"><span class="lbl">${t('tp_place')}</span><input id="tp-place" maxlength="30" value="${esc(p.name || '')}" placeholder="${esc(t('tp_place_ph'))}" autocomplete="off"></label>
+    <label class="field"><span class="lbl">${t('tp_note')} <small class="muted">${t('tp_opt')}</small></span><input id="tp-note" maxlength="80" placeholder="${esc(t('tp_note_ph'))}" autocomplete="off"></label>
+    <p class="lv-priv">${icon('lock')}<span>${t('tp_priv')}</span></p>
+    <p class="tp-msg" id="tp-msg" role="alert" hidden></p>
+    <div class="actions"><button class="btn btn-primary" type="submit" id="tp-make">${icon('send')}${t('tp_make_go')}</button></div>
+  </form>`, { label: t('tp_new_h'), noFocus: true });
+  w.addEventListener('click', e => { const b = e.target.closest('[data-tpday]'); if (!b) return; day = b.dataset.tpday; $$('[data-tpday]', w).forEach(x => x.setAttribute('aria-checked', String(x === b))); if (typeof LVS !== 'undefined') LVS.buzz(6); });
+  $('#tp-new', w).onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#tp-make', w), msg = $('#tp-msg', w); if (btn.disabled) return;
+    const place = $('#tp-place', w).value.trim(), note = $('#tp-note', w).value.trim();
+    if (!place) { msg.hidden = false; msg.textContent = t('tp_e_bad_place'); $('#tp-place', w).focus(); return; }
+    btn.disabled = true; msg.hidden = true;
+    try {
+      const geo = p && p.lat != null ? { lat: Math.round(p.lat * 10) / 10, lon: Math.round(p.lon * 10) / 10 } : { lat: null, lon: null }; // about 10 km, for the weather only
+      const r = await APP_AUTH.trip.make(day, place, geo.lat, geo.lon, !!p.fresh, p.rg || homeRegion(), note);
+      if (!r || r.err) { msg.hidden = false; msg.textContent = tpErr(r); return; }
+      closeModal(w); if (PL.wrap) closeModal(PL.wrap);
+      tpKeep(r); TP.n[r.code] = undefined;
+      if (typeof LVS !== 'undefined') { LVS.play('coin'); LVS.buzz(20); }
+      tpView(r, { fresh: true });
+    } catch (err) { msg.hidden = false; msg.textContent = tpErr(err); }
+    finally { btn.disabled = false; }
+  };
+  setTimeout(() => { const i = $('#tp-place', w); if (i && !i.value) i.focus(); }, 80);
+}
+
+/* --- one trip --- */
+async function tpOpen(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
+  if (!code) return;
+  if (!tpOn()) { toast(t('tp_off'), 'warn'); return; }
+  try {
+    const r = await APP_AUTH.trip.get(code);
+    if (!r || r.err) { toast(tpErr(r), 'warn'); return; }
+    tpKeep(r); tpView(r);
+  } catch (e) { toast(tpErr(e), 'warn'); }
+}
+function tpView(card, opt = {}) {
+  TP.cur = card;
+  if (TP.wrap) { tpPaint(); return; }
+  TP.wrap = openModal(`<div class="tp" data-tp></div>`, { wide: true, label: t('tp_title'), noFocus: true, onClose: () => { TP.wrap = null; TP.cur = null; } });
+  tpPaint(opt);
+  tpWx(card);
+}
+function tpPaint(opt = {}) {
+  const el = TP.wrap && $('[data-tp]', TP.wrap), c = TP.cur; if (!el || !c) return;
+  el.innerHTML = tpHTML(c, opt);
+  if (TP.wx && TP.wx.code === c.code) tpWxPaint();
+}
+function tpHTML(c, opt) {
+  const d = tpD(c), past = d < 0, who = c.who || [], going = who.filter(w => w.k === 'y'), maybe = who.filter(w => w.k === 'm');
+  const crew = [...going, ...maybe].slice(0, 12), extra = going.length + maybe.length - crew.length;
+  const mate = (w, i) => { const a = tpAng(w.a); const host = w.a === c.host; return `<figure class="tp-mate${host ? ' host' : ''}${w.k === 'm' ? ' maybe' : ''}${w.a === myId() ? ' me' : ''}" style="--i:${i}">
+      ${w.k === 'm' ? '<span class="tp-q" aria-hidden="true">?</span>' : ''}${host ? `<span class="tp-flag" aria-hidden="true">${icon('flag')}</span>` : ''}
+      ${a ? `<img src="${CH.url(charOf(a, w.a), 'body')}" alt="">` : `<span class="tp-ghost"></span>`}
+      <figcaption>${esc(tpNick(w.a))}</figcaption></figure>`; };
+  const ans = !c.mine && !past && !c.gone ? `<div class="tp-ans" role="group" aria-label="${esc(t('tp_ans_h'))}">${[['y', 'check', 'tp_a_y'], ['m', 'dots', 'tp_a_m'], ['n', 'x', 'tp_a_n']].map(([k, ic, lk]) =>
+      `<button class="tp-a tp-a-${k}" data-tpans="${k}" aria-pressed="${c.me === k}">${icon(ic)}${t(lk)}</button>`).join('')}</div>` : '';
+  const rec = d <= 0 ? tpRecord(c) : null;
+  const recHTML = rec ? `<section class="tp-rec" aria-live="polite">
+      <h3>${icon('fish')}${t(d === 0 ? 'tp_rec_live' : 'tp_rec_h')}</h3>
+      <div class="tp-rec-big"><div><b class="num" data-tprec>${rec.tot}</b><span>${t('tp_rec_fish')}</span></div><div><b class="num">${rec.sp}</b><span>${t('tp_rec_sp')}</span></div><div><b class="num">${rec.big ? lenFmt(rec.big.c.len) : '—'}</b><span>${t('tp_rec_bigl')}</span></div></div>
+      ${rec.big ? `<p class="tp-rec-top"><img src="${FD.thumb(SPI[rec.big.c.sp], 150, 84)}" alt=""><span>${t('tp_rec_bigw', { n: esc(tpNick(rec.big.uid)), f: esc(nameOf(rec.big.c.sp)), l: lenFmt(rec.big.c.len) })}</span></p>` : `<p class="muted">${t(d === 0 ? 'tp_rec_wait' : 'tp_rec_none')}</p>`}
+      <ol class="tp-rows">${rec.rows.map(r => `<li class="${r.uid === rec.mvp ? 'mvp' : ''}">${avatar(r.a ? Object.assign({ _uid: r.uid }, r.a) : null, 30)}<b>${esc(tpNick(r.uid))}</b>${r.uid === rec.mvp ? `<span class="chip tp-mvp">${icon('trophy')}MVP</span>` : ''}<span class="num">${t('tp_rec_n', { n: r.n })}</span>${r.best ? `<small class="muted">${esc(nameOf(r.best.sp))} ${lenFmt(r.best.len)}</small>` : ''}</li>`).join('')}</ol>
+      ${d === 0 ? `<p class="hint">${t('tp_rec_how')}</p>` : ''}
+    </section>` : '';
+  return `<header class="tp-tix${c.gone ? ' gone' : ''}">
+      <div class="tp-tix-l"><p class="tp-eye">${icon('users')}${t('tp_title')}</p><h2>${esc(tpDayName(c.day))}</h2><p class="tp-place">${icon('pin')}<b>${esc(c.place)}</b></p>${c.note ? `<p class="tp-note">“${esc(c.note)}”</p>` : ''}</div>
+      <div class="tp-tix-r"><b class="tp-dd num">${esc(c.gone ? t('tp_gone') : tpDLabel(c))}</b><span data-tpwx class="tp-wx"></span></div>
+    </header>
+    ${opt.fresh ? `<p class="tp-fresh">${icon('sparkle')}${t('tp_made')}</p>` : ''}
+    <div class="tp-dock${d === 0 ? ' live' : ''}" aria-label="${esc(t('tp_crew', { n: going.length }))}">
+      <div class="tp-crew">${crew.map(mate).join('')}${extra > 0 ? `<span class="tp-extra">+${extra}</span>` : ''}</div>
+      <div class="tp-pier" aria-hidden="true"></div><div class="tp-sea" aria-hidden="true"><i></i><i></i></div>
+    </div>
+    <p class="tp-count"><span><b class="num">${going.length}</b>${t('tp_n_y')}</span>${maybe.length ? `<span><b class="num">${maybe.length}</b>${t('tp_n_m')}</span>` : ''}</p>
+    ${c.gone ? `<p class="tp-msg">${t('tp_gone_p')}</p>` : ans}
+    ${recHTML}
+    ${c.gone ? '' : `<div class="actions tp-acts">
+      ${past ? '' : `<button class="btn btn-primary" data-tpinv>${icon('user-plus')}${t('tp_inv')}</button>`}
+      <button class="btn btn-line" data-tpimg>${icon('share')}${t(rec && rec.tot ? 'tp_img_rec' : 'tp_img')}</button>
+      ${past ? '' : `<button class="btn btn-line" data-tpics>${icon('clock')}${t('pl_ics')}</button>`}
+      ${c.mine && !past ? `<button class="btn btn-ghost tp-x" data-tpcancel>${t('tp_cancel')}</button>` : ''}
+    </div>`}
+    <p class="lv-priv">${icon('lock')}<span>${t('tp_priv2')}</span></p>`;
+}
+// the day's weather at the trip's area (about 10 km): the same score as the planner
+function tpWx(c) {
+  TP.wx = null;
+  const d = tpD(c); if (c.lat == null || c.lon == null || d < 0 || d > 6 || typeof plFetch !== 'function' || !wxOn()) return;
+  const place = { id: 'trip', name: c.place, lat: +c.lat, lon: +c.lon, fresh: !!c.fresh, rg: c.rg || homeRegion() };
+  plFetch(place).then(r => { const dd = r && r.days.find(x => x.day === c.day); if (!dd) return; TP.wx = { code: c.code, s: plScore(dd, place) }; tpWxPaint(); });
+}
+function tpWxPaint() { const el = TP.wrap && $('[data-tpwx]', TP.wrap); if (!el || !TP.wx || !TP.wx.s || TP.wx.s.total == null) return; const s = TP.wx.s; el.className = 'tp-wx lvl-' + (s.level || 'none'); el.innerHTML = `<span>${icon('sun')}<b class="num">${s.total}</b>${esc(t('fs_pts'))}</span><small>${esc(t('fs_' + (s.level || 'ok')))}</small>`; }
+
+async function tpAnswer(k, btn) {
+  const c = TP.cur; if (!c || TP.busy) return;
+  if (!S.me || !S.me.nick) { openOnboarding(() => tpAnswer(k)); return; }
+  TP.busy = true; if (btn) btn.disabled = true;
+  try {
+    const r = await APP_AUTH.trip.answer(c.code, k);
+    if (!r || r.err) { toast(tpErr(r), 'warn'); return; }
+    const was = c.me; TP.cur = r; tpKeep(r); tpPaint();
+    if (k === 'y' && was !== 'y') {
+      if (typeof LVS !== 'undefined') { LVS.play('land'); LVS.buzz([15, 30, 15]); }
+      const me = TP.wrap && $('.tp-mate.me', TP.wrap); if (me) me.classList.add('jump');
+      toast(t('tp_ok_y'), 'ok');
+    } else toast(t(k === 'm' ? 'tp_ok_m' : 'tp_ok_n'), 'info');
+  } catch (e) { toast(tpErr(e), 'warn'); }
+  finally { TP.busy = false; if (btn) btn.disabled = false; }
+}
+function tpInvite() {
+  const c = TP.cur; if (!c) return;
+  const url = tpUrl(c.code), msg = t('tp_inv_msg', { n: (S.me && S.me.nick) || t('tp_someone'), day: tpDayName(c.day), place: c.place });
+  const w = openModal(`<div class="lv-inv">
+    <h2>${icon('user-plus')} ${t('tp_inv')}</h2>
+    <p class="lede">${t('tp_inv_p')}</p>
+    <div class="field lv-invlink"><input class="mono" id="tp-invurl" readonly value="${esc(url)}" aria-label="${esc(t('lv_inv_copy'))}"></div>
+    <div class="actions">${navigator.share ? `<button class="btn btn-primary" id="tp-invsend">${icon('share')}${t('lv_inv_share')}</button>` : ''}<button class="btn ${navigator.share ? 'btn-line' : 'btn-primary'}" data-copy="${esc(url)}">${icon('copy')}${t('lv_inv_copy')}</button></div>
+  </div>`, { label: t('tp_inv') });
+  const s = $('#tp-invsend', w); if (s) s.onclick = () => navigator.share({ title: t('tp_title'), text: msg, url }).catch(() => null);
+  const i = $('#tp-invurl', w); if (i) i.onclick = () => i.select();
+}
+async function tpCancel(btn) {
+  const c = TP.cur; if (!c || !c.mine) return;
+  if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = t('tp_cancel_sure'); setTimeout(() => { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = t('tp_cancel'); } }, 4000); return; }
+  try {
+    const r = await APP_AUTH.trip.cancel(c.code);
+    if (!r || r.err) { toast(tpErr(r), 'warn'); return; }
+    c.gone = true; TP.list = (TP.list || []).filter(x => x.code !== c.code); tpPaint(); toast(t('tp_gone_ok'), 'info'); if (S.route === 'home') rerenderSoon();
+  } catch (e) { toast(tpErr(e), 'warn'); }
+}
+function tpIcsSave() {
+  const c = TP.cur; if (!c) return;
+  const ymd = c.day.replace(/-/g, ''), nx = new Date(Date.parse(c.day + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const e2 = v => String(v).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ZZIRIT//trip//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:zzirit-trip-${c.code}@zzirit`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${ymd}`, `DTEND;VALUE=DATE:${nx}`, `SUMMARY:${e2(t('pl_cal', { place: c.place }))}`, `DESCRIPTION:${e2([c.note, tpUrl(c.code)].filter(Boolean).join('\n'))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
+  const a = document.createElement('a'); a.href = url; a.download = `zzirit-trip-${c.day}.ics`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000); toast(t('pl_ics_ok'), 'ok');
+}
+
+/* --- the picture: the crew on the pier (1080×1350), and the day's record once there is one. No spot, only the words. --- */
+const tpImg = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+async function tpBlob(c) {
+  const W = 1080, H = 1350, P = 72, d = tpD(c), rec = d <= 0 ? tpRecord(c) : null;
+  const SANS = '"IBM Plex Sans KR", "IBM Plex Sans JP", "Noto Sans SC", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif', DISP = '"Chakra Petch", ' + SANS;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2B6CD4'); bg.addColorStop(.45, '#10285E'); bg.addColorStop(1, '#050A13'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W - 200, 260, 0, W - 200, 260, 420); glow.addColorStop(0, 'rgba(227,243,255,.45)'); glow.addColorStop(1, 'rgba(124,196,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  g.textAlign = 'left'; g.fillStyle = '#7CC4FF'; g.font = `700 40px ${DISP}`; g.fillText(rec && rec.tot ? 'CREW RECORD' : 'FISHING TRIP', P, 140);
+  g.fillStyle = '#FFFFFF'; g.font = `800 88px ${SANS}`; g.fillText(fitText(g, tpDayName(c.day), W - P * 2 - 240), P, 250);
+  g.fillStyle = '#C9D3E0'; g.font = `600 48px ${SANS}`; g.fillText(fitText(g, c.place, W - P * 2 - 240), P, 326);
+  if (c.note) { g.fillStyle = '#A9BBCF'; g.font = `500 34px ${SANS}`; g.fillText(fitText(g, '“' + c.note + '”', W - P * 2), P, 392); }
+  // the D-day ring
+  g.save(); g.translate(W - P - 110, 240); g.beginPath(); g.arc(0, 0, 110, 0, 6.3); g.fillStyle = 'rgba(124,196,255,.18)'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#7CC4FF'; g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#FFFFFF'; g.font = `italic 700 ${d > 0 ? 76 : 50}px ${DISP}`; g.fillText(fitText(g, rec && rec.tot ? String(rec.tot) : tpDLabel(c), 190), 0, d > 0 || (rec && rec.tot) ? 26 : 16);
+  if (rec && rec.tot) { g.font = `600 28px ${SANS}`; g.fillStyle = '#A9BBCF'; g.fillText(t('tp_rec_fish'), 0, 70); }
+  g.restore();
+  // the pier and the crew
+  const going = (c.who || []).filter(w => w.k === 'y').slice(0, 8), n = Math.max(1, going.length), y0 = rec && rec.tot ? 990 : 860;
+  g.fillStyle = 'rgba(57,137,210,.35)'; g.fillRect(0, y0 + 40, W, H - y0 - 40);
+  g.strokeStyle = 'rgba(227,243,255,.22)'; g.lineWidth = 3; for (let i = 0; i < 4; i++) { g.beginPath(); for (let x = 0; x <= W; x += 20) g.lineTo(x, y0 + 80 + i * 34 + Math.sin(x / 60 + i) * 7); g.stroke(); }
+  g.fillStyle = '#4A3A2A'; g.fillRect(P - 20, y0, W - P * 2 + 40, 34); g.fillStyle = '#6B533B'; g.fillRect(P - 20, y0, W - P * 2 + 40, 12);
+  for (let x = P; x < W - P; x += 120) { g.fillStyle = '#3A2C20'; g.fillRect(x, y0 + 34, 18, 90); }
+  const sz = Math.min(rec && rec.tot ? 200 : 250, (W - P * 2) / n * 1.1), gap = (W - P * 2) / n;
+  const ims = await Promise.all(going.map(w => { const a = tpAng(w.a); return a ? tpImg(CH.url(charOf(a, w.a), 'body')) : null; }));
+  going.forEach((w, i) => {
+    const cx = P + gap * (i + .5), im = ims[i];
+    if (im) g.drawImage(im, cx - sz / 2, y0 - sz * 1.02, sz, sz);
+    g.textAlign = 'center'; g.font = `700 ${n > 5 ? 26 : 32}px ${SANS}`;
+    const nm = fitText(g, tpNick(w.a), gap - 12), tw = g.measureText(nm).width + 28;
+    g.fillStyle = w.a === c.host ? '#7CC4FF' : 'rgba(5,10,19,.72)'; g.beginPath(); g.roundRect ? g.roundRect(cx - tw / 2, y0 + 50, tw, 48, 24) : g.rect(cx - tw / 2, y0 + 50, tw, 48); g.fill();
+    g.fillStyle = w.a === c.host ? '#050A13' : '#FFFFFF'; g.fillText(nm, cx, y0 + 84);
+  });
+  // the record
+  if (rec && rec.tot) {
+    const tiles = [[String(rec.tot), t('tp_rec_fish')], [String(rec.sp), t('tp_rec_sp')], [rec.big ? lenFmt(rec.big.c.len) : '—', t('tp_rec_bigl')]], tw = (W - P * 2 - 48) / 3;
+    tiles.forEach(([v, k], i) => { const x = P + i * (tw + 24), y = 430; g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.roundRect ? g.roundRect(x, y, tw, 160, 26) : g.rect(x, y, tw, 160); g.fill(); g.textAlign = 'left'; g.fillStyle = '#FFFFFF'; g.font = `italic 700 66px ${DISP}`; g.fillText(fitText(g, v, tw - 40), x + 24, y + 86); g.fillStyle = '#A9BBCF'; g.font = `600 28px ${SANS}`; g.fillText(fitText(g, k, tw - 40), x + 24, y + 132); });
+    if (rec.big && SPI[rec.big.c.sp]) { try { FD.draw(g, SPI[rec.big.c.sp], W / 2, 665, 300, { still: true }); } catch (e) { } g.textAlign = 'center'; g.fillStyle = '#E3F3FF'; g.font = `600 32px ${SANS}`; g.fillText(fitText(g, t('tp_rec_bigw', { n: tpNick(rec.big.uid), f: nameOf(rec.big.c.sp), l: lenFmt(rec.big.c.len) }).replace(/<[^>]+>/g, ''), W - P * 2), W / 2, 755); }
+  } else {
+    g.textAlign = 'left'; g.fillStyle = '#E3F3FF'; g.font = `700 50px ${SANS}`; g.fillText(fitText(g, t('tp_img_join', { n: going.length }), W - P * 2), P, 560);
+    g.fillStyle = '#A9BBCF'; g.font = `500 34px ${SANS}`; g.fillText(fitText(g, t('tp_img_sub'), W - P * 2), P, 620);
+  }
+  g.textAlign = 'left'; g.fillStyle = '#FFFFFF'; g.font = `800 36px ${SANS}`; g.fillText(`${APP_NAME[0]} ${APP_NAME[1]} · ${t('tp_title')}`, P, H - 56);
+  g.textAlign = 'right'; g.fillStyle = '#9FB3C8'; g.font = `500 28px ${SANS}`; g.fillText(SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), W - P, H - 56);
+  return new Promise(res => cv.toBlob(b => res(b), 'image/jpeg', .9));
+}
+async function tpShare(btn) {
+  const c = TP.cur; if (!c) return;
+  if (btn) { if (btn.disabled) return; btn.disabled = true; }
+  try { const blob = await tpBlob(c); await shareImage(blob, `zzirit-trip-${c.day}.jpg`, t('tp_inv_msg', { n: (S.me && S.me.nick) || '', day: tpDayName(c.day), place: c.place }), { title: 'tp_img', sub: 'tp_img_p' }); }
+  catch (e) { console.warn(e); toast(t('share_fail'), 'warn'); }
+  finally { if (btn) btn.disabled = false; }
+}
+
+/* --- opened from a link: #trip=CODE (waits until the app and the sign-in are ready) --- */
+function tpFromLink(tries = 0) {
+  const code = TP.want; if (!code) return;
+  if (!S.ready || !window.APP_AUTH || ($('.modal-wrap.in') && tries < 20)) { if (tries < 40) setTimeout(() => tpFromLink(tries + 1), 600); return; }
+  TP.want = null; tpOpen(code);
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-tpopen]'); if (o) { e.preventDefault(); const c = (TP.list || []).find(x => x.code === o.dataset.tpopen); if (c) { tpView(c); tpOpen(c.code); } else tpOpen(o.dataset.tpopen); return; }
+  const n = e.target.closest('[data-tpnew]'); if (n) { e.preventDefault(); tpNewOpen(typeof plSelCell === 'function' && PL.wrap ? plSelCell() : null); return; }
+  if (!TP.wrap || !TP.wrap.contains(e.target)) return;
+  const a = e.target.closest('[data-tpans]'); if (a) { tpAnswer(a.dataset.tpans, a); return; }
+  if (e.target.closest('[data-tpinv]')) { tpInvite(); return; }
+  const s = e.target.closest('[data-tpimg]'); if (s) { tpShare(s); return; }
+  if (e.target.closest('[data-tpics]')) { tpIcsSave(); return; }
+  const x = e.target.closest('[data-tpcancel]'); if (x) tpCancel(x);
 });
 
 /* ===== 나의 낚시 결산: the year told as a story (like the year-end recaps of music apps), from my own records only.
@@ -16592,6 +17122,7 @@ function onHash() {
   if (h === 'claim') { openClaim(); h = S.route && S.route !== 'claim' ? S.route : 'home'; }
   if (/^link=/.test(h)) { const code = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); h = 'prefs'; try { history.replaceState(null, '', '#prefs'); } catch (e) { } setTimeout(() => openLinkEnter(code), 400); }
   if (/^add=/.test(h)) { S.frQ = decodeURIComponent(h.slice(4)).toUpperCase().slice(0, 12); h = 'friends'; try { history.replaceState(null, '', '#friends'); } catch (e) { } }
+  if (/^trip=/.test(h)) { TP.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7); h = S.route && S.route !== 'trip' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(tpFromLink, 300); }
   if (h === 'shop') { S.seaTab = 'shop'; h = 'sea'; }
   if (h === 'dm') { S.chatTab = 'dm'; S.dmPeer = null; h = 'chat'; try { history.replaceState(null, '', '#chat'); } catch (e) { } } // a 1:1 notice opens the conversations
   // an invite from a friend in 찌릿 라이브: #live=lng,lat,nick (the rough spot of the water, about 100 m)
@@ -16769,7 +17300,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { 
   S.me = lsGet('me', null);
   onHash();
   netStart();
-  store.init().then(() => { updateStatic(); updateShell(); try { dmStart(); } catch (e) { console.warn(e); } if (zpMine()) setTimeout(() => { zpLoad(); if (typeof lvLoad === 'function') lvLoad(); }, 3000); if (S.route === 'admin' && !S.isOwner) location.hash = 'home'; setTimeout(maybeWhatsNew, 2500); setTimeout(maybeWelcome, 1800); setTimeout(pushSync, 4000); });
+  store.init().then(() => { updateStatic(); updateShell(); try { dmStart(); } catch (e) { console.warn(e); } if (zpMine()) setTimeout(() => { zpLoad(); if (typeof lvLoad === 'function') lvLoad(); }, 3000); if (S.route === 'admin' && !S.isOwner) location.hash = 'home'; setTimeout(maybeWhatsNew, 2500); setTimeout(() => tpLoad(), 2200); setTimeout(maybeWelcome, 1800); setTimeout(pushSync, 4000); });
   if (window.APP_RT === 'web' && 'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const h = e.data && e.data.go; if (typeof h === 'string' && /^#[a-z]+$/.test(h)) location.hash = h.slice(1); });
   const idle = window.requestIdleCallback || (f => setTimeout(f, 1200));
   idle(() => { GEO.loadEnv(); });

@@ -91,6 +91,12 @@ async function until(fn, ms = 6000, step = 80) { const t0 = Date.now(); let v; w
     ok(await B.evaluate(() => { const m = RCW.m.get(myId()); return !!(m && m.emo && m.emo.k === 'wave'); }), 'my own figure waves on my deck');
     ok(await until(() => A.evaluate(() => { const m = [...RCW.m.values()].find(x => x.n === '폰레이더'); return !!(m && m.emo && m.emo.k === 'wave'); }), 3000), 'the other angler sees the wave on their deck');
     await A.waitForTimeout(500); await shot(A, 'r02c_crew_wave_pc');
+    // 원정대 응원: a second wave within 4 seconds lights up both decks
+    await A.click('[data-rdemo="wave"]'); await A.waitForTimeout(350);
+    ok(await A.evaluate(() => !!(RCW.cheer && RCW.cheer.n === 2 && RCW.cheer.k === 'wave')), 'two waves within 4 s: 원정대 응원 ×2 on my deck');
+    ok(await until(() => B.evaluate(() => !!(RCW.cheer && RCW.cheer.n === 2 && RCW.cheer.k === 'wave')), 3000), 'and on the other deck too');
+    await shot(A, 'r02d_crew_cheer_pc'); await shot(B, 'r03d_crew_cheer_phone');
+    ok(await A.evaluate(() => { const c = RCW.cheers; rcCheerCheck('x1', 'bow', performance.now() + 9e3); return RCW.cheers === c; }), 'one move alone is no cheer');
     await B.click('[data-rdemo="zzirit"]'); await B.waitForTimeout(400);
     ok(await B.evaluate(() => /낚시점/.test(document.querySelector('#toast-root').textContent)), 'a locked move points to the tackle shop');
     ok(await A.evaluate(() => { const m = [...RCW.m.values()].find(x => x.n === '폰레이더'); return !(m && m.emo && m.emo.k === 'zzirit'); }), 'and is not sent');
