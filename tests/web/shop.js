@@ -114,7 +114,7 @@ async function until(fn, ms = 6000, step = 80) { const t0 = Date.now(); let v; w
 
     /* ---------- the live sea: the lure helps there ---------- */
     ok(await A.evaluate(() => { const P = ZL.perk(ZL.KINDS.map(myGear)); return P.x === 3 && P.sp.includes('madai'); }), 'live: the lure\'s help is on the line');
-    const tally = await A.evaluate(() => { let m = 0, m0 = 0; const lure = S.me.lure; for (let i = 0; i < 400; i++) { if (lvPick(3, 1000 + i, 'sea', 129.1, 35.1) === 'madai') m++; } S.me.lure = ''; for (let i = 0; i < 400; i++) { if (lvPick(3, 1000 + i, 'sea', 129.1, 35.1) === 'madai') m0++; } S.me.lure = lure; return { m, m0 }; });
+    const tally = await A.evaluate(() => { let m = 0, m0 = 0; const lure = S.me.lure; const gm = Date.prototype.getMonth; Date.prototype.getMonth = function () { return 9; }; /* October: red sea bream are about (in some months there are none to see) */ for (let i = 0; i < 400; i++) { if (lvPick(3, 1000 + i, 'sea', 129.1, 35.1) === 'madai') m++; } S.me.lure = ''; for (let i = 0; i < 400; i++) { if (lvPick(3, 1000 + i, 'sea', 129.1, 35.1) === 'madai') m0++; } S.me.lure = lure; Date.prototype.getMonth = gm; return { m, m0 }; });
     ok(tally.m > tally.m0, 'live: red sea bream come more often with it — ' + JSON.stringify(tally));
 
 

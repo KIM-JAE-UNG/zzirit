@@ -95,7 +95,7 @@ function plBodyHTML() {
   const sel = (PL.sel && cells.find(c => c.pi === PL.sel[0] && c.di === PL.sel[1])) || best;
   const days = (cells.find(c => c.pi === 0) ? plCached(PL.places[0]).days : (cells[0] ? plCached(cells[0].p).days : [])).map(x => x.day);
   const today = plToday();
-  const head = `<header class="pl-head"><p class="pl-eye">${icon('sun')}${t('pl_title')}</p><h2>${t('pl_h')}</h2><p class="pl-lede">${t('pl_lede')}</p></header>`;
+  const head = `<header class="pl-head"><p class="pl-eye">${icon('sun')}${t('pl_title')}</p><h2>${t('pl_h')}</h2><p class="pl-lede">${t('pl_lede')}</p>${typeof wmPeekHTML === 'function' ? wmPeekHTML() : ''}</header>`;
   if (!cells.length) return head + `<p class="pl-wait">${loading || PL.places.some(p => PL.mem.has(plKey(p))) ? `<span class="pl-spin"></span>${t('pl_loading')}` : t('pl_fail')}</p>`;
   const pick = (c, k, cls) => c ? `<button class="pl-pick ${cls}" data-plc="${c.pi}:${c.di}">
       <span class="pl-pk-k">${icon(k === 'pl_best' ? 'trophy' : 'star')}${t(k)}</span>

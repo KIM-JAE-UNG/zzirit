@@ -16,6 +16,8 @@ const LV = {
 const LV_TIERS = ['', 'lv_t1', 'lv_t2', 'lv_t3', 'lv_t4', 'lv_t5'];
 const lvOn = () => window.APP_RT === 'web' && !!(window.APP_AUTH && APP_AUTH.live);
 const lvReach = () => { const r = ZL.BY[myGear('rod')]; return (r && r.perk && r.perk.range) || 60; };
+// how far a cast toward this point can fly: the rod's reach, stretched by a tailwind (livewx.js)
+const lvReachTo = to => lvReach() * (typeof lwxCarry === 'function' ? lwxCarry(LV.stand, to) : 1);
 const lvFloat = () => myGear('float') || 'float_basic';
 const lvLeft = () => (LV.st ? Math.max(0, LV.st.day.remoteMax - LV.st.day.remote) : 0);
 const lvNick = uid => { const a = anglerOf(uid); return (a && a.nick) || t('lv_someone'); };
@@ -350,8 +352,9 @@ function lvTap(lng, lat) {
   const p = { lng, lat }, kind = LMAP.waterAt(LV.water, lng, lat), R = lvReach();
   if (LV.mode === 'site') {
     if (!kind) return lvSay(t('lv_tap_water'));
-    if (LMAP.dist(LV.stand, p) <= R) LV.target = Object.assign(p, { kind });
-    else { const q = LMAP.toward(LV.stand, p, R * .97), k2 = LMAP.waterAt(LV.water, q.lng, q.lat); if (!k2) return lvSay(t('lv_too_far', { m: R })); LV.target = Object.assign(q, { kind: k2 }); }
+    const Rp = lvReachTo(p);
+    if (LMAP.dist(LV.stand, p) <= Rp) LV.target = Object.assign(p, { kind });
+    else { const q = LMAP.toward(LV.stand, p, Rp * .97), k2 = LMAP.waterAt(LV.water, q.lng, q.lat); if (!k2) return lvSay(t('lv_too_far', { m: Math.round(Rp) })); LV.target = Object.assign(q, { kind: k2 }); }
     lvHud(); return;
   }
   // from far away: tap water to stand on the shore beside it, tap land by the water to stand right there
@@ -359,7 +362,7 @@ function lvTap(lng, lat) {
   if (!kind) {
     const n = LMAP.nearest(LV.water, lng, lat, R); if (!n) return lvSay(t('lv_tap_shore'));
     LV.stand = p; LV.target = null;
-  } else if (LV.stand && LV.mode === 'remote' && LMAP.dist(LV.stand, p) <= R) LV.target = Object.assign(p, { kind });
+  } else if (LV.stand && LV.mode === 'remote' && LMAP.dist(LV.stand, p) <= lvReachTo(p)) LV.target = Object.assign(p, { kind });
   else {
     const s = LMAP.shoreBy(LV.water, lng, lat, 1200); if (!s) return lvSay(t('lv_tap_shore'));
     LV.stand = { lng: s.lng, lat: s.lat };
@@ -372,7 +375,7 @@ function lvTap(lng, lat) {
 function lvAim() {
   const R = lvReach(), st = LV.stand; if (!st) return null;
   let best = null;
-  for (const s of LV.schools) { const d = LMAP.dist(st, s); if (d <= R && d > 8 && (!best || s.s > best.s)) best = s; }
+  for (const s of LV.schools) { const d = LMAP.dist(st, s); if (d <= lvReachTo(s) && d > 8 && (!best || s.s > best.s)) best = s; }
   if (best) return { lng: best.lng, lat: best.lat, kind: LMAP.waterAt(LV.water, best.lng, best.lat) };
   const n = LMAP.nearest(LV.water, st.lng, st.lat, R); if (!n) return null;
   for (const f of [.75, .55, .9, .35]) {
@@ -446,6 +449,9 @@ function lvCast() {
     for (let i = 0; i < n; i++) nibs.push(1500 + rnd() * Math.max(500, r.wait - 3200));
     Object.assign(LV.k, { token: r.token, wait: r.wait, win: r.win, school: r.school, feed: r.feed, t0: performance.now(), nibs: nibs.sort((a, b) => a - b), nib: 0, dip: 0 });
     LV.phase = 'wait'; LVS.play('plop'); lvFx('splash', tg, 1); lvTrack(); lvHud();
+    // a cast that flew past the rod's own reach on the wind says so
+    const far = LMAP.dist(st, tg) - lvReach();
+    if (far >= 2 && typeof lwxCarry === 'function' && lwxCarry(st, tg) > 1) { lvSay(t('lwx_tail', { m: Math.round(far) }), 3000); lvFx('ring', tg, 1.4); LVS.noise(.45, .05, 900); LVS.buzz([10, 40, 10]); }
     // the first cast in a weather that changes the bite says so once
     if (r.wx && r.wxm != null && +r.wxm !== 1 && LWX.told !== r.wx) { LWX.told = r.wx; lvSay(t(+r.wxm < 1 ? 'lwx_cast_up' : 'lwx_cast_dn', { s: lwxSky() }), 3600); }
   }).catch(e => { LV.busy = false; LV.phase = 'idle'; LV.k = null; lvSay(t(e && e.code === 'slow' ? 'lv_slow' : e && e.code === 'no_profile' ? 'lv_need_nick' : 'lv_err')); lvHud(); });
@@ -792,6 +798,25 @@ function lvG(p) {
   const m = LV.map, a = m.project([p.lng, p.lat]), mLon = 111320 * Math.cos(p.lat * Math.PI / 180), e = m.project([p.lng + 20 / mLon, p.lat]), n = m.project([p.lng, p.lat + 20 / 111320]);
   const g = { x: a.x, y: a.y, ex: (e.x - a.x) / 20, ey: (e.y - a.y) / 20, nx: (n.x - a.x) / 20, ny: (n.y - a.y) / 20 }; g.s = Math.sqrt(Math.abs(g.ex * g.ny - g.ey * g.nx)); return g;
 }
+// the reach on the water: a circle, stretched downwind when the wind is up (순풍 캐스팅)
+function lvReachPath(c, g) {
+  const R = lvReach(); if (typeof lwxCarryOn !== 'function' || !lwxCarryOn()) return lvRingPath(c, g, R);
+  const d = LV.dpr; c.setTransform(d * g.ex, d * g.ey, d * g.nx, d * g.ny, d * g.x, d * g.y); c.beginPath();
+  for (let i = 0; i <= 72; i++) { const b = i * 5, r = R * lwxCarryB(b), a = b * Math.PI / 180; i ? c.lineTo(Math.sin(a) * r, Math.cos(a) * r) : c.moveTo(Math.sin(a) * r, Math.cos(a) * r); }
+  c.closePath(); c.setTransform(d, 0, 0, d, 0, 0);
+}
+// three chevrons sliding downwind past the far edge of the reach
+function lvTailDraw(c, g, T) {
+  if (typeof lwxCarryOn !== 'function' || !lwxCarryOn()) return;
+  const b = (LWX.d.wdir + 180) % 360, R = lvReach() * lwxCarryB(b), a = b * Math.PI / 180, ux = Math.sin(a), uy = Math.cos(a), d = LV.dpr;
+  c.save(); c.setTransform(d * g.ex, d * g.ey, d * g.nx, d * g.ny, d * g.x, d * g.y);
+  for (let i = 0; i < 3; i++) {
+    const f = ((T * .6 + i / 3) % 1), r = R * (.62 + f * .3), w = R * .06, x = ux * r, y = uy * r;
+    c.beginPath(); c.moveTo(x - ux * w - uy * w, y - uy * w + ux * w); c.lineTo(x, y); c.lineTo(x - ux * w + uy * w, y - uy * w - ux * w);
+    c.strokeStyle = `rgba(185,167,255,${(Math.sin(f * Math.PI) * .85).toFixed(3)})`; c.lineWidth = R * .018; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
+  }
+  c.restore();
+}
 function lvRingPath(c, g, r) { const d = LV.dpr; c.setTransform(d * g.ex, d * g.ey, d * g.nx, d * g.ny, d * g.x, d * g.y); c.beginPath(); c.arc(0, 0, r, 0, 6.2832); c.setTransform(d, 0, 0, d, 0, 0); }
 function lvFx(kind, at, power = 1) { if (at) LV.fx.push({ kind, at: { lng: at.lng, lat: at.lat }, t: 0, p: power, seed: Math.random() * 1000 }); if (LV.fx.length > 40) LV.fx.shift(); }
 function lvFloatDraw(c, g, id, dip, t, alpha = 1, name = '', fr = false) {
@@ -844,8 +869,9 @@ function lvFrame(now) {
   }
   // how far I can cast, and where I aim
   if (LV.stand && (ph === 'idle' || ph === 'cast')) {
-    const g = lvG(LV.stand); lvRingPath(c, g, lvReach()); c.setLineDash([7, 7]); c.lineDashOffset = -T * 9; c.strokeStyle = 'rgba(124,196,255,.7)'; c.lineWidth = 1.6; c.stroke(); c.setLineDash([]);
-    lvRingPath(c, g, lvReach()); c.fillStyle = 'rgba(124,196,255,.045)'; c.fill();
+    const g = lvG(LV.stand); lvReachPath(c, g); c.setLineDash([7, 7]); c.lineDashOffset = -T * 9; c.strokeStyle = 'rgba(124,196,255,.7)'; c.lineWidth = 1.6; c.stroke(); c.setLineDash([]);
+    lvReachPath(c, g); c.fillStyle = 'rgba(124,196,255,.045)'; c.fill();
+    lvTailDraw(c, g, T);
   }
   if (LV.target && ph === 'idle') {
     const g = lvG(LV.target), p = .5 + .5 * Math.sin(T * 4);

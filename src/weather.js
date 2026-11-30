@@ -168,7 +168,7 @@ function wxCardHTML() {
       ${places.length > 1 ? `<select id="wx-at" aria-label="${esc(t('wx_where'))}">${places.map(x => `<option value="${esc(x.id)}" ${x.id === sel.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : `<span class="fs-place">${icon('pin')}${esc(sel.name)}</span>`}
     </div>
     <div class="fs-body" id="fs-body">${fsBodyHTML(d, sel, d ? 'ok' : 'loading')}</div>
-    ${typeof plPeekHTML === 'function' ? plPeekHTML() : ''}
+    ${typeof plPeekHTML === 'function' ? plPeekHTML() : ''}${typeof wmPeekHTML === 'function' ? wmPeekHTML() : ''}
     <p class="hint wx-src">${t('wx_note')} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
   </section>`;
 }

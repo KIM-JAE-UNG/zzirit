@@ -2566,6 +2566,93 @@ body[data-route="live"] #main { padding-left: 0; padding-right: 0; }
 @media (max-width: 480px) { .tp { padding-top: 30px; } .tp-tix { padding: 16px; } .tp-tix h2 { font-size: 21px; } .tp-tix::after { right: 92px; } .tp-tix-r { flex-basis: 74px; } .tp-dd { font-size: 25px; } .tp-mate { flex-basis: 70px; } .tp-mate figcaption { font-size: 10.5px; max-width: 76px; } .tp-a { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .tp-c-art img, .tp-sea i, .tp-dock.live::after, .tp-mate, .tp-mate.jump img { animation: none !important; } }
 
+/* ===== 바람·파도 지도 (windmap.js) ===== */
+.wnd-peek { margin-top: 8px; }
+.pl-head .wnd-peek { margin-top: 10px; }
+.wnd { position: fixed; inset: 0; z-index: 104; background: #050A13; color: #fff; overflow: hidden; }
+.wnd-map { position: absolute; inset: 0; background: #071226; }
+.wnd .leaflet-container { background: #071226; }
+.wnd-cv { position: absolute; inset: 0; pointer-events: none; z-index: 402; }
+.wnd-wv { z-index: 401; mix-blend-mode: screen; }
+.wnd-shade { position: absolute; inset: 0; pointer-events: none; z-index: 403; background: linear-gradient(180deg, rgba(5,10,19,.86) 0%, rgba(5,10,19,0) 20%, rgba(5,10,19,0) 62%, rgba(5,10,19,.94) 100%); }
+.wnd-top { position: absolute; z-index: 410; left: 0; right: 0; top: 0; padding: max(14px, env(safe-area-inset-top)) 16px 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: start; pointer-events: none; }
+.wnd-top > * { pointer-events: auto; }
+.wnd-eye { display: flex; align-items: center; gap: 6px; font: 600 12px/1.2 var(--f-disp); letter-spacing: .1em; text-transform: uppercase; color: #7CC4FF; margin: 0; }
+.wnd-eye .ic { width: 14px; height: 14px; }
+.wnd-top h2 { margin: 2px 0 0; font-size: 22px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.wnd-x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(5,10,19,.55); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.wnd-x .ic { width: 20px; height: 20px; }
+.wnd-places { grid-column: 1 / -1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.wnd-places .chip { flex: none; background: rgba(5,10,19,.6); color: #E3F3FF; border-color: rgba(124,196,255,.35); }
+.wnd-places .chip[aria-pressed="true"] { background: #7CC4FF; color: #050A13; border-color: #7CC4FF; }
+.wnd-read { position: absolute; z-index: 410; right: 16px; top: 124px; width: min(300px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 18px; background: rgba(8,20,44,.86); border: 1px solid rgba(124,196,255,.3); box-shadow: 0 12px 30px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.wnd-read:empty { display: none; }
+.wnd-r-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: #BFE4FF; }
+.wnd-r-h > span:first-child { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wnd-r-h .ic { width: 14px; height: 14px; flex: none; }
+.wnd-go { flex: none; font: 700 12px/1 var(--f-disp); padding: 5px 9px; border-radius: 99px; }
+.wnd-go.go-good { background: rgba(70,210,150,.2); color: #7FF0BE; }
+.wnd-go.go-care { background: rgba(240,210,90,.2); color: #FFE27A; }
+.wnd-go.go-bad { background: rgba(255,111,181,.22); color: #FF9BCB; }
+.wnd-r-b { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; margin-top: 8px; }
+.wnd-r-b b { font: 700 italic 28px/1 var(--f-disp); color: #fff; }
+.wnd-r-b small { margin-left: 3px; color: #A9BBCF; font-size: 12px; }
+.wnd-r-b p { margin: 3px 0 0; font-size: 12.5px; color: #CFE3F5; }
+.wnd-r-v { text-align: right; }
+.wnd-r-v .ic { width: 16px; height: 16px; color: #7CC4FF; display: block; margin-left: auto; }
+.wnd-r-v b { font-size: 22px; }
+.wnd-arrow { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, rgba(124,196,255,.25), rgba(124,196,255,.05)); border: 1px solid rgba(124,196,255,.4); }
+.wnd-arrow svg { width: 26px; height: 26px; fill: #E6F1FF; transform: rotate(var(--r)); filter: drop-shadow(0 0 6px rgba(124,196,255,.8)); }
+.wnd-r-tip { margin: 8px 0 0; font-size: 12px; color: #8FA6BF; }
+.wnd-msg { position: absolute; z-index: 411; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); text-align: center; padding: 16px; border-radius: 18px; background: rgba(8,20,44,.9); display: flex; flex-direction: column; align-items: center; gap: 10px; color: #E3F3FF; }
+.wnd-msg[hidden] { display: none; }
+.wnd-msg p { margin: 0; display: flex; gap: 6px; align-items: center; }
+.wnd-msg .ic { width: 18px; height: 18px; }
+.wnd-bar { position: absolute; z-index: 410; left: 0; right: 0; bottom: 0; padding: 0 16px max(14px, env(safe-area-inset-bottom)); display: grid; gap: 8px; max-width: 900px; margin: 0 auto; }
+.wnd-now { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.wnd-now > b { font: 700 18px/1.2 var(--f-disp); color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.wnd-tag { font: 700 11px/1 var(--f-disp); padding: 3px 7px; border-radius: 99px; background: #7CC4FF; color: #050A13; vertical-align: 3px; }
+.wnd-calm { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; border: 1px solid rgba(127,240,190,.5); background: rgba(70,210,150,.16); color: #DFFFF0; font: inherit; font-size: 13px; cursor: pointer; }
+.wnd-calm b { color: #7FF0BE; }
+.wnd-calm .ic { width: 15px; height: 15px; color: #7FF0BE; }
+.wnd-calm:disabled { cursor: default; border-color: rgba(255,226,122,.4); background: rgba(240,210,90,.12); color: #FFF3C4; }
+.wnd-calm:disabled .ic { color: #FFE27A; }
+.wnd-calm[hidden] { display: none; }
+.wnd-tl { position: relative; height: 46px; display: grid; grid-template-columns: repeat(var(--n, 48), 1fr); align-items: end; gap: 1px; padding: 4px 0; border-radius: 10px; background: rgba(5,10,19,.5); }
+.wnd-b { display: block; height: var(--h); min-height: 3px; border-radius: 2px 2px 0 0; cursor: pointer; transform-origin: bottom; animation: wnd-grow .5s cubic-bezier(.3,1.4,.5,1) both; }
+.wnd-b.go-good { background: #46D296; }
+.wnd-b.go-care { background: #F0D25A; }
+.wnd-b.go-bad { background: #FF6FB5; }
+.wnd-b.nt { opacity: .45; }
+.wnd-b.cm { box-shadow: 0 0 0 1px #7FF0BE, 0 0 8px rgba(127,240,190,.7); opacity: 1; }
+.wnd-b.nd { margin-left: 3px; }
+@keyframes wnd-grow { from { transform: scaleY(0); } }
+.wnd-cur { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; box-shadow: 0 0 8px #7CC4FF; border-radius: 2px; pointer-events: none; transition: left .12s linear; }
+.wnd-ctl { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; }
+.wnd-play { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #7CC4FF; color: #050A13; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 18px rgba(124,196,255,.55); }
+.wnd-play .ic { width: 22px; height: 22px; }
+.wnd-ctl input[type=range] { width: 100%; accent-color: #7CC4FF; min-height: 32px; }
+.wnd-nowb { padding: 8px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.25); background: rgba(5,10,19,.55); color: #fff; font: 600 13px/1 var(--f-disp); cursor: pointer; min-height: 36px; }
+.wnd-lg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11.5px; color: #A9BBCF; }
+.wnd-lg-k { color: #E3F3FF; font-weight: 600; }
+.wnd-lg i { display: inline-block; width: 64px; height: 6px; border-radius: 3px; }
+.wnd-lg-w { background: linear-gradient(90deg, #7CC4FF, #E6F1FF 33%, #B9A7FF 66%, #FF6FB5); }
+.wnd-lg-v { background: linear-gradient(90deg, rgba(30,150,170,.5), #4FC3F7 33%, #8E7CFF 66%, #FF6FB5); }
+.wnd-lg .num { margin-right: 8px; }
+.wnd-src { margin: 0; font-size: 11px; color: #7D93AC; }
+.wnd-src a { color: #9FD3FF; }
+.wnd-pin { position: relative; display: block; width: 30px; height: 30px; }
+.wnd-pin i { position: absolute; inset: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #7CC4FF, 0 0 14px #7CC4FF; }
+.wnd-pin::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #7CC4FF; animation: wnd-ping 1.8s ease-out infinite; }
+@keyframes wnd-ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@media (max-width: 640px) {
+  .wnd-read { left: 16px; right: 16px; width: auto; top: calc(max(14px, env(safe-area-inset-top)) + 104px); padding: 10px 12px; }
+  .wnd-r-b b { font-size: 24px; }
+  .wnd-tl { height: 38px; }
+  .wnd-b.nd { margin-left: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .wnd-b, .wnd-pin::after { animation: none; } .wnd-cur { transition: none; } }
+
 </style>
 <div class="app">
   <aside class="rail">
@@ -4775,6 +4862,37 @@ Object.assign(T, {
   rd_cheer_sub: ['다 같이 {m}!', 'Everyone: {m}!', 'みんなで{m}!', '大家一起{m}!'],
   wn_cheer_h: ['원정대 응원', 'Crew cheer', '遠征隊の応援', '远征队应援'],
   wn_cheer_p: ['레이드에서 둘 이상이 4초 안에 같은 감정 표현을 하면 배 전체가 빛나고 모두 함께 따라 해요.', 'In a raid, when two or more make the same move within 4 seconds, the whole deck lights up and everyone joins in.', 'レイドで2人以上が4秒以内に同じエモートをすると、甲板全体が光ってみんなでまねします。', '团战中两人以上在4秒内做同一个表情动作，整艘船会发光，大家一起跟着做。'],
+  wm_title: ['바람·파도 지도', 'Wind & wave map', '風と波のマップ', '风浪地图'],
+  wm_eye: ['앞으로 48시간', 'The next 48 hours', 'これから48時間', '未来48小时'],
+  wm_peek: ['<b>바람·파도 지도</b> — 48시간 바람이 바다 위로 흐르는 걸 봐요', '<b>Wind & wave map</b> — watch the next 48 hours of wind flow over the sea', '<b>風と波のマップ</b> — 48時間の風が海の上を流れるのを見る', '<b>风浪地图</b> — 看未来48小时的风在海上流动'],
+  wm_loading: ['바람을 불러오는 중…', 'Bringing in the wind…', '風を読み込み中…', '正在载入风…'],
+  wm_fail: ['날씨를 받지 못했어요. 인터넷을 확인하고 다시 해 보세요.', 'Couldn\'t get the weather. Check the connection and try again.', '天気を取得できませんでした。接続を確認してもう一度。', '没能获取天气。请检查网络后重试。'],
+  wm_retry: ['다시 해 보기', 'Try again', 'もう一度', '重试'],
+  wm_play: ['시간 흐르게 하기', 'Play the hours', '時間を流す', '播放'],
+  wm_pause: ['멈추기', 'Pause', '止める', '暂停'],
+  wm_scrub: ['시간 고르기', 'Pick the hour', '時間を選ぶ', '选择时间'],
+  wm_now: ['지금', 'Now', '今', '现在'],
+  wm_d0: ['오늘', 'Today', '今日', '今天'],
+  wm_d1: ['내일', 'Tomorrow', '明日', '明天'],
+  wm_d2: ['모레', 'In 2 days', 'あさって', '后天'],
+  wm_calm: ['가장 잔잔한 때', 'Calmest time', '一番穏やかな時間', '最平静的时候'],
+  wm_calm_none: ['48시간 안에 잔잔한 낮 시간이 없어요', 'No calm daylight hours in the next 48', '48時間以内に穏やかな昼の時間はありません', '48小时内没有平静的白天时段'],
+  wm_here: ['누른 곳', 'Where you tapped', 'タップした所', '点击的位置'],
+  wm_tap: ['지도를 누르면 그곳의 바람과 파도를 알려 줘요.', 'Tap the map to read the wind and waves there.', '地図をタップするとその場所の風と波が分かります。', '点击地图查看那里的风和浪。'],
+  wm_nowave: ['파도 정보 없음 (육지·민물)', 'No wave data (land or fresh water)', '波の情報なし(陸・淡水)', '无海浪数据(陆地或淡水)'],
+  wm_go_good: ['낚시하기 좋아요', 'Good to go', '釣り日和', '适合钓鱼'],
+  wm_go_care: ['조심', 'Take care', '注意', '注意'],
+  wm_go_bad: ['나가지 마세요', 'Stay ashore', '出ないで', '别出海'],
+  wm_lg_wind: ['바람 m/s', 'Wind m/s', '風 m/s', '风 m/s'],
+  wm_lg_wave: ['파도 m', 'Waves m', '波 m', '浪 m'],
+  wm_priv: ['약 25km로 어림한 곳 둘레의 날씨만 물어봐요. 내 자리는 보내지 않아요.', 'Only the weather around a spot rounded to about 25 km is asked. Your position is never sent.', '約25kmに丸めた場所の周りの天気だけを問い合わせます。自分の位置は送りません。', '只查询约25公里取整位置周围的天气，不会发送你的位置。'],
+  lwx_tail: ['순풍 캐스팅! +{m}m', 'Tailwind cast! +{m} m', '追い風キャスト! +{m}m', '顺风抛投! +{m}米'],
+  lwx_head: ['맞바람이라 덜 날아가요 (−{m}m)', 'Headwind: a shorter cast (−{m} m)', '向かい風で飛距離ダウン (−{m}m)', '逆风，抛得更近 (−{m}米)'],
+  lwx_why_tail: ['바람을 등지고 던지면 더 멀리 날아가요 (최대 +25%). 맞바람이면 조금 덜 가요.', 'Cast with the wind at your back to fly further (up to +25%). Into the wind, a little shorter.', '風を背にして投げるとより遠くへ(最大+25%)。向かい風だと少し短く。', '背风抛投飞得更远(最多+25%)，逆风则稍近。'],
+  wn_wm_h: ['바람·파도 지도', 'Wind & wave map', '風と波のマップ', '风浪地图'],
+  wn_wm_p: ['홈 날씨 카드에서 열어요. 앞으로 48시간 바람이 지도 위로 흐르고 파도는 색으로 빛나요. 시간을 밀거나 재생하고, 가장 잔잔한 낮 시간을 바로 찾고, 지도를 누르면 그곳 바람·파도를 알려 줘요.', 'Open it from the home weather card. The next 48 hours of wind flow across the map and the waves glow in colour. Slide or play the hours, jump to the calmest daylight, and tap anywhere for the wind and waves there.', 'ホームの天気カードから開きます。48時間の風が地図の上を流れ、波は色で光ります。時間を動かしたり再生したり、一番穏やかな昼の時間へすぐ移動、地図をタップするとその場所の風と波。', '从首页天气卡打开。未来48小时的风在地图上流动，海浪以颜色发光。拖动或播放时间，一键跳到最平静的白天时段，点地图即可看那里的风和浪。'],
+  wn_tail_h: ['순풍 캐스팅', 'Tailwind casting', '追い風キャスト', '顺风抛投'],
+  wn_tail_p: ['라이브에서 바람을 등지고 던지면 최대 25% 더 멀리 날아가요. 던질 수 있는 둥근 선이 바람 쪽으로 늘어나 보여요.', 'In Live, cast with the wind at your back to fly up to 25% further. The casting ring stretches downwind so you can see it.', 'ライブで風を背にして投げると最大25%遠くへ。投げられる範囲の輪が風下へ伸びて見えます。', '在直播钓鱼中背风抛投最多可远25%。抛投范围圈会向下风方向拉长。'],
 });
 
 /* ===== Tackle dictionaries: [ko, en, ja, zh] ===== */
@@ -8907,7 +9025,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-11-30a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-01a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -8933,7 +9051,8 @@ const WN_ITEMS = [
   ['2026-11-27a', 'fish', 'wn_gy'], ['2026-11-27a', 'target', 'wn_ms'], ['2026-11-27a', 'smile', 'wn_rdemo'],
   ['2026-11-28a', 'map', 'wn_jn'], ['2026-11-28a', 'users', 'wn_rcb'],
   ['2026-11-29a', 'flag', 'wn_tf'], ['2026-11-29a', 'users', 'wn_club'],
-  ['2026-11-30a', 'users', 'wn_trip'], ['2026-11-30a', 'smile', 'wn_cheer']
+  ['2026-11-30a', 'users', 'wn_trip'], ['2026-11-30a', 'smile', 'wn_cheer'],
+  ['2026-12-01a', 'wind', 'wn_wm'], ['2026-12-01a', 'live', 'wn_tail']
 ];
 // the new look already says the fish were redrawn
 const WN_PART = { wn_fish: 'wn_look' };
@@ -12174,7 +12293,7 @@ function wxCardHTML() {
       ${places.length > 1 ? `<select id="wx-at" aria-label="${esc(t('wx_where'))}">${places.map(x => `<option value="${esc(x.id)}" ${x.id === sel.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : `<span class="fs-place">${icon('pin')}${esc(sel.name)}</span>`}
     </div>
     <div class="fs-body" id="fs-body">${fsBodyHTML(d, sel, d ? 'ok' : 'loading')}</div>
-    ${typeof plPeekHTML === 'function' ? plPeekHTML() : ''}
+    ${typeof plPeekHTML === 'function' ? plPeekHTML() : ''}${typeof wmPeekHTML === 'function' ? wmPeekHTML() : ''}
     <p class="hint wx-src">${t('wx_note')} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
   </section>`;
 }
@@ -13428,6 +13547,8 @@ const LV = {
 const LV_TIERS = ['', 'lv_t1', 'lv_t2', 'lv_t3', 'lv_t4', 'lv_t5'];
 const lvOn = () => window.APP_RT === 'web' && !!(window.APP_AUTH && APP_AUTH.live);
 const lvReach = () => { const r = ZL.BY[myGear('rod')]; return (r && r.perk && r.perk.range) || 60; };
+// how far a cast toward this point can fly: the rod's reach, stretched by a tailwind (livewx.js)
+const lvReachTo = to => lvReach() * (typeof lwxCarry === 'function' ? lwxCarry(LV.stand, to) : 1);
 const lvFloat = () => myGear('float') || 'float_basic';
 const lvLeft = () => (LV.st ? Math.max(0, LV.st.day.remoteMax - LV.st.day.remote) : 0);
 const lvNick = uid => { const a = anglerOf(uid); return (a && a.nick) || t('lv_someone'); };
@@ -13762,8 +13883,9 @@ function lvTap(lng, lat) {
   const p = { lng, lat }, kind = LMAP.waterAt(LV.water, lng, lat), R = lvReach();
   if (LV.mode === 'site') {
     if (!kind) return lvSay(t('lv_tap_water'));
-    if (LMAP.dist(LV.stand, p) <= R) LV.target = Object.assign(p, { kind });
-    else { const q = LMAP.toward(LV.stand, p, R * .97), k2 = LMAP.waterAt(LV.water, q.lng, q.lat); if (!k2) return lvSay(t('lv_too_far', { m: R })); LV.target = Object.assign(q, { kind: k2 }); }
+    const Rp = lvReachTo(p);
+    if (LMAP.dist(LV.stand, p) <= Rp) LV.target = Object.assign(p, { kind });
+    else { const q = LMAP.toward(LV.stand, p, Rp * .97), k2 = LMAP.waterAt(LV.water, q.lng, q.lat); if (!k2) return lvSay(t('lv_too_far', { m: Math.round(Rp) })); LV.target = Object.assign(q, { kind: k2 }); }
     lvHud(); return;
   }
   // from far away: tap water to stand on the shore beside it, tap land by the water to stand right there
@@ -13771,7 +13893,7 @@ function lvTap(lng, lat) {
   if (!kind) {
     const n = LMAP.nearest(LV.water, lng, lat, R); if (!n) return lvSay(t('lv_tap_shore'));
     LV.stand = p; LV.target = null;
-  } else if (LV.stand && LV.mode === 'remote' && LMAP.dist(LV.stand, p) <= R) LV.target = Object.assign(p, { kind });
+  } else if (LV.stand && LV.mode === 'remote' && LMAP.dist(LV.stand, p) <= lvReachTo(p)) LV.target = Object.assign(p, { kind });
   else {
     const s = LMAP.shoreBy(LV.water, lng, lat, 1200); if (!s) return lvSay(t('lv_tap_shore'));
     LV.stand = { lng: s.lng, lat: s.lat };
@@ -13784,7 +13906,7 @@ function lvTap(lng, lat) {
 function lvAim() {
   const R = lvReach(), st = LV.stand; if (!st) return null;
   let best = null;
-  for (const s of LV.schools) { const d = LMAP.dist(st, s); if (d <= R && d > 8 && (!best || s.s > best.s)) best = s; }
+  for (const s of LV.schools) { const d = LMAP.dist(st, s); if (d <= lvReachTo(s) && d > 8 && (!best || s.s > best.s)) best = s; }
   if (best) return { lng: best.lng, lat: best.lat, kind: LMAP.waterAt(LV.water, best.lng, best.lat) };
   const n = LMAP.nearest(LV.water, st.lng, st.lat, R); if (!n) return null;
   for (const f of [.75, .55, .9, .35]) {
@@ -13858,6 +13980,9 @@ function lvCast() {
     for (let i = 0; i < n; i++) nibs.push(1500 + rnd() * Math.max(500, r.wait - 3200));
     Object.assign(LV.k, { token: r.token, wait: r.wait, win: r.win, school: r.school, feed: r.feed, t0: performance.now(), nibs: nibs.sort((a, b) => a - b), nib: 0, dip: 0 });
     LV.phase = 'wait'; LVS.play('plop'); lvFx('splash', tg, 1); lvTrack(); lvHud();
+    // a cast that flew past the rod's own reach on the wind says so
+    const far = LMAP.dist(st, tg) - lvReach();
+    if (far >= 2 && typeof lwxCarry === 'function' && lwxCarry(st, tg) > 1) { lvSay(t('lwx_tail', { m: Math.round(far) }), 3000); lvFx('ring', tg, 1.4); LVS.noise(.45, .05, 900); LVS.buzz([10, 40, 10]); }
     // the first cast in a weather that changes the bite says so once
     if (r.wx && r.wxm != null && +r.wxm !== 1 && LWX.told !== r.wx) { LWX.told = r.wx; lvSay(t(+r.wxm < 1 ? 'lwx_cast_up' : 'lwx_cast_dn', { s: lwxSky() }), 3600); }
   }).catch(e => { LV.busy = false; LV.phase = 'idle'; LV.k = null; lvSay(t(e && e.code === 'slow' ? 'lv_slow' : e && e.code === 'no_profile' ? 'lv_need_nick' : 'lv_err')); lvHud(); });
@@ -14204,6 +14329,25 @@ function lvG(p) {
   const m = LV.map, a = m.project([p.lng, p.lat]), mLon = 111320 * Math.cos(p.lat * Math.PI / 180), e = m.project([p.lng + 20 / mLon, p.lat]), n = m.project([p.lng, p.lat + 20 / 111320]);
   const g = { x: a.x, y: a.y, ex: (e.x - a.x) / 20, ey: (e.y - a.y) / 20, nx: (n.x - a.x) / 20, ny: (n.y - a.y) / 20 }; g.s = Math.sqrt(Math.abs(g.ex * g.ny - g.ey * g.nx)); return g;
 }
+// the reach on the water: a circle, stretched downwind when the wind is up (순풍 캐스팅)
+function lvReachPath(c, g) {
+  const R = lvReach(); if (typeof lwxCarryOn !== 'function' || !lwxCarryOn()) return lvRingPath(c, g, R);
+  const d = LV.dpr; c.setTransform(d * g.ex, d * g.ey, d * g.nx, d * g.ny, d * g.x, d * g.y); c.beginPath();
+  for (let i = 0; i <= 72; i++) { const b = i * 5, r = R * lwxCarryB(b), a = b * Math.PI / 180; i ? c.lineTo(Math.sin(a) * r, Math.cos(a) * r) : c.moveTo(Math.sin(a) * r, Math.cos(a) * r); }
+  c.closePath(); c.setTransform(d, 0, 0, d, 0, 0);
+}
+// three chevrons sliding downwind past the far edge of the reach
+function lvTailDraw(c, g, T) {
+  if (typeof lwxCarryOn !== 'function' || !lwxCarryOn()) return;
+  const b = (LWX.d.wdir + 180) % 360, R = lvReach() * lwxCarryB(b), a = b * Math.PI / 180, ux = Math.sin(a), uy = Math.cos(a), d = LV.dpr;
+  c.save(); c.setTransform(d * g.ex, d * g.ey, d * g.nx, d * g.ny, d * g.x, d * g.y);
+  for (let i = 0; i < 3; i++) {
+    const f = ((T * .6 + i / 3) % 1), r = R * (.62 + f * .3), w = R * .06, x = ux * r, y = uy * r;
+    c.beginPath(); c.moveTo(x - ux * w - uy * w, y - uy * w + ux * w); c.lineTo(x, y); c.lineTo(x - ux * w + uy * w, y - uy * w - ux * w);
+    c.strokeStyle = `rgba(185,167,255,${(Math.sin(f * Math.PI) * .85).toFixed(3)})`; c.lineWidth = R * .018; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
+  }
+  c.restore();
+}
 function lvRingPath(c, g, r) { const d = LV.dpr; c.setTransform(d * g.ex, d * g.ey, d * g.nx, d * g.ny, d * g.x, d * g.y); c.beginPath(); c.arc(0, 0, r, 0, 6.2832); c.setTransform(d, 0, 0, d, 0, 0); }
 function lvFx(kind, at, power = 1) { if (at) LV.fx.push({ kind, at: { lng: at.lng, lat: at.lat }, t: 0, p: power, seed: Math.random() * 1000 }); if (LV.fx.length > 40) LV.fx.shift(); }
 function lvFloatDraw(c, g, id, dip, t, alpha = 1, name = '', fr = false) {
@@ -14256,8 +14400,9 @@ function lvFrame(now) {
   }
   // how far I can cast, and where I aim
   if (LV.stand && (ph === 'idle' || ph === 'cast')) {
-    const g = lvG(LV.stand); lvRingPath(c, g, lvReach()); c.setLineDash([7, 7]); c.lineDashOffset = -T * 9; c.strokeStyle = 'rgba(124,196,255,.7)'; c.lineWidth = 1.6; c.stroke(); c.setLineDash([]);
-    lvRingPath(c, g, lvReach()); c.fillStyle = 'rgba(124,196,255,.045)'; c.fill();
+    const g = lvG(LV.stand); lvReachPath(c, g); c.setLineDash([7, 7]); c.lineDashOffset = -T * 9; c.strokeStyle = 'rgba(124,196,255,.7)'; c.lineWidth = 1.6; c.stroke(); c.setLineDash([]);
+    lvReachPath(c, g); c.fillStyle = 'rgba(124,196,255,.045)'; c.fill();
+    lvTailDraw(c, g, T);
   }
   if (LV.target && ph === 'idle') {
     const g = lvG(LV.target), p = .5 + .5 * Math.sin(T * 4);
@@ -14447,7 +14592,16 @@ function lwxChip() {
   const tag = m < 1 ? `<i class="lv-up">${t('lwx_bite_up')}</i>` : m > 1 ? `<i class="lv-dn">${t('lwx_bite_dn')}</i>` : '';
   return `<button type="button" class="lv-chip wx wx-${k}" data-lwx="1" aria-label="${esc(t('lwx_aria', { s: lwxSky() }))}">${icon(LWX_IC[k])}${esc(lwxSky())}${tmp}${tag}</button>`;
 }
-function lwxInfo() { const k = lwxNow(); if (k) lvSay(t('lwx_why_' + k), 5200); }
+function lwxInfo() { const k = lwxNow(); if (k) lvSay(t('lwx_why_' + k) + (lwxCarryOn() ? ' ' + t('lwx_why_tail') : ''), 6200); }
+// 순풍 캐스팅: the wind at my back carries the cast further (up to +25%), a headwind cuts it (up to −15%).
+// Only on a fresh reading with a direction, from about 3 m/s; full at 10 m/s. Bearing b: the way I cast, degrees from north.
+const lwxCarryOn = () => { const d = LWX.d; return !!(lwxNow() && d && d.wind != null && d.wdir != null && d.wind > 2.5); };
+function lwxCarryB(b) {
+  if (!lwxCarryOn() || b == null || !isFinite(b)) return 1;
+  const d = LWX.d, w = clamp((d.wind - 2) / 8, 0, 1), c = Math.cos((b - d.wdir - 180) * Math.PI / 180);
+  return 1 + (c > 0 ? .25 : .15) * w * c;
+}
+const lwxCarry = (st, to) => (st && to && (st.lng !== to.lng || st.lat !== to.lat) ? lwxCarryB(LMAP.bearing(st, to)) : 1);
 
 /* --- drawing: on top of everything on the live canvas, in screen space --- */
 function lwxDraw(c, dt, T) {
@@ -15765,7 +15919,7 @@ function plBodyHTML() {
   const sel = (PL.sel && cells.find(c => c.pi === PL.sel[0] && c.di === PL.sel[1])) || best;
   const days = (cells.find(c => c.pi === 0) ? plCached(PL.places[0]).days : (cells[0] ? plCached(cells[0].p).days : [])).map(x => x.day);
   const today = plToday();
-  const head = `<header class="pl-head"><p class="pl-eye">${icon('sun')}${t('pl_title')}</p><h2>${t('pl_h')}</h2><p class="pl-lede">${t('pl_lede')}</p></header>`;
+  const head = `<header class="pl-head"><p class="pl-eye">${icon('sun')}${t('pl_title')}</p><h2>${t('pl_h')}</h2><p class="pl-lede">${t('pl_lede')}</p>${typeof wmPeekHTML === 'function' ? wmPeekHTML() : ''}</header>`;
   if (!cells.length) return head + `<p class="pl-wait">${loading || PL.places.some(p => PL.mem.has(plKey(p))) ? `<span class="pl-spin"></span>${t('pl_loading')}` : t('pl_fail')}</p>`;
   const pick = (c, k, cls) => c ? `<button class="pl-pick ${cls}" data-plc="${c.pi}:${c.di}">
       <span class="pl-pk-k">${icon(k === 'pl_best' ? 'trophy' : 'star')}${t(k)}</span>
@@ -15868,6 +16022,355 @@ document.addEventListener('click', e => {
   const sh = e.target.closest('[data-plshare]'); if (sh) { plShare(sh); return; }
   if (e.target.closest('[data-plics]')) plIcsSave();
 });
+
+/* ===== 바람·파도 지도 (wind & wave map): the next 48 hours of wind flowing over the sea as thousands of moving
+   streaks, the waves as a coloured glow under them, a timeline to slide through (or play), the calm daylight hours
+   picked out, and a tap anywhere on the map to read the wind and waves there.
+   Weather from Open-Meteo (free for non-commercial use), asked for a 7×7 lattice of points 0.5° apart around the
+   chosen place, whose middle is snapped to 0.25° (about 25 km) — never the exact spot. Kept for an hour on this
+   device. Website only (the Claude page has no weather). ===== */
+const WM = { el: null, map: null, d: null, h: 0, play: false, raf: 0, parts: [], place: null, probe: null, pin: null, cv: null, wv: null, dirty: true, fld: null, last: 0, key: null, moving: false, load: 0 };
+const WM_LS = 'wm1', WM_TTL = 3600e3, WM_N = 7, WM_DLA = .5, WM_DLO = .5, WM_HRS = 48;
+// the wind's colour by its strength (m/s): calm sky, light white, strong lavender, storm pink (no orange)
+const WM_WC = [[0, '#7CC4FF'], [4, '#E6F1FF'], [8, '#B9A7FF'], [12, '#FF6FB5']];
+const wmWCol = w => { let c = WM_WC[0][1]; for (const [k, v] of WM_WC) if (w >= k) c = v; return c; };
+// the waves' glow (m): clear → teal → sky → violet → pink
+const WM_VC = [[0, [16, 60, 110, 0]], [.4, [30, 150, 170, .28]], [1, [79, 195, 247, .4]], [2, [142, 124, 255, .42]], [3.5, [255, 111, 181, .46]]];
+function wmVCol(h) {
+  if (h == null || !isFinite(h)) return [0, 0, 0, 0];
+  for (let i = 1; i < WM_VC.length; i++) if (h <= WM_VC[i][0]) { const [a, ca] = WM_VC[i - 1], [b, cb] = WM_VC[i], f = (h - a) / (b - a); return ca.map((v, k) => v + (cb[k] - v) * f); }
+  return WM_VC[WM_VC.length - 1][1];
+}
+const wmCalmMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+/* --- the lattice: its middle snapped to 0.25°, so only the rough area is ever asked --- */
+function wmGrid(p) {
+  const la = Math.round(p.lat * 4) / 4, lo = Math.round(p.lon * 4) / 4, h = (WM_N - 1) / 2;
+  const lats = [], lons = [];
+  for (let j = 0; j < WM_N; j++) for (let i = 0; i < WM_N; i++) { lats.push(+(la + (h - j) * WM_DLA).toFixed(2)); lons.push(+(lo + (i - h) * WM_DLO).toFixed(2)); }
+  return { la, lo, lat0: la + h * WM_DLA, lon0: lo - h * WM_DLO, lats, lons, key: la.toFixed(2) + ',' + lo.toFixed(2) };
+}
+function wmCached(g) { const c = (lsGet(WM_LS, {}) || {})[g.key]; return c && nowMs() - c.at < WM_TTL && c.d && c.d.t0 + 3 * 3600e3 > nowMs() ? c.d : null; }
+const WM_MEM = new Map();
+function wmFetch(p) {
+  const g = wmGrid(p), hit = wmCached(g); if (hit) return Promise.resolve(hit);
+  if (WM_MEM.has(g.key)) return WM_MEM.get(g.key);
+  const q = `latitude=${g.lats.join(',')}&longitude=${g.lons.join(',')}&timezone=GMT&forecast_days=3`;
+  const get = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const pr = Promise.all([
+    get(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms`),
+    get(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height`)
+  ]).then(([f, m]) => {
+    WM_MEM.delete(g.key);
+    const d = wmParse(g, f, m); if (!d) return null;
+    // the last three areas stay on this device for an hour
+    try { const c = lsGet(WM_LS, {}) || {}; delete c[g.key]; c[g.key] = { at: nowMs(), d }; const ks = Object.keys(c); for (const k of ks.slice(0, Math.max(0, ks.length - 3))) delete c[k]; lsSet(WM_LS, c); } catch (e) { }
+    return d;
+  });
+  WM_MEM.set(g.key, pr);
+  return pr;
+}
+// Open-Meteo answers a list of places with a list (one place: one object)
+function wmParse(g, f, m) {
+  const arr = x => (Array.isArray(x) ? x : x ? [x] : []);
+  const F = arr(f), M = arr(m), NP = WM_N * WM_N;
+  if (!F.length || !F[0].hourly || !Array.isArray(F[0].hourly.time)) return null;
+  const tm = F[0].hourly.time.map(s => Date.parse(String(s).slice(0, 16) + ':00Z'));
+  const from = Math.floor(nowMs() / 3600e3) * 3600e3;
+  let i0 = tm.findIndex(x => x >= from); if (i0 < 0) return null;
+  const n = Math.min(WM_HRS, tm.length - i0); if (n < 6) return null;
+  const num = v => (typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : null);
+  const ws = [], wd = [], gu = [], wv = [];
+  for (let k = 0; k < NP; k++) {
+    const fh = (F[k] || F[0]).hourly || {}, mh = ((M[k] || (M.length === 1 ? M[0] : null)) || {}).hourly || {};
+    for (let h = 0; h < n; h++) {
+      ws.push(num((fh.wind_speed_10m || [])[i0 + h])); wd.push(num((fh.wind_direction_10m || [])[i0 + h])); gu.push(num((fh.wind_gusts_10m || [])[i0 + h]));
+      wv.push(num((mh.wave_height || [])[i0 + h]));
+    }
+  }
+  return { key: g.key, la: g.la, lo: g.lo, lat0: g.lat0, lon0: g.lon0, t0: tm[i0], n, ws, wd, gu, wv };
+}
+// one value at a lattice point and hour
+const wmAt = (d, arr, k, h) => d[arr][k * d.n + h];
+// the wind (east, north in m/s), the gust and the waves anywhere in the lattice at any moment (hours may be fractional)
+function wmSample(d, lat, lon, hf) {
+  const fx = clamp((lon - d.lon0) / WM_DLO, 0, WM_N - 1), fy = clamp((d.lat0 - lat) / WM_DLA, 0, WM_N - 1);
+  const x0 = Math.min(WM_N - 2, Math.floor(fx)), y0 = Math.min(WM_N - 2, Math.floor(fy)), ax = fx - x0, ay = fy - y0;
+  const h0 = clamp(Math.floor(hf), 0, d.n - 1), h1 = Math.min(d.n - 1, h0 + 1), at = clamp(hf - h0, 0, 1);
+  let u = 0, v = 0, g = 0, wvs = 0, wvw = 0, sw = 0;
+  for (const [i, j, w] of [[x0, y0, (1 - ax) * (1 - ay)], [x0 + 1, y0, ax * (1 - ay)], [x0, y0 + 1, (1 - ax) * ay], [x0 + 1, y0 + 1, ax * ay]]) {
+    const k = j * WM_N + i;
+    for (const [hh, tw] of [[h0, 1 - at], [h1, at]]) {
+      const s = wmAt(d, 'ws', k, hh), dir = wmAt(d, 'wd', k, hh), ww = w * tw; if (!ww) continue;
+      if (s != null && dir != null) { const r = dir * Math.PI / 180; u += -s * Math.sin(r) * ww; v += -s * Math.cos(r) * ww; sw += ww; }
+      const gg = wmAt(d, 'gu', k, hh); if (gg != null) g += gg * ww;
+      const h = wmAt(d, 'wv', k, hh); if (h != null) { wvs += h * ww; wvw += ww; }
+    }
+  }
+  if (sw) { u /= sw; v /= sw; g /= sw; }
+  const speed = Math.hypot(u, v);
+  return { u, v, speed, dir: speed ? (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360 : null, gust: sw ? Math.max(g, speed) : null, wave: wvw > .35 ? wvs / wvw : null };
+}
+// how the hour looks for fishing, as the weather card says it
+function wmGo(s) { return wxGo({ wind: s.speed, gust: s.gust, wave: s.wave }); }
+const wmMs = h => WM.d.t0 + h * 3600e3;
+function wmDayWord(ms) {
+  const a = new Date(nowMs()), b = new Date(ms), d0 = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()), d1 = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()), k = Math.round((d1 - d0) / 864e5);
+  return k === 0 ? t('wm_d0') : k === 1 ? t('wm_d1') : k === 2 ? t('wm_d2') : fmtDate(ms, { month: 'short', day: 'numeric' });
+}
+const wmHour = ms => { try { return new Date(ms).toLocaleTimeString(locale(), { hour: 'numeric' }); } catch (e) { return new Date(ms).getHours() + ':00'; } };
+const wmWhen = ms => wmDayWord(ms) + ' ' + wmHour(ms);
+const wmDay = (d, h) => LMAP.sunAlt(d.lo, d.la, wmMs(h)) > -4;
+// the calm daylight stretch: daylight, wind under 6 m/s, gusts under 10, waves under 1 m — the longest (2 hours or more)
+function wmCalm(d) {
+  let best = null, run = null;
+  for (let h = 0; h <= d.n; h++) {
+    const s = h < d.n ? wmSample(d, d.la, d.lo, h) : null;
+    const ok = s && wmDay(d, h) && s.speed < 6 && (s.gust == null || s.gust < 10) && (s.wave == null || s.wave < 1);
+    if (ok) { if (!run) run = { a: h, b: h, w: 0 }; run.b = h; run.w += s.speed; }
+    else if (run) { const L = run.b - run.a + 1; if (L >= 2 && (!best || L > best.b - best.a + 1 || (L === best.b - best.a + 1 && run.w / L < best.w / L))) best = run; run = null; }
+  }
+  return best;
+}
+
+/* --- the screen --- */
+function wmPlaces() { return (typeof wxPlaces === 'function' ? wxPlaces() : []).slice(0, 6); }
+function wmOpen(at) {
+  if (WM.el) return;
+  if (typeof wxOn !== 'function' || !wxOn()) { toast(t('lv_web_only'), 'warn'); return; }
+  const places = wmPlaces(); if (!places.length) return;
+  WM.place = places.find(x => x.id === at) || places.find(x => x.id === lsGet('wxAt', 'home')) || places[0];
+  const el = document.createElement('div'); el.className = 'wnd'; el.id = 'wm';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('wm_title'));
+  el.innerHTML = `<div class="wnd-map" id="wnd-map"></div><canvas class="wnd-cv wnd-wv" aria-hidden="true"></canvas><canvas class="wnd-cv wnd-fl" aria-hidden="true"></canvas><div class="wnd-shade" aria-hidden="true"></div>
+    <header class="wnd-top"><div class="wnd-ttl"><p class="wnd-eye">${icon('wind')}${t('wm_eye')}</p><h2>${t('wm_title')}</h2></div>
+      <button class="wnd-x" data-wmclose aria-label="${esc(t('close'))}">${icon('x')}</button>
+      ${places.length > 1 ? `<div class="wnd-places" role="group" aria-label="${esc(t('wx_where'))}">${places.map(p => `<button class="chip chip-tab" data-wmat="${esc(p.id)}" aria-pressed="${p.id === WM.place.id}">${esc(p.name)}</button>`).join('')}</div>` : ''}
+    </header>
+    <aside class="wnd-read" aria-live="polite"></aside>
+    <div class="wnd-msg" hidden></div>
+    <footer class="wnd-bar">
+      <div class="wnd-now"><b class="num" id="wnd-when">—</b><button class="wnd-calm" data-wmcalm hidden></button></div>
+      <div class="wnd-tl" aria-hidden="true"></div>
+      <div class="wnd-ctl"><button class="wnd-play" data-wmplay aria-label="${esc(t('wm_play'))}">${icon('play')}</button>
+        <input type="range" id="wnd-range" min="0" max="47" value="0" step="1" aria-label="${esc(t('wm_scrub'))}">
+        <button class="wnd-nowb" data-wmnow>${t('wm_now')}</button></div>
+      <div class="wnd-lg"><span class="wnd-lg-k">${t('wm_lg_wind')}</span><i class="wnd-lg-w"></i><span class="num">0 · 4 · 8 · 12+</span>
+        <span class="wnd-lg-k">${t('wm_lg_wave')}</span><i class="wnd-lg-v"></i><span class="num">0 · 1 · 2 · 3+</span></div>
+      <p class="wnd-src">${t('wm_priv')} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+    </footer>`;
+  document.body.appendChild(el); document.body.classList.add('has-modal'); WM.el = el;
+  WM.cv = $('.wnd-fl', el); WM.wv = $('.wnd-wv', el);
+  el.addEventListener('click', e => {
+    const tg = e.target;
+    if (tg.closest('[data-wmclose]')) { wmClose(); return; }
+    if (tg.closest('[data-wmplay]')) { wmToggle(); return; }
+    if (tg.closest('[data-wmnow]')) { wmToggle(false); wmSet(0); return; }
+    if (tg.closest('[data-wmretry]')) { wmLoad(); return; }
+    const c = tg.closest('[data-wmcalm]'); if (c && c.dataset.h) { wmToggle(false); wmSet(+c.dataset.h); return; }
+    const a = tg.closest('[data-wmat]'); if (a) { const p = wmPlaces().find(x => x.id === a.dataset.wmat); if (p && p.id !== WM.place.id) { WM.place = p; $$('[data-wmat]', el).forEach(b => b.setAttribute('aria-pressed', String(b === a))); wmLoad(); } return; }
+    const b = tg.closest('[data-wmbar]'); if (b) { wmToggle(false); wmSet(+b.dataset.wmbar); }
+  });
+  const rg = $('#wnd-range', el);
+  rg.addEventListener('input', () => { wmToggle(false); wmSet(+rg.value); });
+  WM.key = e => {
+    if (!WM.el) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); wmClose(); }
+    else if (e.key === ' ' && !e.target.closest('button,input,a')) { e.preventDefault(); wmToggle(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target !== rg) { e.preventDefault(); wmToggle(false); wmSet(Math.round(WM.h) + (e.key === 'ArrowRight' ? 1 : -1)); }
+  };
+  document.addEventListener('keydown', WM.key, true); // first, so Escape closes only the map (not a planner under it)
+  WM.rs = () => wmSize(); window.addEventListener('resize', WM.rs);
+  setTimeout(() => { const b = $('.wnd-x', el); if (b) b.focus(); }, 50);
+  const box = $('#wnd-map', el);
+  const build = () => {
+    if (!WM.el) return;
+    const L = window.L; box.innerHTML = '';
+    const map = L.map(box, { zoomControl: false, attributionControl: false, minZoom: 5, maxZoom: 10, zoomSnap: .25, fadeAnimation: false });
+    map.setView([WM.place.lat, WM.place.lon], 7.25);
+    try { const LY = MAPX.makeLayers(L); new LY.Sat({ night: true }).addTo(map); new LY.Vec({ toggles: () => ({ night: true, coast: true, fresh: true, bathy: true }) }).addTo(map); } catch (e) { console.warn(e); }
+    WM.map = map;
+    map.on('movestart zoomstart', () => { WM.moving = true; wmClear(); });
+    map.on('moveend zoomend', () => { WM.moving = false; WM.dirty = true; wmClear(); WM.parts = []; });
+    map.on('click', e => wmProbe(e.latlng.lat, e.latlng.lng, true));
+    wmSize(); wmLoad();
+    setTimeout(() => { map.invalidateSize(); wmSize(); }, 60);
+  };
+  if (window.L && window.L.map) build(); else mapWait(box, build);
+}
+function wmClose() {
+  if (!WM.el) return;
+  cancelAnimationFrame(WM.raf); WM.raf = 0;
+  document.removeEventListener('keydown', WM.key, true); window.removeEventListener('resize', WM.rs);
+  try { if (WM.map) WM.map.remove(); } catch (e) { }
+  WM.el.remove(); WM.el = null; WM.map = null; WM.d = null; WM.play = false; WM.parts = []; WM.pin = null; WM.probe = null;
+  if (!$('.modal-wrap.in') && !$('.rc') && !$('.jn')) document.body.classList.remove('has-modal');
+}
+function wmSize() {
+  if (!WM.el) return;
+  const r = WM.el.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [WM.cv, WM.wv]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); c.style.width = r.width + 'px'; c.style.height = r.height + 'px'; c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); }
+  WM.w = r.width; WM.hh = r.height; WM.dirty = true; WM.parts = [];
+}
+function wmMsg(kind) {
+  const m = $('.wnd-msg', WM.el); if (!m) return;
+  m.hidden = !kind;
+  m.innerHTML = kind === 'load' ? `<span class="pl-spin"></span>${t('wm_loading')}` : kind === 'fail' ? `<p>${icon('warn')}${t('wm_fail')}</p><button class="btn btn-light" data-wmretry>${icon('refresh')}${t('wm_retry')}</button>` : '';
+}
+function wmLoad() {
+  if (!WM.el) return;
+  const p = WM.place, n = ++WM.load;
+  WM.d = null; wmClear(); wmMsg('load'); $('.wnd-read', WM.el).innerHTML = '';
+  if (WM.map) { WM.map.setMaxBounds(null); WM.map.setMinZoom(5); WM.map.setView([p.lat, p.lon], 7.25, { animate: false }); }
+  wmFetch(p).then(d => {
+    if (!WM.el || n !== WM.load) return;
+    if (!d) { wmMsg('fail'); return; }
+    WM.d = d; wmMsg('');
+    if (WM.map) { const L = window.L, bb = L.latLngBounds([d.lat0, d.lon0], [d.lat0 - (WM_N - 1) * WM_DLA, d.lon0 + (WM_N - 1) * WM_DLO]); WM.map.fitBounds(bb, { animate: false }); WM.map.setMaxBounds(bb.pad(.6)); WM.map.setMinZoom(Math.max(5, WM.map.getZoom() - 1)); }
+    const rg = $('#wnd-range', WM.el); rg.max = d.n - 1;
+    WM.calm = wmCalm(d);
+    wmTimeline(); wmSet(0);
+    WM.probe = null; wmProbe(p.lat, p.lon, false);
+    if (!WM.raf) { WM.last = performance.now(); WM.raf = requestAnimationFrame(wmTick); }
+  });
+}
+// the strip of hours: a bar each, as tall as the wind at the place, coloured by how it looks; nights darker
+function wmTimeline() {
+  const d = WM.d, el = $('.wnd-tl', WM.el); if (!d || !el) return;
+  let html = '', prevDay = null;
+  for (let h = 0; h < d.n; h++) {
+    const s = wmSample(d, d.la, d.lo, h), go = wmGo(s), day = new Date(wmMs(h)).getDate();
+    const calm = WM.calm && h >= WM.calm.a && h <= WM.calm.b;
+    html += `<i class="wnd-b go-${go}${wmDay(d, h) ? '' : ' nt'}${calm ? ' cm' : ''}${prevDay != null && day !== prevDay ? ' nd' : ''}" style="--h:${Math.round(clamp(s.speed / 14, .08, 1) * 100)}%" data-wmbar="${h}"></i>`;
+    prevDay = day;
+  }
+  el.innerHTML = html + '<b class="wnd-cur"></b>';
+  el.style.setProperty('--n', d.n);
+  el.setAttribute('aria-hidden', 'true');
+  const c = $('[data-wmcalm]', WM.el);
+  c.hidden = false;
+  if (WM.calm) { c.dataset.h = WM.calm.a; c.innerHTML = `${icon('sun')}<span>${t('wm_calm')}</span><b>${esc(wmDayWord(wmMs(WM.calm.a)))} ${esc(wmHour(wmMs(WM.calm.a)))}~${esc(wmHour(wmMs(WM.calm.b + 1)))}</b>`; c.disabled = false; }
+  else { delete c.dataset.h; c.innerHTML = `${icon('warn')}<span>${t('wm_calm_none')}</span>`; c.disabled = true; }
+}
+function wmSet(h, fromPlay) {
+  const d = WM.d; if (!d || !WM.el) return;
+  h = fromPlay ? h : clamp(Math.round(h), 0, d.n - 1); WM.h = h; WM.dirty = true;
+  const hi = Math.round(h), rg = $('#wnd-range', WM.el); if (+rg.value !== Math.floor(h)) rg.value = Math.floor(h);
+  rg.setAttribute('aria-valuetext', wmWhen(wmMs(hi)));
+  $('#wnd-when', WM.el).innerHTML = `${esc(wmWhen(wmMs(Math.floor(h))))}${Math.floor(h) === 0 ? ` <span class="wnd-tag">${t('wm_now')}</span>` : ''}`;
+  const cur = $('.wnd-cur', WM.el); if (cur) cur.style.left = `calc(${(h + .5) / d.n * 100}% - 1px)`;
+  if (!fromPlay || Math.floor(h) !== WM._lastH) { WM._lastH = Math.floor(h); wmReadout(); }
+  wmWaves();
+}
+function wmToggle(on) {
+  if (!WM.d) return;
+  WM.play = on == null ? !WM.play : !!on;
+  if (WM.play && WM.h >= WM.d.n - 1.01) WM.h = 0;
+  const b = $('[data-wmplay]', WM.el); if (b) { b.innerHTML = icon(WM.play ? 'pause' : 'play'); b.setAttribute('aria-label', t(WM.play ? 'wm_pause' : 'wm_play')); b.setAttribute('aria-pressed', String(WM.play)); }
+  if (WM.play && typeof LVS !== 'undefined') { LVS.noise(.5, .04, 700); LVS.buzz(8); }
+}
+// what the wind and waves are at the picked point
+function wmProbe(lat, lon, tapped) {
+  if (!WM.d || !WM.map) return;
+  WM.probe = { lat, lon, tapped };
+  const L = window.L;
+  if (!WM.pin) WM.pin = L.marker([lat, lon], { icon: L.divIcon({ className: 'wnd-pinw', html: '<span class="wnd-pin"><i></i></span>', iconSize: [30, 30], iconAnchor: [15, 15] }), interactive: false, keyboard: false }).addTo(WM.map);
+  else WM.pin.setLatLng([lat, lon]);
+  wmReadout();
+  if (tapped && typeof LVS !== 'undefined') { LVS.play('nib'); LVS.buzz(6); }
+}
+function wmReadout() {
+  const d = WM.d, el = WM.el && $('.wnd-read', WM.el); if (!d || !el || !WM.probe) return;
+  const h = Math.floor(WM.h), s = wmSample(d, WM.probe.lat, WM.probe.lon, h), go = wmGo(s);
+  const fw = fsWind({ wind: s.speed, gust: s.gust, wdir: s.dir }), fv = s.wave != null ? fsWave({ wave: s.wave }) : null;
+  const where = WM.probe.tapped ? t('wm_here') : WM.place.name;
+  el.innerHTML = `<div class="wnd-r-h"><span>${icon('pin')}${esc(where)}</span><span class="wnd-go go-${go}">${t('wm_go_' + go)}</span></div>
+    <div class="wnd-r-b"><span class="wnd-arrow" style="--r:${(s.dir ?? 0) + 180}deg" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 19 19 12 14.6 5 19Z"/></svg></span>
+      <div><b class="num">${wxF1(s.speed)}</b><small>m/s</small><p>${esc(fw ? fw.word : '—')} · ${esc(windDir(s.dir))}${s.gust != null && s.gust - s.speed >= 2 ? ` · ${esc(t('wx_gust', { v: wxF1(s.gust) }))}` : ''}</p></div>
+      <div class="wnd-r-v">${icon('wave')}${fv ? `<b class="num">${wxF1(s.wave)}</b><small>m</small><p>${esc(fv.word)}</p>` : `<p class="muted">${t('wm_nowave')}</p>`}</div></div>
+    ${WM.probe.tapped ? '' : `<p class="wnd-r-tip">${t('wm_tap')}</p>`}`;
+}
+// the waves: the lattice coloured by height at this hour, smoothed and stretched over the map
+function wmWaves() {
+  const d = WM.d, c = WM.wv, map = WM.map; if (!d || !c || !map) return;
+  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, WM.w, WM.hh);
+  if (WM.moving) return;
+  const R = 4, n = (WM_N - 1) * R + 1, off = WM._off || (WM._off = document.createElement('canvas')); off.width = n; off.height = n;
+  const oc = off.getContext('2d'), im = oc.createImageData(n, n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const lat = d.lat0 - y / R * WM_DLA, lon = d.lon0 + x / R * WM_DLO, s = wmSample(d, lat, lon, WM.h), col = wmVCol(s.wave), o = (y * n + x) * 4;
+    const edge = clamp(Math.min(x, y, n - 1 - x, n - 1 - y) / (R * 1.2), 0, 1); // soft edges, no hard box
+    im.data[o] = col[0]; im.data[o + 1] = col[1]; im.data[o + 2] = col[2]; im.data[o + 3] = Math.round(col[3] * 255 * edge * edge * (3 - 2 * edge));
+  }
+  oc.putImageData(im, 0, 0);
+  const a = map.latLngToContainerPoint([d.lat0 + WM_DLA / 2, d.lon0 - WM_DLO / 2]), b = map.latLngToContainerPoint([d.lat0 - (WM_N - .5) * WM_DLA, d.lon0 + (WM_N - .5) * WM_DLO]);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(off, a.x, a.y, b.x - a.x, b.y - a.y);
+}
+function wmClear() { for (const c of [WM.cv, WM.wv]) if (c) c.getContext('2d').clearRect(0, 0, WM.w || 9999, WM.hh || 9999); }
+// the wind on the screen: a coarse grid of (east, north) m/s, worked out again when the map or the hour moves
+function wmField() {
+  const d = WM.d, map = WM.map, S2 = 14, cols = Math.ceil(WM.w / S2) + 1, rows = Math.ceil(WM.hh / S2) + 1;
+  const u = new Float32Array(cols * rows), v = new Float32Array(cols * rows), sp = new Float32Array(cols * rows);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const ll = map.containerPointToLatLng([i * S2, j * S2]), s = wmSample(d, ll.lat, ll.lng, WM.h), k = j * cols + i;
+    u[k] = s.u; v[k] = s.v; sp[k] = s.speed;
+  }
+  const a = map.latLngToContainerPoint([d.lat0, d.lon0]), b = map.latLngToContainerPoint([d.lat0 - (WM_N - 1) * WM_DLA, d.lon0 + (WM_N - 1) * WM_DLO]);
+  const box = { x0: Math.max(0, a.x), y0: Math.max(0, a.y), x1: Math.min(WM.w, b.x), y1: Math.min(WM.hh, b.y) };
+  WM.fld = { S2, cols, rows, u, v, sp, box }; WM.dirty = false;
+}
+function wmTick(now) {
+  if (!WM.el) { WM.raf = 0; return; }
+  WM.raf = requestAnimationFrame(wmTick);
+  const raw = Math.max(0, (now - WM.last) / 1000), dt = Math.min(.05, raw); WM.last = now;
+  const d = WM.d; if (!d || !WM.map || WM.moving || !WM.w) return;
+  if (WM.play) { let h = WM.h + Math.min(.25, raw) * 1.6; if (h >= d.n - 1) { h = d.n - 1; wmToggle(false); } wmSet(h, true); }
+  if (WM.dirty || !WM.fld) { wmField(); if (wmCalmMotion()) wmArrows(); }
+  if (wmCalmMotion()) return;
+  const F = WM.fld, c = WM.cv.getContext('2d'), W = WM.w, H = WM.hh, B = F.box, bw = B.x1 - B.x0, bh = B.y1 - B.y0;
+  if (bw < 20 || bh < 20) { c.clearRect(0, 0, W, H); return; }
+  // streaks only where the lattice has wind (about one for every 900 px²)
+  const want = Math.round(clamp(bw * bh / 900, 250, 1800)), spawn = p => { p.x = B.x0 + Math.random() * bw; p.y = B.y0 + Math.random() * bh; p.a = 0; return p; };
+  while (WM.parts.length < want) { const p = spawn({ m: 40 + Math.random() * 60 | 0 }); p.a = Math.random() * 60 | 0; WM.parts.push(p); }
+  if (WM.parts.length > want) WM.parts.length = want;
+  // the old streaks fade
+  c.save(); c.globalCompositeOperation = 'destination-in'; c.fillStyle = 'rgba(0,0,0,.93)'; c.fillRect(0, 0, W, H); c.restore();
+  const K = dt * 17; // 17 px a second for each m/s
+  const buckets = WM_WC.map(() => []);
+  for (const p of WM.parts) {
+    const i = Math.round(p.x / F.S2), j = Math.round(p.y / F.S2);
+    if (p.x < B.x0 || p.y < B.y0 || p.x > B.x1 || p.y > B.y1 || i >= F.cols || j >= F.rows || ++p.a > p.m) { spawn(p); continue; }
+    const k = j * F.cols + i, x1 = p.x + F.u[k] * K, y1 = p.y - F.v[k] * K;
+    let b = 0; for (let q = WM_WC.length - 1; q >= 0; q--) if (F.sp[k] >= WM_WC[q][0]) { b = q; break; }
+    buckets[b].push(p.x, p.y, x1, y1); p.x = x1; p.y = y1;
+  }
+  c.lineWidth = 1.2; c.lineCap = 'round';
+  buckets.forEach((seg, b) => {
+    if (!seg.length) return; c.beginPath();
+    for (let q = 0; q < seg.length; q += 4) { c.moveTo(seg[q], seg[q + 1]); c.lineTo(seg[q + 2], seg[q + 3]); }
+    c.strokeStyle = WM_WC[b][1]; c.globalAlpha = .85; c.stroke();
+  });
+  c.globalAlpha = 1;
+}
+// moving less: still arrows instead of streaks
+function wmArrows() {
+  const F = WM.fld, c = WM.cv.getContext('2d'); c.clearRect(0, 0, WM.w, WM.hh);
+  const step = Math.round(56 / F.S2);
+  for (let j = 1; j < F.rows; j += step) for (let i = 1; i < F.cols; i += step) {
+    const k = j * F.cols + i, s = F.sp[k]; if (!s) continue;
+    const x = i * F.S2, y = j * F.S2, L = 8 + Math.min(14, s * 1.4), ux = F.u[k] / s, uy = -F.v[k] / s;
+    c.beginPath(); c.moveTo(x - ux * L / 2, y - uy * L / 2); c.lineTo(x + ux * L / 2, y + uy * L / 2);
+    c.lineTo(x + ux * L / 2 - (ux * 5 - uy * 4), y + uy * L / 2 - (uy * 5 + ux * 4)); c.moveTo(x + ux * L / 2, y + uy * L / 2); c.lineTo(x + ux * L / 2 - (ux * 5 + uy * 4), y + uy * L / 2 - (uy * 5 - ux * 4));
+    c.strokeStyle = wmWCol(s); c.lineWidth = 2; c.stroke();
+  }
+}
+// the button on the home weather card and in the planner
+function wmPeekHTML() {
+  if (typeof wxOn !== 'function' || !wxOn()) return '';
+  return `<button class="pl-peek wnd-peek" data-wmopen>${icon('wind')}<span>${t('wm_peek')}</span>${icon('chev')}</button>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-wmopen]'); if (b) { e.preventDefault(); wmOpen(b.dataset.wmopen || (b.closest('#wx-card') && b.closest('#wx-card').dataset.at) || null); } });
 
 /* ===== 출조 약속 (fishing trips with friends): pick a day and a place in the week planner, make a trip, send the link.
    Whoever opens it answers 「갈래요」 / 「고민 중」 / 「못 가요」 and their character steps onto the pier with the others.

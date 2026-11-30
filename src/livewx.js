@@ -41,7 +41,16 @@ function lwxChip() {
   const tag = m < 1 ? `<i class="lv-up">${t('lwx_bite_up')}</i>` : m > 1 ? `<i class="lv-dn">${t('lwx_bite_dn')}</i>` : '';
   return `<button type="button" class="lv-chip wx wx-${k}" data-lwx="1" aria-label="${esc(t('lwx_aria', { s: lwxSky() }))}">${icon(LWX_IC[k])}${esc(lwxSky())}${tmp}${tag}</button>`;
 }
-function lwxInfo() { const k = lwxNow(); if (k) lvSay(t('lwx_why_' + k), 5200); }
+function lwxInfo() { const k = lwxNow(); if (k) lvSay(t('lwx_why_' + k) + (lwxCarryOn() ? ' ' + t('lwx_why_tail') : ''), 6200); }
+// 순풍 캐스팅: the wind at my back carries the cast further (up to +25%), a headwind cuts it (up to −15%).
+// Only on a fresh reading with a direction, from about 3 m/s; full at 10 m/s. Bearing b: the way I cast, degrees from north.
+const lwxCarryOn = () => { const d = LWX.d; return !!(lwxNow() && d && d.wind != null && d.wdir != null && d.wind > 2.5); };
+function lwxCarryB(b) {
+  if (!lwxCarryOn() || b == null || !isFinite(b)) return 1;
+  const d = LWX.d, w = clamp((d.wind - 2) / 8, 0, 1), c = Math.cos((b - d.wdir - 180) * Math.PI / 180);
+  return 1 + (c > 0 ? .25 : .15) * w * c;
+}
+const lwxCarry = (st, to) => (st && to && (st.lng !== to.lng || st.lat !== to.lat) ? lwxCarryB(LMAP.bearing(st, to)) : 1);
 
 /* --- drawing: on top of everything on the live canvas, in screen space --- */
 function lwxDraw(c, dt, T) {
