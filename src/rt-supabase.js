@@ -261,7 +261,16 @@
     mine: () => zpRpc('trip_mine'),
     cancel: code => zpRpc('trip_cancel', { p_code: code })
   };
-  window.APP_AUTH = { sb, session, acct, link, news, review, admin, ids, push, chat, dm, rt, account, board, zp, live: liveGame, trip, error: () => authErr };
+  // 0032: 찌릿 듀얼 (a 1:1 fishing duel)
+  const duel = {
+    make: (mins, of) => zpRpc('duel_new', { p_mins: mins, p_of: of || null }),
+    get: code => zpRpc('duel_get', { p_code: code }),
+    join: code => zpRpc('duel_join', { p_code: code }),
+    cancel: code => zpRpc('duel_cancel', { p_code: code }),
+    claim: code => zpRpc('duel_claim', { p_code: code }),
+    mine: () => zpRpc('duel_mine')
+  };
+  window.APP_AUTH = { sb, session, acct, link, news, review, admin, ids, push, chat, dm, rt, account, board, zp, live: liveGame, trip, duel, error: () => authErr };
 
   /* ---- document paths → tables ---- */
   function route(path) {

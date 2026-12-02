@@ -1190,7 +1190,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-01a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-03a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -1217,7 +1217,8 @@ const WN_ITEMS = [
   ['2026-11-28a', 'map', 'wn_jn'], ['2026-11-28a', 'users', 'wn_rcb'],
   ['2026-11-29a', 'flag', 'wn_tf'], ['2026-11-29a', 'users', 'wn_club'],
   ['2026-11-30a', 'users', 'wn_trip'], ['2026-11-30a', 'smile', 'wn_cheer'],
-  ['2026-12-01a', 'wind', 'wn_wm'], ['2026-12-01a', 'live', 'wn_tail']
+  ['2026-12-01a', 'wind', 'wn_wm'], ['2026-12-01a', 'live', 'wn_tail'],
+  ['2026-12-03a', 'swords', 'wn_duel'], ['2026-12-03a', 'wave', 'wn_flow']
 ];
 // the new look already says the fish were redrawn
 const WN_PART = { wn_fish: 'wn_look' };
@@ -1226,11 +1227,12 @@ function maybeWhatsNew(tries = 0) {
   if (!S.ready || $('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
   // a first visit gets the welcome dialog instead, and someone who joined after the update has nothing to catch up on
   if (!S.me || !S.me.nick || (S.me.joined && S.me.joined >= Math.min(WN_TS, BOOT_AT))) { lsSet('wn', WHATS_NEW); return; }
-  // the notes need the sea turf (0030) and the fishing trips (0031) on the server: until they are there, wait for a later visit
+  // the notes need the sea turf (0030), the fishing trips (0031) and the duels (0032) on the server: until they are there, wait for a later visit
   const srv = Promise.all([typeof tfOn === 'function' && tfOn() ? tfLoad(true).then(() => !TF.off) : true,
-    typeof tpOn === 'function' && tpOn() ? tpLoad(true).then(() => !TP.off) : true]).then(a => a.every(Boolean));
+    typeof tpOn === 'function' && tpOn() ? tpLoad(true).then(() => !TP.off) : true,
+    typeof dlOn === 'function' && dlOn() ? dlLoad(true).then(() => !DL.off) : true]).then(a => a.every(Boolean));
   Promise.all([myLoginId(), srv]).then(([id, ready]) => {
-    if (S.idOff || !ready || TF.off || TP.off || lsGet('wn', '') === WHATS_NEW) return; // the server update isn't in yet: try again next visit
+    if (S.idOff || !ready || TF.off || TP.off || DL.off || lsGet('wn', '') === WHATS_NEW) return; // the server update isn't in yet: try again next visit
     if ($('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
     const seen = lsGet('wn', '') || ''; lsSet('wn', WHATS_NEW); openWhatsNew(id, seen);
   });

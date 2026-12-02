@@ -117,6 +117,7 @@ function lvBuild(el) {
       <button class="lv-sbtn" id="lv-book" aria-label="${esc(t('lv_book'))}">${icon('book')}</button>
       <button class="lv-sbtn lv-rd" id="lv-rd" data-rdopen aria-label="${esc(t('rd_title'))}">${icon('bolt')}<b class="lv-nb" id="lv-rdb" hidden>!</b></button>
       <button class="lv-sbtn lv-tfb" id="lv-tf" aria-label="${esc(t('tf_title'))}" hidden>${icon('flag')}<b class="lv-nb num" data-tfdot hidden></b></button>
+      <button class="lv-sbtn lv-dlb" id="lv-dl" aria-label="${esc(t('dl_title'))}" hidden>${icon('swords')}<b class="lv-nb" data-dldot hidden></b></button>
       <button class="lv-sbtn" id="lv-dm" aria-label="${esc(t('dm_title'))}">${icon('target')}<b class="lv-nb num" id="lv-msb" hidden></b></button>
       <button class="lv-sbtn" id="lv-inv" aria-label="${esc(t('lv_inv'))}">${icon('user-plus')}</button>
       <button class="lv-sbtn" id="lv-emo-b" aria-label="${esc(t('emo_title'))}">${icon('smile')}</button>
@@ -142,6 +143,7 @@ function lvBuild(el) {
     <div class="lv-attr"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
   </div>`;
   LV.built = true; LV.cv = $('#lv-fx', el);
+  if (typeof dlBtn === 'function') setTimeout(() => { dlBtn(); dlStrip(); dlLoad(); }, 0);
   const main = $('#lv-main', el);
   const down = e => { e.preventDefault(); LV.hold = true; lvPress(); }, up = () => { LV.hold = false; };
   main.addEventListener('pointerdown', down); main.addEventListener('pointerup', up); main.addEventListener('pointerleave', up); main.addEventListener('pointercancel', up);
@@ -512,7 +514,7 @@ function lvLand() {
     LV.res = r; LV.phase = 'result'; LV.target = null; LVS.play(r.tier >= 4 || r.big ? 'rare' : 'land'); LVS.buzz(r.tier >= 4 ? [60, 40, 60, 40, 160] : [50, 40, 90]);
     lvFx('splash', k.to, 1.2); clearTimeout(LV.resT); LV.resT = setTimeout(() => { if (LV.phase === 'result' && LV.res === r) lvResult(r); }, 1150);
     if (!LV.anon && LV.room) LV.room.send('catch', { u: myId(), n: S.me.nick, sp: r.sp, cm: r.cm, tier: r.tier, big: r.big, x: +k.to.lng.toFixed(5), y: +k.to.lat.toFixed(5), on: k.site ? 1 : 0 });
-    LV.k = null; LV.f = null; lvTrack(); lvLoad(true); lvHud(); msLoad(true); if (typeof lsAfterLand === 'function') lsAfterLand(r.sp); tfAfterLand();
+    LV.k = null; LV.f = null; lvTrack(); lvLoad(true); lvHud(); msLoad(true); if (typeof lsAfterLand === 'function') lsAfterLand(r.sp); tfAfterLand(); if (typeof dlAfterLand === 'function') dlAfterLand(r);
   }).catch(() => { LV.busy = false; lvEnd('lv_err', 'miss'); }), waitMs);
 }
 function lvResult(r) {

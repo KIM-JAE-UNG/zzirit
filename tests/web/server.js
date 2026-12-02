@@ -4,7 +4,8 @@ const LIB = p => require.resolve(p, { paths: [require('path').join(__dirname, '.
 const ROOT = path.resolve(__dirname, '..', '..'), LEAFLET = LIB('leaflet/dist/leaflet.js');
 let ver = 1; const events = []; const STATS = { photoSelects: 0 };
 const T = { anglers: {}, photos: {}, labels: {}, orders: {}, suggest: {}, admin_docs: {}, spots: {}, board: {}, teams: {}, news: {}, points: {}, reviews: {}, chat: {}, dm: {} };
-const FEATURES = { del: true, wd: true, zp: true, live: true, trip: true };
+const FEATURES = { del: true, wd: true, zp: true, live: true, trip: true, duel: true };
+const DUELS = {}, DUELLOG = []; // 찌릿 듀얼 (0032)
 const TRIPS = {}, TRIPLOG = []; // 출조 약속 (0031)
 // live chat: the open chat and 1:1 between friends (the same rules as private.chat_guard / dm_guard), mutes, rate limits
 let seq = 100; const MUTES = {}; const RATE = {};
@@ -389,6 +390,67 @@ http.createServer(async (req, res) => {
       if (q.name === 'trip_cancel') { const t = TRIPS[code(A.p_code)]; if (!t || t.host !== me) return send({ data: { err: 'none' } }); t.gone = true; return send({ data: { ok: true } }); }
       return err('bad_input');
     }
+    // 0032: 찌릿 듀얼 (the same rules as the SQL; FEATURES.duel=0 plays a server without it)
+    if (/^duel_/.test(q.name)) {
+      const err = m => send({ error: { code: 'P0001', message: m } });
+      if (FEATURES.duel === false) return send({ error: { code: 'PGRST202', message: 'Could not find the function public.' + q.name + ' in the schema cache' } });
+      if (!uid) return err('not_signed_in');
+      const me = acct(uid), A = q.args || {}, now = Date.now(); DUELLOG.push({ name: q.name, uid: me, args: A });
+      const code = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      const state = d => d.gone ? 'gone' : !d.guest && d.made < now - 30 * 60e3 ? 'expired' : !d.guest ? 'open' : now < d.start ? 'ready' : now < d.end ? 'on' : 'done';
+      const side = (a, s, e) => { const cs = a && s ? LVS.catches.filter(c => c.acct === a && c.at >= s && c.at < e) : []; const b = cs.slice().sort((x, y) => y.score - x.score || x.id - y.id)[0];
+        return { s: cs.reduce((t, c) => t + c.score, 0), n: cs.length, best: b ? { sp: b.sp, cm: b.cm, tier: b.tier, big: b.big } : null }; };
+      const winOf = (h, g) => h.s > g.s ? 'h' : g.s > h.s ? 'g' : h.n > g.n ? 'h' : g.n > h.n ? 'g' : 'd';
+      const nextOf = d => Object.values(DUELS).filter(n => n.of === d.code && !n.gone && !n.guest && n.made > now - 30 * 60e3).sort((a, b) => b.made - a.made)[0] || null;
+      const card = c => { const d = DUELS[c]; if (!d) return null; const st = state(d), e = Math.min(d.end || 0, now), h = side(d.host, d.start, e), g = side(d.guest, d.start, e);
+        const win = st === 'done' ? winOf(h, g) : null, sd = me === d.host ? 'h' : me === d.guest ? 'g' : null;
+        const pay = st !== 'done' || !sd || !h.n || !g.n ? 0 : win === 'd' ? 15 : win === sd ? 30 : 10, nx = nextOf(d);
+        const feed = d.start ? LVS.catches.filter(x => (x.acct === d.host || x.acct === d.guest) && x.at >= d.start && x.at < e).sort((a, b) => b.id - a.id).slice(0, 12).map(x => ({ w: x.acct === d.host ? 'h' : 'g', sp: x.sp, cm: x.cm, tier: x.tier, big: x.big, score: x.score, at: x.at })) : [];
+        return { code: d.code, host: d.host, guest: d.guest || null, mins: d.mins, state: st, of: d.of || null, now, start: d.start || null, end: d.end || null, made: d.made, me: sd, h, g, win, pay,
+          got: ZPS.led.some(x => x.acct === me && x.r === 'prize' && x.ref === 'duel:' + d.code), feed, next: nx ? nx.code : null, nextBy: nx ? nx.host : null }; };
+      const running = a => Object.values(DUELS).some(d => (d.host === a || d.guest === a) && d.guest && !d.gone && d.end > now);
+      if (q.name === 'duel_new') {
+        if (!zpNick(me)) return send({ data: { err: 'no_profile' } });
+        if (![3, 5, 10].includes(A.p_mins)) return send({ data: { err: 'bad_mins' } });
+        if (running(me)) return send({ data: { err: 'busy' } });
+        let of = code(A.p_of) || null; const o = of && DUELS[of]; if (!o || !(o.host === me || o.guest === me) || !o.guest || o.end > now) of = null;
+        for (const d of Object.values(DUELS)) if (d.host === me && !d.guest && !d.gone) d.gone = true;
+        const AL = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c; do { c = ''; for (let i = 0; i < 6; i++) c += AL[Math.floor(Math.random() * 31)]; } while (DUELS[c]);
+        DUELS[c] = { code: c, host: me, guest: null, mins: A.p_mins, of, made: now, start: null, end: null, gone: false };
+        return send({ data: card(c) });
+      }
+      if (q.name === 'duel_get') return send({ data: card(code(A.p_code)) || { err: 'none' } });
+      if (q.name === 'duel_join') {
+        const c = code(A.p_code), d = DUELS[c]; if (!d) return send({ data: { err: 'none' } });
+        if (d.host === me) return send({ data: { err: 'host' } }); if (d.guest === me) return send({ data: card(c) });
+        if (d.gone) return send({ data: { err: 'gone' } }); if (d.guest) return send({ data: { err: 'taken' } });
+        if (d.made < now - 30 * 60e3) return send({ data: { err: 'expired' } }); if (!zpNick(me)) return send({ data: { err: 'no_profile' } });
+        if (running(me)) return send({ data: { err: 'busy' } });
+        d.guest = me; d.start = now + (FEATURES.duelCd != null ? FEATURES.duelCd : 8000); d.end = d.start + d.mins * 60e3;
+        for (const x of Object.values(DUELS)) if (x.host === me && !x.guest && !x.gone) x.gone = true;
+        return send({ data: card(c) });
+      }
+      if (q.name === 'duel_cancel') { const d = DUELS[code(A.p_code)]; if (!d || d.host !== me || d.guest || d.gone) return send({ data: { err: 'none' } }); d.gone = true; return send({ data: { ok: true } }); }
+      if (q.name === 'duel_claim') {
+        const c = card(code(A.p_code)); if (!c) return send({ data: { err: 'none' } });
+        if (!c.me) return send({ data: { err: 'not_yours' } }); if (c.state !== 'done') return send({ data: { err: 'not_done' } }); if (c.got) return send({ data: { err: 'already' } });
+        if (c.pay <= 0) return send({ data: { err: 'no_fish' } });
+        const day = lvDay(); if (ZPS.led.filter(x => x.acct === me && x.r === 'prize' && /^duel:/.test(x.ref) && new Date(Date.parse(x.at) + 9 * 3600e3).toISOString().slice(0, 10) === day).length >= 3) return send({ data: { err: 'day_cap' } });
+        if (!zpAdd(me, c.pay, 'prize', 'duel:' + c.code, c.win === 'd' ? 'duel draw' : c.win === c.me ? 'duel win' : 'duel')) return send({ data: { err: 'already' } });
+        return send({ data: { ok: true, pts: c.pay, bal: ZPS.wal[me].bal } });
+      }
+      if (q.name === 'duel_mine') {
+        const rec = { w: 0, l: 0, d: 0 }, list = [];
+        for (const d of Object.values(DUELS).filter(d => (d.host === me || d.guest === me) && d.guest && !d.gone && d.end <= now).sort((a, b) => b.end - a.end)) {
+          const h = side(d.host, d.start, d.end), g = side(d.guest, d.start, d.end), w = winOf(h, g), sd = d.host === me ? 'h' : 'g';
+          rec[w === 'd' ? 'd' : w === sd ? 'w' : 'l']++;
+          if (list.length < 8) list.push({ code: d.code, mins: d.mins, end: d.end, me: sd, win: w, opp: sd === 'h' ? d.guest : d.host, my: (sd === 'h' ? h : g).s, their: (sd === 'h' ? g : h).s });
+        }
+        const lv = Object.values(DUELS).filter(d => (d.host === me || d.guest === me) && !d.gone && ((!d.guest && d.made > now - 30 * 60e3) || (d.guest && d.end > now))).sort((a, b) => (!!b.guest - !!a.guest) || b.made - a.made)[0];
+        return send({ data: { rec, list, live: lv ? card(lv.code) : null } });
+      }
+      return err('bad_input');
+    }
     if (/^live_/.test(q.name)) {
       const err = m => send({ error: { code: 'P0001', message: m } });
       if (!FEATURES.live) return send({ error: { code: 'PGRST202', message: 'Could not find the function public.' + q.name + ' in the schema cache' } });
@@ -721,6 +783,8 @@ http.createServer(async (req, res) => {
   if (u.pathname === '/__sb/live_dex') { const q = await body(req); const dx = LVS.dex[q.acct] || (LVS.dex[q.acct] = {}); for (const sp of q.sps || []) dx[sp] = { n: 1, best: 30 }; return send({ ok: true }); }
   if (u.pathname === '/__sb/live_cfg') { const q = await body(req); Object.assign(LVS.cfg, q.cfg || {}); if (q.raid) Object.assign(lvRaid().cfg, q.raid); if (q.raidReset) { lvRaid().list = {}; lvRaid().hits = {}; } if (q.raidHp != null) { for (const r of Object.values(lvRaid().list)) if (!r.beaten) r.hp = Math.min(r.hp, q.raidHp); } if (q.weeksBack) for (const c of LVS.catches) c.wk = zpAddDays(c.wk, -7 * q.weeksBack); if (q.reset) { LVS.casts = {}; LVS.days = {}; LVS.catches = []; LVS.dex = {}; LVS.settled = {}; } if (q.streak) for (const [a, x] of Object.entries(q.streak)) LVS.streak[a] = x; return send({ cfg: LVS.cfg, n: LVS.catches.length, casts: LVS.casts }); }
   if (u.pathname === '/__sb/trips') { const q = await body(req); if (q.shift) for (const t of Object.values(TRIPS)) if (!q.code || t.code === q.code) t.day = new Date(Date.parse(t.day + 'T00:00:00Z') + q.shift * 864e5).toISOString().slice(0, 10); return send({ TRIPS, TRIPLOG }); }
+  // move a duel's clock (ms; negative = it began that long ago), and the fish landed since it was made with it
+  if (u.pathname === '/__sb/duels') { const q = await body(req); if (q.shift) for (const d of Object.values(DUELS)) if (!q.code || d.code === q.code) { for (const c of LVS.catches) if (c.at >= d.made && (c.acct === d.host || c.acct === d.guest)) c.at += q.shift; d.made += q.shift; if (d.start) { d.start += q.shift; d.end += q.shift; } } return send({ DUELS, DUELLOG }); }
   if (u.pathname === '/__sb/feature') { for (const [k, v] of u.searchParams) FEATURES[k] = v === '1'; return send(FEATURES); }
   if (u.pathname === '/__sb/dump') return send({ T, admins: [...admins], links, STATS, PUSH, PUSHLOG, PUSHPREFS, logins: Object.keys(logins), MUTES, RTSTATS, ZPS, RT: Object.fromEntries(Object.entries(RT).map(([k, m]) => [k, [...m.values()].map(x => x.key)])) });
   if (u.pathname === '/__sb/config') { const q = await body(req); const g = T.admin_docs.config || (T.admin_docs.config = { id: 'config', data: {} }); g.data = Object.assign({}, g.data, q); push('admin_docs', 'UPDATE', g, { id: 'config' }); return send({ ok: true }); }

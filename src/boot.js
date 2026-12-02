@@ -99,6 +99,7 @@ function onHash() {
   if (/^link=/.test(h)) { const code = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); h = 'prefs'; try { history.replaceState(null, '', '#prefs'); } catch (e) { } setTimeout(() => openLinkEnter(code), 400); }
   if (/^add=/.test(h)) { S.frQ = decodeURIComponent(h.slice(4)).toUpperCase().slice(0, 12); h = 'friends'; try { history.replaceState(null, '', '#friends'); } catch (e) { } }
   if (/^trip=/.test(h)) { TP.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7); h = S.route && S.route !== 'trip' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(tpFromLink, 300); }
+  if (/^duel=/.test(h)) { DL.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'duel' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(dlFromLink, 300); }
   if (h === 'shop') { S.seaTab = 'shop'; h = 'sea'; }
   if (h === 'dm') { S.chatTab = 'dm'; S.dmPeer = null; h = 'chat'; try { history.replaceState(null, '', '#chat'); } catch (e) { } } // a 1:1 notice opens the conversations
   // an invite from a friend in 찌릿 라이브: #live=lng,lat,nick (the rough spot of the water, about 100 m)
