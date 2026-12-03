@@ -83,12 +83,14 @@ VIEWS.home = {
       </section>
 
       ${dlCardHTML()}
+      ${bwCardHTML()}
       ${tpCardHTML()}
       ${raidCardHTML()}
       ${liveTeaserHTML()}
       ${msCardHTML()}
       ${recapCardHTML()}
       ${wxCardHTML()}
+      ${adCardHTML()}
       ${idTipHTML() || instTipHTML()}
       ${newsCardHTML()}
 
@@ -978,7 +980,7 @@ VIEWS.tackle = {
         <p class="muted small">${t('coach_sub')}</p>
         <div class="chat" id="coach-log">${(S.coach || []).map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join('') || `<div class="chat-empty">${['coach_q1', 'coach_q2', 'coach_q3'].map(k => `<button class="chip chip-tab" data-coachq="${esc(t(k, { name: spName(sp) }))}">${esc(t(k, { name: spName(sp) }))}</button>`).join('')}</div>`}</div>
         <form class="chat-in" id="coach-form"><input id="coach-q" maxlength="300" placeholder="${esc(t('coach_ph'))}" autocomplete="off" ${S.sample ? '' : 'disabled'}><button class="btn btn-primary" ${S.sample ? '' : 'disabled'}>${icon('send')}<span class="sr">${t('send')}</span></button></form>
-        ${S.sample ? '' : `<p class="hint">${t('ai_need_claude')}</p>`}
+        ${S.sample ? '' : `<p class="hint">${t('ad_tk_p')}</p><div class="actions"><button type="button" class="btn btn-primary" data-adopen="${esc(t('ad_c_how', { n: spName(sp) }))}">${icon('sparkle')}${t('ad_tk_open')}</button></div>`}
       </section>
     </div>`;
     $('#tk-sp', el).onchange = e => { tk.sp = e.target.value; this.render(el); };

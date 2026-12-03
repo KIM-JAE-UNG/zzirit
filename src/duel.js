@@ -162,6 +162,7 @@ async function dlHub() {
     <ul class="dl-rules"><li>${icon('fish')}${t('dl_rule1')}</li><li>${icon('trophy')}${t('dl_rule2')}</li><li>${icon('coin')}${t('dl_rule3')}</li></ul>
     <p class="tp-msg" id="dl-msg" role="alert" hidden></p>
     <div class="actions"><button class="btn btn-primary btn-lg" id="dl-make">${icon('swords')}${t('dl_make')}</button></div>
+    ${typeof bwOn === 'function' && bwOn() ? `<button class="bw-cross" data-bwhubopen>${icon('users')}<span><b>${t('bw_cross_h')}</b><small>${t('bw_cross_p')}</small></span>${icon('chev')}</button>` : ''}
     <section class="dl-rec"><h3>${t('dl_rec_h')}</h3>
       <p class="dl-rec-n"><span><b class="num">${rec.w}</b>${t('dl_w')}</span><span><b class="num">${rec.l}</b>${t('dl_l')}</span><span><b class="num">${rec.d}</b>${t('dl_d')}</span></p>
       ${list.length ? `<ol class="dl-hist">${list.map(x => { const k = x.win === 'd' ? 'd' : x.win === x.me ? 'w' : 'l'; return `<li class="r-${k}"><b class="dl-hk">${t('dl_' + k)}</b><span>${esc(dlNick(x.opp))}</span><span class="num">${fmtN(x.my)} : ${fmtN(x.their)}</span><small class="muted">${t('dl_n_min', { n: x.mins })}</small></li>`; }).join('')}</ol>` : `<p class="muted">${t('dl_rec_none')}</p>`}

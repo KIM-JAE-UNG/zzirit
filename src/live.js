@@ -79,7 +79,7 @@ function lvLoad(force) {
 function lvRand(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 const lvFits = (sp, kind) => (kind === 'sea' ? (sp.w === 'S' || sp.w === 'B') && ['shore', 'coast', 'brack', 'shelf'].includes(sp.z) : sp.w === 'F' || sp.w === 'B');
 function lvPick(tier, seed, kind, lng, lat) {
-  const rnd = lvRand(seed), m = new Date().getMonth() + 1, perk = ZL.perk(ZL.KINDS.map(myGear));
+  const rnd = lvRand(seed), m = new Date().getMonth(), perk = ZL.perk(ZL.KINDS.map(myGear));
   let list = GEO.regionPrior(GEO.region(lng, lat, kind === 'sea'), m).filter(x => SPI[x.id] && lvFits(SPI[x.id], kind));
   if (!list.length) list = SP.filter(sp => lvFits(sp, kind)).map(sp => ({ id: sp.id, p: 1 / (sp.r * sp.r) }));
   for (let tr = tier; tr >= 1; tr--) {
@@ -118,6 +118,7 @@ function lvBuild(el) {
       <button class="lv-sbtn lv-rd" id="lv-rd" data-rdopen aria-label="${esc(t('rd_title'))}">${icon('bolt')}<b class="lv-nb" id="lv-rdb" hidden>!</b></button>
       <button class="lv-sbtn lv-tfb" id="lv-tf" aria-label="${esc(t('tf_title'))}" hidden>${icon('flag')}<b class="lv-nb num" data-tfdot hidden></b></button>
       <button class="lv-sbtn lv-dlb" id="lv-dl" aria-label="${esc(t('dl_title'))}" hidden>${icon('swords')}<b class="lv-nb" data-dldot hidden></b></button>
+      <button class="lv-sbtn lv-bwb" id="lv-bw" aria-label="${esc(t('bw_title'))}" hidden>${icon('medal')}<b class="lv-nb" data-bwdot hidden></b></button>
       <button class="lv-sbtn" id="lv-dm" aria-label="${esc(t('dm_title'))}">${icon('target')}<b class="lv-nb num" id="lv-msb" hidden></b></button>
       <button class="lv-sbtn" id="lv-inv" aria-label="${esc(t('lv_inv'))}">${icon('user-plus')}</button>
       <button class="lv-sbtn" id="lv-emo-b" aria-label="${esc(t('emo_title'))}">${icon('smile')}</button>
@@ -144,6 +145,7 @@ function lvBuild(el) {
   </div>`;
   LV.built = true; LV.cv = $('#lv-fx', el);
   if (typeof dlBtn === 'function') setTimeout(() => { dlBtn(); dlStrip(); dlLoad(); }, 0);
+  if (typeof bwBtn === 'function') setTimeout(() => { bwBtn(); bwStrip(); bwLoad(); }, 0);
   const main = $('#lv-main', el);
   const down = e => { e.preventDefault(); LV.hold = true; lvPress(); }, up = () => { LV.hold = false; };
   main.addEventListener('pointerdown', down); main.addEventListener('pointerup', up); main.addEventListener('pointerleave', up); main.addEventListener('pointercancel', up);
@@ -514,7 +516,7 @@ function lvLand() {
     LV.res = r; LV.phase = 'result'; LV.target = null; LVS.play(r.tier >= 4 || r.big ? 'rare' : 'land'); LVS.buzz(r.tier >= 4 ? [60, 40, 60, 40, 160] : [50, 40, 90]);
     lvFx('splash', k.to, 1.2); clearTimeout(LV.resT); LV.resT = setTimeout(() => { if (LV.phase === 'result' && LV.res === r) lvResult(r); }, 1150);
     if (!LV.anon && LV.room) LV.room.send('catch', { u: myId(), n: S.me.nick, sp: r.sp, cm: r.cm, tier: r.tier, big: r.big, x: +k.to.lng.toFixed(5), y: +k.to.lat.toFixed(5), on: k.site ? 1 : 0 });
-    LV.k = null; LV.f = null; lvTrack(); lvLoad(true); lvHud(); msLoad(true); if (typeof lsAfterLand === 'function') lsAfterLand(r.sp); tfAfterLand(); if (typeof dlAfterLand === 'function') dlAfterLand(r);
+    LV.k = null; LV.f = null; lvTrack(); lvLoad(true); lvHud(); msLoad(true); if (typeof lsAfterLand === 'function') lsAfterLand(r.sp); tfAfterLand(); if (typeof dlAfterLand === 'function') dlAfterLand(r); if (typeof bwAfterLand === 'function') bwAfterLand(r);
   }).catch(() => { LV.busy = false; lvEnd('lv_err', 'miss'); }), waitMs);
 }
 function lvResult(r) {
@@ -639,7 +641,7 @@ function lvSell(ids, release) {
 }
 function lvNetHTML(st) {
   const net = st.net || [], sum = net.reduce((n, f) => n + f.p, 0), left = Math.max(0, st.day.cap - st.day.pts), mkt = st.mkt || {};
-  const m = new Date().getMonth() + 1, at = LV.stand || LV.pos || (LV.map && { lng: LV.map.getCenter().lng, lat: LV.map.getCenter().lat });
+  const m = new Date().getMonth(), at = LV.stand || LV.pos || (LV.map && { lng: LV.map.getCenter().lng, lat: LV.map.getCenter().lat });
   const near = at ? GEO.regionPrior(GEO.region(at.lng, at.lat, true), m).map(x => x.id) : [];
   const hot = [...new Set([...net.map(f => f.sp), ...near])].filter(id => SPI[id] && +mkt[id] >= 1.2).sort((a, b) => mkt[b] - mkt[a]).slice(0, 4);
   const row = f => { const sp = SPI[f.sp]; if (!sp) return ''; return `<li class="t${f.tier}"><span class="lv-nph tone-${sp.w}"><img ${FD.lazy(sp, 200, 110)} alt="" loading="lazy"></span>
@@ -943,7 +945,7 @@ function lvBook(tab) {
   lvLoad().then(() => {
     const st = LV.st; if (!st) { toast(t('lv_err'), 'warn'); return; }
     const cur = tab || 'dex', dex = new Map(st.dex.map(d => [d.sp, d]));
-    const m = new Date().getMonth() + 1, at = LV.stand || LV.pos, near = at ? GEO.regionPrior(GEO.region(at.lng, at.lat, true), m).filter(x => SPI[x.id] && lvFits(SPI[x.id], 'sea')).map(x => x.id) : [];
+    const m = new Date().getMonth(), at = LV.stand || LV.pos, near = at ? GEO.regionPrior(GEO.region(at.lng, at.lat, true), m).filter(x => SPI[x.id] && lvFits(SPI[x.id], 'sea')).map(x => x.id) : [];
     const ids = [...new Set([...st.dex.map(d => d.sp), ...near, ...SP.filter(sp => lvFits(sp, 'sea') || lvFits(sp, 'fresh')).map(sp => sp.id)])];
     const dexH = `<p class="lv-bsum"><b class="num">${st.dex.length}</b> / ${ids.length} ${t('lv_dex_n')}</p><div class="lv-dex">${ids.map(id => { const sp = SPI[id], d = dex.get(id); return `<div class="lv-dx${d ? ' got' : ''} t${sp.r}"><span class="tone-${sp.w}"><img ${FD.lazy(sp, 200, 110)} alt="" loading="lazy"></span><b>${d ? esc(spName(sp)) : '???'}</b><small>${d ? `<i class="num">${fmtN(d.best, 1)}</i>cm · ${t('lv_dex_x', { n: d.n })}` : t(LV_TIERS[sp.r])}</small></div>`; }).join('')}</div>`;
     const row = (b, i) => `<li class="${b.a === myId() ? 'me' : ''}"><b class="num">${i + 1}</b>${avatar(anglerOf(b.a), 30)}<span><strong>${esc(lvNick(b.a))}</strong><em class="ls-chip" data-lvtitle="${esc(b.a)}" hidden></em><small>${b.sp && SPI[b.sp] ? esc(spName(SPI[b.sp])) + ' ' + fmtN(b.cm, 1) + 'cm' : ''}</small></span><em class="num">${fmtN(b.s)}</em>${S.isOwner ? `<button class="btn btn-sm btn-line" data-zpvoid="${esc(b.a)}|${esc(st.wk)}">${t('zp_void')}</button>` : ''}</li>`;

@@ -57,6 +57,7 @@ function zpWhy(x) {
   if (/^mis:/.test(x.ref || '')) return t('zp_r_mis');
   if (/^raid:/.test(x.ref || '')) return t(x.n === 'raid mvp' ? 'zp_r_raid_mvp' : 'zp_r_raid');
   if (/^duel:/.test(x.ref || '')) return t(x.n === 'duel win' ? 'zp_r_duel_w' : 'zp_r_duel');
+  if (/^brawl:/.test(x.ref || '')) return t('zp_r_brawl', { n: (/#(\d)/.exec(x.n || '') || [])[1] || '' });
   if (/^set:/.test(x.ref || '')) return t('zp_r_set', { s: lsName(String(x.ref).slice(4)) });
   if (x.r === 'prize') return t(live ? 'zp_r_prize_live' : 'zp_r_prize', { n: x.n, w: zpWeekName(wk) });
   if (x.r === 'join') return t('zp_r_join', { w: zpWeekName(wk) });

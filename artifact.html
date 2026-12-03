@@ -2810,6 +2810,189 @@ body[data-route="live"] #main { padding-left: 0; padding-right: 0; }
 .dl-best { justify-content: center; }
 @media (max-width: 640px) { .dl-best { font-size: 11.5px; gap: 3px; } .dl-best img { width: 36px; height: 20px; } }
 
+/* ===== 찌릿 난투전 (brawl.js) ===== */
+.lv-sbtn.lv-bwb.on { color: #050A13; background: #6EE7C8; border-color: transparent; box-shadow: 0 0 18px rgba(110,231,200,.8); }
+.bw-cross { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--line); background: var(--surface-2); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.bw-cross > .ic:first-child { width: 22px; height: 22px; color: var(--accent); flex: none; }
+.bw-cross span { display: grid; flex: 1; min-width: 0; } .bw-cross small { color: var(--ink-3); }
+.bw-cross > .ic:last-child { width: 16px; height: 16px; color: var(--ink-3); }
+/* hub hero: me and five ghosts on the pier */
+.bw-hero { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 120px; margin: -6px -6px 8px; padding-bottom: 14px; border-radius: 18px; background: linear-gradient(180deg, #123A7A, #0B1730 70%, #15294B); position: relative; overflow: hidden; }
+.bw-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: repeating-linear-gradient(90deg, #3A2F28 0 22px, #2A221D 22px 24px); }
+.bw-hero img { width: 74px; height: 74px; position: relative; z-index: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); animation: tpBob 2.4s ease-in-out infinite; }
+.bw-hero .dl-ghost { width: 44px; height: 44px; font-size: 20px; position: relative; z-index: 1; margin-bottom: 6px; animation-delay: calc(var(--i) * -.3s); }
+/* the room: a pier with six places */
+.bw-pier { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: end; padding: 18px 8px 26px; margin: 6px 0 4px; border-radius: 20px; background: radial-gradient(120% 90% at 50% 0%, rgba(124,196,255,.22), rgba(5,10,19,0) 70%); overflow: hidden; }
+.bw-pier::after { content: ""; position: absolute; left: 0; right: 0; bottom: 14px; height: 14px; background: repeating-linear-gradient(90deg, #4A3C32 0 28px, #2E2520 28px 31px); box-shadow: 0 6px 0 #1C1714; }
+.bw-water { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: linear-gradient(180deg, #1E4E8C, #0B1730); }
+.bw-slot { position: relative; z-index: 1; display: grid; justify-items: center; gap: 3px; min-width: 0; text-align: center; padding-bottom: 6px; }
+.bw-slot img { width: 100%; max-width: 92px; aspect-ratio: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); animation: bwIn .6s cubic-bezier(.3,1.6,.5,1) both, tpBob 2.4s ease-in-out .6s infinite; animation-delay: 0s, calc(var(--i) * -.4s); }
+.bw-slot b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; padding: 2px 7px; border-radius: 8px; background: color-mix(in srgb, var(--c, #7CC4FF) 24%, transparent); border-bottom: 2px solid var(--c, transparent); }
+.bw-slot b.muted { background: none; border: 0; font-weight: 500; font-size: 12px; }
+.bw-slot small { font: 700 10.5px/1 var(--f-disp); padding: 2px 6px; border-radius: 6px; background: var(--c, #7CC4FF); color: #050A13; }
+.bw-slot .dl-ghost { width: 54px; height: 54px; font-size: 24px; margin: 18px 0 6px; animation-delay: calc(var(--i) * -.3s); }
+.bw-slot.me img { filter: drop-shadow(0 0 12px rgba(124,196,255,.8)) drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+@keyframes bwIn { from { transform: translateY(-40px) scale(.6); opacity: 0 } }
+.bw-count { text-align: center; margin: 4px 0 0; color: #E3F3FF; } .bw-count b { font: 700 22px/1 var(--f-disp); color: #6EE7C8; }
+/* running: the clock, my place, the lanes */
+.bw-clockrow { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 86px; margin: 4px 0 8px; }
+.bw-clockrow .dl-cd + small { font: 700 13px/1 var(--f-disp); color: #CFC4FF; letter-spacing: .1em; }
+.bw-myrank { display: grid; justify-items: center; margin: 0; }
+.bw-myrank b { font: italic 800 52px/1 var(--f-disp); color: #6EE7C8; text-shadow: 0 0 20px rgba(110,231,200,.6); }
+.bw-myrank small { color: #A9BBCF; font-size: 12.5px; }
+.bw-lanes { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.bw-lane { position: relative; display: grid; grid-template-columns: 30px 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 12px 6px 8px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.06); will-change: transform; }
+.bw-lane.me { background: color-mix(in srgb, var(--c) 16%, rgba(5,10,19,.4)); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.bw-lane.lead { box-shadow: 0 0 0 1px rgba(227,243,255,.4), 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); }
+.bw-lane.rise { animation: bwRise .9s ease-out; }
+@keyframes bwRise { 0% { background: color-mix(in srgb, var(--c) 45%, transparent); } }
+.bw-rk { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; font: italic 800 17px/1 var(--f-disp); color: #E3F3FF; background: rgba(255,255,255,.08); }
+.bw-lane:nth-child(1) .bw-rk { background: #E3F3FF; color: #123A7A; }
+.bw-lane:nth-child(2) .bw-rk { background: #B9C6D6; color: #0B1730; }
+.bw-lane:nth-child(3) .bw-rk { background: #8FA7C4; color: #0B1730; }
+.bw-av { width: 44px; height: 44px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.4)); }
+.bw-who { display: grid; gap: 5px; min-width: 0; }
+.bw-who > b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-who > b small { font-weight: 600; font-size: 10.5px; padding: 1px 5px; border-radius: 5px; background: var(--c); color: #050A13; }
+.bw-track { position: relative; height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); }
+.bw-track i { position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * 100%); border-radius: 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 40%, transparent), var(--c)); transition: width .9s cubic-bezier(.3,1.3,.5,1); }
+.bw-track img { position: absolute; top: 50%; left: calc(var(--f) * 100%); width: 40px; height: 22px; margin: -12px 0 0 -26px; object-fit: contain; transition: left .9s cubic-bezier(.3,1.3,.5,1); filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); animation: bwSwim 1.4s ease-in-out infinite; }
+@keyframes bwSwim { 50% { transform: translateY(-2px) rotate(-4deg); } }
+.bw-pts { position: relative; display: grid; justify-items: end; min-width: 54px; }
+.bw-pts b { font: italic 700 24px/1 var(--f-disp); color: var(--c); }
+.bw-pts small { font-size: 11.5px; color: #A9BBCF; }
+.bw-pts .dl-plus { left: auto; right: 0; transform: none; }
+.bw-lanes.done { margin-top: 14px; }
+.bw-lanes.done .bw-lane:nth-child(-n+3) { display: none; }
+/* the end: a podium 2 · 1 · 3 */
+.bw-podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 26px 0 0; margin-top: 6px; }
+.bw-step { flex: 1 1 0; max-width: 190px; display: grid; justify-items: center; min-width: 0; }
+.bw-figs { display: flex; justify-content: center; gap: 0; width: 100%; }
+.bw-fig { position: relative; display: grid; justify-items: center; min-width: 0; flex: 1 1 0; }
+.bw-fig img { width: 100%; max-width: 104px; aspect-ratio: 1; filter: drop-shadow(0 8px 12px rgba(0,0,0,.5)); }
+.bw-step.r1 .bw-fig img { max-width: 124px; animation: dlJump .9s cubic-bezier(.3,1.6,.5,1) infinite alternate; }
+.bw-fig b { max-width: 100%; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-fig small { font: italic 700 18px/1.1 var(--f-disp); color: #E3F3FF; }
+.bw-fig.me b { color: #6EE7C8; }
+.bw-fig .dl-crown { top: -22px; }
+.bw-block { width: 100%; display: grid; place-items: start center; margin-top: 6px; border-radius: 12px 12px 0 0; font: italic 800 40px/1.3 var(--f-disp); color: #050A13; animation: bwUp .8s cubic-bezier(.3,1.4,.5,1) both; transform-origin: bottom; }
+.bw-step.r1 .bw-block { height: 110px; background: linear-gradient(180deg, #E3F3FF, #7CC4FF); box-shadow: 0 0 30px rgba(124,196,255,.6); animation-delay: .5s; }
+.bw-step.r2 .bw-block { height: 78px; background: linear-gradient(180deg, #C9D3E0, #8E9BB0); animation-delay: .25s; }
+.bw-step.r3 .bw-block { height: 56px; background: linear-gradient(180deg, #B9A7FF, #6E5BD8); }
+@keyframes bwUp { from { transform: scaleY(0); } }
+/* the strip on the live map */
+.bw-strip { position: absolute; z-index: 6; left: 50%; top: 58px; transform: translateX(-50%); width: min(400px, calc(100% - 120px)); display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 99px; border: 1px solid rgba(110,231,200,.45); background: rgba(5,10,19,.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #E3F3FF; cursor: pointer; font: inherit; animation: dlIn .5s cubic-bezier(.3,1.4,.5,1); }
+.bw-s-rank { display: flex; align-items: baseline; } .bw-s-rank b { font: italic 800 22px/1 var(--f-disp); color: #6EE7C8; } .bw-s-rank small { font: 700 12px/1 var(--f-disp); color: #A9BBCF; }
+.bw-s-me, .bw-s-lead { position: relative; display: flex; align-items: center; gap: 3px; }
+.bw-s-me img, .bw-s-lead img { width: 28px; height: 28px; margin: -4px 0; }
+.bw-s-me b { font: 700 18px/1 var(--f-disp); color: #7CC4FF; } .bw-s-lead b { font: 700 15px/1 var(--f-disp); color: #E3F3FF; opacity: .85; }
+.bw-s-dots { display: flex; gap: 3px; flex: 1; justify-content: center; min-width: 0; }
+.bw-s-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: .7; } .bw-s-dots i.me { opacity: 1; box-shadow: 0 0 0 2px #fff; }
+.bw-s-clock { font: 700 13px/1 var(--f-disp); letter-spacing: .04em; }
+.bw-strip.hurry .bw-s-clock { color: #FF9BCB; animation: dlBeat 1s ease-in-out infinite; }
+@media (max-width: 640px) { .bw-strip { top: 54px; width: calc(100% - 76px); left: 12px; transform: none; } .bw-s-lead { display: none; } }
+/* the home card */
+.bw-card { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: center; border-radius: 22px; padding: 22px; overflow: hidden; color: #fff; background: radial-gradient(120% 140% at 100% 0%, #1D6F6A 0%, #0E2C68 45%, #050A13 100%); }
+.bw-card.is-on { box-shadow: 0 0 0 2px #6EE7C8, 0 12px 40px rgba(110,231,200,.3); }
+.bw-card h2 { font-size: 26px; margin: 6px 0 2px; color: #fff; } .bw-card h2 small { font: 700 18px/1 var(--f-disp); color: #6EE7C8; }
+.bw-card .dl-c-eye { color: #A8F3DF; }
+.bw-card .dl-c-t { background: #6EE7C8; }
+.bw-c-art { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; height: 110px; }
+.bw-c-art img { width: 62px; height: 62px; margin: 0 -10px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); animation: tpBob 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.35s); }
+.bw-c-art .dl-ghost { width: 44px; height: 44px; font-size: 20px; margin: 0 2px 6px; }
+@media (max-width: 640px) {
+  .bw-card { grid-template-columns: 1fr; padding: 18px; } .bw-c-art { order: -1; height: 80px; } .bw-c-art img { width: 54px; height: 54px; }
+  .bw-pier { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0; padding: 12px 6px 26px; }
+  .bw-pier .bw-slot:nth-child(-n+3) { padding-bottom: 4px; }
+  .bw-slot img { max-width: 76px; }
+  .bw-lane { grid-template-columns: 26px 36px minmax(0, 1fr) auto; gap: 6px; padding: 5px 10px 5px 6px; } .bw-av { width: 36px; height: 36px; }
+  .bw-pts b { font-size: 20px; } .bw-myrank b { font-size: 42px; }
+  .bw-block { font-size: 30px; } .bw-step.r1 .bw-block { height: 86px; } .bw-step.r2 .bw-block { height: 60px; } .bw-step.r3 .bw-block { height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { .bw-slot img, .bw-hero img, .bw-c-art img, .bw-track img, .bw-step.r1 .bw-fig img, .bw-block, .bw-lane.rise, .bw-strip { animation: none !important; } .bw-track i, .bw-track img { transition: none; } }
+
+/* ===== 찌릿 낚시 비서 (advisor.js) ===== */
+.ad-orb { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: #050A13; background: radial-gradient(circle at 35% 30%, #fff, #7CC4FF 55%, #3989D2); box-shadow: 0 0 0 4px rgba(124,196,255,.18), 0 0 24px rgba(124,196,255,.55); animation: adOrb 3.2s ease-in-out infinite; }
+.ad-orb .ic { width: 22px; height: 22px; }
+.ad-orb.sm { width: 40px; height: 40px; } .ad-orb.sm .ic { width: 19px; height: 19px; }
+@keyframes adOrb { 50% { box-shadow: 0 0 0 7px rgba(124,196,255,.08), 0 0 34px rgba(124,196,255,.75); transform: scale(1.04); } }
+/* the home card */
+.ad-card { position: relative; display: grid; gap: 12px; padding: 20px 22px; border-radius: 22px; overflow: hidden; color: #E8EDF5; background: radial-gradient(130% 120% at 0% 0%, #1A4A8E 0%, #0E2350 45%, #050A13 100%); border: 1px solid rgba(124,196,255,.22); }
+.ad-c-head { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.ad-c-head .eyebrow { margin: 0; color: #9FD3FF; }
+.ad-c-head h2 { margin: 2px 0 0; font-size: 22px; color: #fff; }
+.ad-c-q { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; max-width: 70%; }
+.ad-bub { border: 0; cursor: pointer; font: 600 14px/1.25 var(--f-body); color: #050A13; background: #E3F3FF; padding: 9px 13px; border-radius: 16px 16px 16px 4px; box-shadow: 0 4px 14px rgba(0,0,0,.25); transition: transform .15s; }
+.ad-bub:nth-child(2) { background: #CFE6FF; } .ad-bub:nth-child(3) { background: #B9DBFF; }
+.ad-bub:hover { transform: translateY(-2px); }
+.ad-c-ask { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; width: 100%; max-width: 520px; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(124,196,255,.35); background: rgba(5,10,19,.5); color: #A9BBCF; font: inherit; text-align: left; cursor: text; }
+.ad-c-ask span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-c-ask .ic { width: 18px; height: 18px; color: #7CC4FF; flex: none; }
+.ad-c-fish { position: absolute; right: 10px; top: 18px; width: 30%; height: 150px; pointer-events: none; }
+.ad-c-fish img { position: absolute; width: 130px; height: auto; right: calc(var(--i) * 34px); top: calc(var(--i) * 38px); opacity: calc(1 - var(--i) * .22); filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: adSwim 4s ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s); }
+@keyframes adSwim { 50% { transform: translate(-10px, -4px) rotate(-3deg); } }
+@media (max-width: 640px) { .ad-card { padding: 18px; } .ad-c-q { max-width: 100%; } .ad-c-fish { top: 10px; right: -16px; width: 44%; height: 70px; opacity: .55; } .ad-c-fish img { width: 96px; } .ad-c-fish img:nth-child(n+2) { display: none; } .ad-c-head h2 { font-size: 19px; max-width: 74%; } }
+/* the chat */
+.ad-wrap .modal { background: linear-gradient(175deg, #10285E 0%, #0B1730 35%, #050A13 100%); color: #E8EDF5; border: 1px solid rgba(124,196,255,.25); }
+.ad-wrap .modal-x { color: #E3F3FF; background: rgba(255,255,255,.08); border-color: rgba(124,196,255,.3); }
+.ad { display: flex; flex-direction: column; height: min(78vh, 760px); min-height: 420px; }
+.ad-top { display: flex; align-items: center; gap: 12px; padding: 0 40px 12px 0; border-bottom: 1px solid rgba(124,196,255,.15); }
+.ad-top h2 { margin: 0; font-size: 20px; color: #fff; } .ad-top p { margin: 2px 0 0; font-size: 12.5px; color: #A9BBCF; }
+.ad-log { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 2px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+.ad-msg { display: flex; gap: 8px; max-width: 100%; }
+.ad-msg.u { justify-content: flex-end; }
+.ad-msg.u p { margin: 0; max-width: 80%; padding: 10px 14px; border-radius: 18px 18px 4px 18px; background: #3989D2; color: #fff; font-weight: 600; animation: adUp .3s ease-out both; }
+.ad-msg.a.in .ad-body { animation: adUp .45s cubic-bezier(.3,1.3,.5,1) both; }
+.ad-msg.a.in .ad-fish { animation: adUp .5s ease-out both; } .ad-msg.a.in .ad-fish:nth-child(2) { animation-delay: .07s; } .ad-msg.a.in .ad-fish:nth-child(3) { animation-delay: .14s; } .ad-msg.a.in .ad-fish:nth-child(4) { animation-delay: .21s; } .ad-msg.a.in .ad-fish:nth-child(n+5) { animation-delay: .28s; }
+@keyframes adUp { from { opacity: 0; transform: translateY(10px); } }
+.ad-av { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #050A13; background: radial-gradient(circle at 35% 30%, #fff, #7CC4FF 60%, #3989D2); margin-top: 2px; } .ad-av .ic { width: 15px; height: 15px; }
+.ad-body { min-width: 0; flex: 1; max-width: 640px; padding: 12px 14px; border-radius: 4px 18px 18px 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(124,196,255,.14); }
+.ad-body > p { margin: 0 0 8px; line-height: 1.55; } .ad-body > p:last-child { margin-bottom: 0; }
+.ad-dots { display: inline-flex; gap: 5px; padding: 4px 2px; } .ad-dots i { width: 7px; height: 7px; border-radius: 50%; background: #7CC4FF; animation: adDot 1s ease-in-out infinite; } .ad-dots i:nth-child(2) { animation-delay: .15s; } .ad-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes adDot { 50% { transform: translateY(-5px); opacity: .4; } }
+.ad-fishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 4px; }
+.ad-fish { display: grid; grid-template-columns: 74px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; align-items: center; text-align: left; width: 100%; padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(124,196,255,.18); background: rgba(5,10,19,.45); color: inherit; font: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
+.ad-fish:hover { border-color: rgba(124,196,255,.6); transform: translateY(-1px); }
+.ad-fish > img { grid-row: 1 / span 2; width: 74px; height: 42px; object-fit: contain; }
+.ad-f-t { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; } .ad-f-t b { font-size: 15px; color: #fff; }
+.ad-f-t em { font-style: normal; font: 700 10.5px/1 var(--f-disp); padding: 3px 6px; border-radius: 6px; display: inline-flex; align-items: center; gap: 3px; }
+.ad-hot { background: #7CC4FF; color: #050A13; } .ad-tox { background: rgba(255,111,181,.2); color: #FFB3D7; } .ad-tox .ic { width: 11px; height: 11px; }
+.ad-fish > small { color: #A9BBCF; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-bar { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; margin-top: 7px; }
+.ad-bar i { position: relative; height: 16px; border-radius: 3px; background: rgba(124,196,255,calc(.1 + var(--v) * .75)); }
+.ad-bar i b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 9px/1 var(--f-disp); color: rgba(5,10,19,.75); }
+.ad-bar i.v0 b, .ad-bar i.v1 b { color: rgba(227,243,255,.6); }
+.ad-bar i.now { box-shadow: 0 0 0 2px #fff; z-index: 1; }
+.ad-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; margin: 12px 0 4px; font-size: 14px; }
+.ad-dl dt { display: flex; align-items: center; gap: 5px; color: #9FD3FF; font-weight: 600; white-space: nowrap; } .ad-dl dt .ic { width: 15px; height: 15px; }
+.ad-dl dd { margin: 0; color: #E8EDF5; }
+.ad-tip, .ad-note { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; }
+.ad-tip { background: rgba(124,196,255,.12); } .ad-tip .ic { color: #7CC4FF; flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.ad-note { background: rgba(255,111,181,.1); color: #FFD3E8; } .ad-note .ic { color: #FF9BCB; flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.ad-sub { margin: 12px 0 6px !important; font-weight: 700; color: #9FD3FF; font-size: 13px; }
+.ad-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.ad-cmp-c { display: grid; gap: 6px; align-content: start; } .ad-cmp-c p { margin: 0; font-size: 13px; line-height: 1.5; display: flex; gap: 6px; } .ad-cmp-c p .ic { flex: none; width: 14px; height: 14px; margin-top: 3px; color: #7CC4FF; }
+.ad-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13.5px; font-weight: 600; color: #9FD3FF; } .ad-more .ic { width: 15px; height: 15px; }
+.ad-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; } .ad-chips::-webkit-scrollbar { display: none; }
+.ad-chip { flex: none; cursor: pointer; border: 1px solid rgba(124,196,255,.4); background: rgba(124,196,255,.1); color: #E3F3FF; font-weight: 600; animation: adUp .35s ease-out both; }
+.ad-chip:hover { background: rgba(124,196,255,.25); }
+.ad-in { display: flex; gap: 8px; align-items: center; }
+.ad-in input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid rgba(124,196,255,.35); background: rgba(255,255,255,.06); color: #fff; font: inherit; font-size: 16px; }
+.ad-in input::placeholder { color: #8E9BB0; }
+.ad-send { height: 48px; width: 52px; padding: 0; justify-content: center; } .ad-send .ic { margin: 0; }
+.ad-mic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgba(124,196,255,.35); background: transparent; color: #E3F3FF; cursor: pointer; }
+.ad-mic .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ad-mic[aria-pressed="true"] { background: #FF6FB5; border-color: transparent; color: #fff; animation: dlBeat 1s ease-in-out infinite; }
+.ad-priv { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 11.5px; color: #8E9BB0; } .ad-priv .ic { width: 13px; height: 13px; flex: none; }
+@media (max-width: 640px) {
+  .ad { height: calc(100dvh - 120px); min-height: 0; }
+  .ad-fishes { grid-template-columns: 1fr; }
+  .ad-cmp { grid-template-columns: 1fr; }
+  .ad-body { padding: 10px 12px; } .ad-msg.u p { max-width: 88%; }
+  .ad-dl { grid-template-columns: 1fr; gap: 2px; } .ad-dl dd { margin-bottom: 8px; } .ad-top p { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .ad-orb, .ad-c-fish img, .ad-dots i, .ad-msg *, .ad-chip, .ad-mic { animation: none !important; } }
+
 </style>
 <div class="app">
   <aside class="rail">
@@ -5159,6 +5342,140 @@ Object.assign(T, {
   wm_tap_flow: ['지도를 누르면 그곳의 물흐름을 알려 줘요. 물때(밀물·썰물)도 들어 있어요.', 'Tap the map for the current there. It includes the tides.', 'マップをタップするとその場所の潮流がわかります。潮汐も含みます。', '点击地图查看那里的水流，含潮汐。'],
   wn_flow_h: ['물흐름 지도', 'Current map', '潮流マップ', '水流地图'],
   wn_flow_p: ['홈 날씨 카드의 지도에서 「물흐름」을 누르면 밀물·썰물을 포함한 바닷물의 흐름이 48시간 동안 지도 위로 흘러요. 물이 알맞게 가는 낮 시간을 바로 찾고, 누른 곳의 물 세기와 방향, 채비 요령을 알려 줘요.', 'In the wind & wave map, tap Current: the sea\'s flow (tides included) moves over the map for 48 hours. Jump to the daylight hours with just-right current, and tap anywhere for its speed, direction and a rig tip.', '風と波のマップで「潮の流れ」を押すと、潮汐を含む海の流れが48時間マップ上を流れます。程よく潮が動く昼の時間へすぐ移動、タップした所の速さ・向き・仕掛けのコツも。', '在风浪地图点“水流”，含潮汐的海水流动会在地图上流动48小时。一键找到水流合适的白天时段，点击任意处可看流速、方向和钓组建议。'],
+  // 찌릿 난투전 (brawl.js)
+  bw_title: ['찌릿 난투전', 'ZZIRIT Brawl', 'ZZIRIT乱闘戦', 'ZZIRIT混战'],
+  bw_off: ['난투전은 서버 업데이트 뒤에 열려요.', 'Brawls open after a server update.', '乱闘戦はサーバー更新後に使えます。', '服务器更新后即可混战。'],
+  bw_e_none: ['이 방을 찾을 수 없어요. 링크를 확인해 주세요.', 'This room could not be found. Check the link.', 'この部屋が見つかりません。リンクを確認してください。', '找不到这个房间，请检查链接。'],
+  bw_e_gone: ['방장이 취소한 방이에요.', 'The host called this room off.', 'ホストが取り消した部屋です。', '房主已取消这个房间。'],
+  bw_e_started: ['벌써 시작한 방이에요. 구경은 할 수 있어요.', 'This room has already started. You can still watch.', 'もう始まった部屋です。観戦はできます。', '这个房间已经开始了，可以观战。'],
+  bw_e_expired: ['30분 안에 시작하지 않아 방이 닫혔어요.', 'It did not start within 30 minutes, so the room closed.', '30分以内に始まらず部屋が閉じました。', '30分钟内没有开始，房间已关闭。'],
+  bw_e_full: ['방이 꽉 찼어요 (6명).', 'The room is full (6).', '部屋が満員です（6人）。', '房间已满（6人）。'],
+  bw_e_busy: ['이미 난투전 중이에요. 끝난 뒤에 해 주세요.', 'You are already in a brawl. Try after it ends.', 'すでに乱闘戦中です。終わってからどうぞ。', '你正在混战中，结束后再试。'],
+  bw_e_slow: ['오늘은 방을 너무 많이 만들었어요. 내일 다시 해 주세요.', 'Too many rooms today. Try again tomorrow.', '今日は部屋を作りすぎました。また明日どうぞ。', '今天开的房间太多了，明天再试。'],
+  bw_e_few: ['3명 이상 모여야 시작할 수 있어요.', 'You need 3 or more to start.', '3人以上集まると始められます。', '至少3人才能开始。'],
+  bw_e_not_host: ['방장만 시작할 수 있어요.', 'Only the host can start.', 'ホストだけが始められます。', '只有房主可以开始。'],
+  bw_e_no_fish: ['나와 다른 한 사람 이상이 낚아야 보상이 있어요.', 'There is a prize only when you and at least one other landed a fish.', '自分と他の1人以上が釣ったときだけ報酬があります。', '你和至少另一人都钓到鱼才有奖励。'],
+  bw_e_day_cap: ['난투전 보상은 하루 3번까지예요.', 'Brawl prizes: up to 3 a day.', '乱闘戦の報酬は1日3回までです。', '混战奖励每天最多3次。'],
+  bw_e_not_yours: ['구경한 난투전에는 보상이 없어요.', 'Watching a brawl has no prize.', '観戦した乱闘戦には報酬がありません。', '观战没有奖励。'],
+  bw_came: ['{n} 님이 들어왔어요! ({k}명)', '{n} came in! ({k} in)', '{n}さんが入りました！（{k}人）', '{n} 进来了！（{k}人）'],
+  bw_go: ['난투 시작!', 'BRAWL!', '乱闘スタート！', '混战开始！'],
+  bw_up: ['{n}위로 올라섰어요!', 'Up to #{n}!', '{n}位に浮上！', '升到第{n}名！'],
+  bw_down: ['{n}위로 밀렸어요. 다시 따라잡아요!', 'Down to #{n}. Catch up!', '{n}位に後退。追い上げよう！', '降到第{n}名，追上去！'],
+  bw_place: ['{n}위', '#{n}', '{n}位', '第{n}名'],
+  bw_strip_a: ['난투전: {n}명 중 {r}위, {s}점', 'Brawl: #{r} of {n}, {s} points', '乱闘戦：{n}人中{r}位、{s}点', '混战：{n}人中第{r}名，{s}分'],
+  bw_wait_h: ['{n}명 모였어요', '{n} in the room', '{n}人集まりました', '已有{n}人'],
+  bw_wait_host: ['{n}명 더 오면 시작할 수 있어요. 링크를 보내 주세요.', 'Send the link: {n} more and you can start.', 'あと{n}人で始められます。リンクを送ろう。', '再来{n}人就能开始，发送链接吧。'],
+  bw_wait_guest: ['{n} 님이 시작하면 바로 시작해요.', 'It starts when {n} taps Start.', '{n}さんがスタートすると始まります。', '{n} 点开始后立即开始。'],
+  bw_vs: ['{n}명이 함께 겨루는 중', '{n} anglers battling', '{n}人で対決中', '{n}人混战中'],
+  bw_see_wait: ['방 보기', 'See the room', '部屋を見る', '查看房间'],
+  bw_hub_h: ['여럿이 함께 낚시 난투전', 'A fishing brawl for the whole crew', 'みんなで釣りの乱闘戦', '大家一起钓鱼混战'],
+  bw_hub_p: ['3~6명이 정한 시간 동안 찌릿 라이브에서 낚은 점수로 순위를 다퉈요. 순위가 바뀔 때마다 줄이 움직여요.', '3 to 6 anglers race for points in ZZIRIT Live for the minutes you pick. Watch the board reshuffle with every catch.', '3〜6人が決めた時間、ZZIRITライブで釣った点数で順位を争います。釣るたびに順位が入れ替わる！', '3到6人在设定时间内比拼ZZIRIT实况的钓鱼分数，每钓一条排名都会变化。'],
+  bw_rule1: ['링크를 받은 친구가 들어와요 (최대 6명). 3명이 모이면 방장이 시작해요.', 'Friends come in from the link (up to 6). With 3 in, the host starts.', 'リンクから友だちが入ります（最大6人）。3人集まればホストがスタート。', '朋友通过链接进入（最多6人），满3人房主即可开始。'],
+  bw_rule3: ['1등 40P, 2등 25P, 3등 15P, 나머지 5P (나와 다른 한 사람이 낚아야 해요, 하루 3번까지).', '1st 40P, 2nd 25P, 3rd 15P, the rest 5P (you and one other must land a fish; up to 3 a day).', '1位40P・2位25P・3位15P・他5P（自分と他の1人が釣ること、1日3回まで）。', '第1名40P、第2名25P、第3名15P、其余5P（你和另一人需钓到鱼，每天最多3次）。'],
+  bw_make: ['난투전 방 만들기', 'Open a brawl room', '乱闘戦の部屋を作る', '创建混战房间'],
+  bw_played: ['판', 'played', '戦', '场'],
+  bw_wins: ['1등', 'wins', '1位', '冠军'],
+  bw_pods: ['시상대', 'podiums', '表彰台', '前三'],
+  bw_of: ['{n}명', '{n} anglers', '{n}人', '{n}人'],
+  bw_top: ['1등 {n}', 'won by {n}', '1位 {n}', '冠军 {n}'],
+  bw_rec_none: ['아직 난투전 기록이 없어요. 친구들을 모아 보세요!', 'No brawls yet. Gather your crew!', 'まだ乱闘戦の記録がありません。仲間を集めよう！', '还没有混战记录，叫上朋友吧！'],
+  bw_st_open: ['모이는 중', 'Gathering', '集合中', '集合中'],
+  bw_people: ['방에 {n}명', '{n} in the room', '部屋に{n}人', '房间里{n}人'],
+  bw_host: ['방장', 'host', 'ホスト', '房主'],
+  bw_need: ['필요해요', 'needed', '必要', '需要'],
+  bw_free: ['빈자리', 'open', '空き', '空位'],
+  bw_need_n: ['{n}명 더 오면 시작할 수 있어요', '{n} more to start', 'あと{n}人で開始できます', '再来{n}人即可开始'],
+  bw_can_start: ['시작할 수 있어요!', 'Ready to start!', 'スタートできます！', '可以开始了！'],
+  bw_made: ['방이 열렸어요. 친구들에게 링크를 보내 주세요!', 'The room is open. Send the link to your friends!', '部屋ができました。友だちにリンクを送ろう！', '房间已开，把链接发给朋友们吧！'],
+  bw_open_p: ['링크를 받은 친구들이 들어오면 부두에 함께 서요. 3명 이상이면 「시작!」을 눌러요. 30분 안에 시작해야 해요.', 'Friends who open the link line up on the pier with you. With 3 or more, tap Start. Start within 30 minutes.', 'リンクを開いた友だちが桟橋に並びます。3人以上で「スタート！」。30分以内に始めてください。', '打开链接的朋友会站上码头。满3人点「开始！」，需在30分钟内开始。'],
+  bw_in_p: ['들어왔어요! {n} 님이 시작하면 3·2·1 뒤에 바로 시작해요. 친구를 더 불러도 돼요.', 'You are in! When {n} starts, it goes after 3·2·1. You can invite more friends too.', '入りました！{n}さんがスタートすると3・2・1で開始。友だちをもっと呼んでもOK。', '你已进入！{n} 开始后3·2·1立即开始，也可以再叫朋友。'],
+  bw_start: ['시작!', 'Start!', 'スタート！', '开始！'],
+  bw_cancel: ['방 닫기', 'Close the room', '部屋を閉じる', '关闭房间'],
+  bw_leave: ['나가기', 'Leave', '退出', '退出'],
+  bw_gone_ok: ['방을 닫았어요.', 'Room closed.', '部屋を閉じました。', '房间已关闭。'],
+  bw_left_ok: ['방에서 나왔어요.', 'You left the room.', '部屋から出ました。', '你已退出房间。'],
+  bw_join_p: ['{n} 님이 {m}분 낚시 난투전에 불렀어요. 누가 1등일까요?', '{n} invites you to a {m}-minute fishing brawl. Who will be #1?', '{n}さんから{m}分の釣り乱闘戦のお誘い。1位は誰？', '{n} 邀请你参加{m}分钟钓鱼混战，谁会是第一？'],
+  bw_join: ['들어가기', 'Join', '参加する', '加入'],
+  bw_joined: ['들어왔어요! 시작을 기다려요.', 'You are in! Waiting for the start.', '参加しました！スタートを待とう。', '已加入！等待开始。'],
+  bw_rank_of: ['위 / {n}명', 'of {n}', '位 / {n}人', '名 / {n}人'],
+  bw_board: ['순위', 'Standings', '順位', '排名'],
+  bw_fish_p: ['라이브 지도 위에 내 순위가 따라와요. 어디서 낚아도 돼요.', 'Your place follows you onto the live map. Fish anywhere.', '順位はライブマップにもついてきます。どこで釣ってもOK。', '排名会跟着你到实况地图上，哪里钓都行。'],
+  bw_res_1: ['1등! 난투전의 왕 🏆', 'You won the brawl! 🏆', '1位！乱闘戦の王 🏆', '冠军！混战之王 🏆'],
+  bw_res_pod: ['{n}등! 시상대에 올랐어요', '#{n}! You made the podium', '{n}位！表彰台に上がりました', '第{n}名！登上领奖台'],
+  bw_res_n: ['{n}등… 다음 판에서 역전!', '#{n}… turn it around next round!', '{n}位…次で逆転！', '第{n}名……下局逆转！'],
+  bw_nopay: ['한 마리 이상 낚아야 보상이 있어요.', 'Land a fish to get a prize.', '1匹以上釣ると報酬があります。', '钓到至少一条鱼才有奖励。'],
+  bw_nopay2: ['두 사람 이상 낚아야 보상이 있어요.', 'At least two must land a fish for prizes.', '2人以上釣ると報酬があります。', '至少两人钓到鱼才有奖励。'],
+  bw_re: ['다 같이 한 판 더', 'Another round, everyone', 'みんなでもう一戦', '大家再来一局'],
+  bw_re_take: ['{n} 님의 다음 판에 들어가기', 'Join {n}’s next round', '{n}さんの次の戦いに参加', '加入 {n} 的下一局'],
+  bw_re_wait: ['다음 판 방 보기', 'See the next room', '次の部屋を見る', '查看下一局房间'],
+  bw_re_sent: ['다음 판 방을 열었어요. 같이 한 사람들에게 보여요!', 'Next round is open. Everyone from this room sees it!', '次の部屋を開きました。一緒にいた人に表示されます！', '下一局已开，本局的人都能看到！'],
+  bw_gone: ['방장이 닫은 방이에요.', 'The host closed this room.', 'ホストが閉じた部屋です。', '房主已关闭这个房间。'],
+  bw_expired: ['30분 안에 시작하지 않아 방이 닫혔어요.', 'It did not start within 30 minutes, so the room closed.', '30分以内に始まらず部屋が閉じました。', '30分钟内没有开始，房间已关闭。'],
+  bw_new: ['새 방 만들기', 'Open a new room', '新しい部屋を作る', '创建新房间'],
+  bw_inv_msg: ['{n} 님의 찌릿 {m}분 낚시 난투전! 들어와서 같이 겨뤄요', '{n}’s {m}-minute ZZIRIT fishing brawl! Come in and battle', '{n}さんのZZIRIT {m}分釣り乱闘戦！一緒に勝負しよう', '{n} 的ZZIRIT {m}分钟钓鱼混战！快来一起比'],
+  bw_img_msg: ['찌릿 낚시 난투전 결과!', 'ZZIRIT fishing brawl results!', 'ZZIRIT釣り乱闘戦の結果！', 'ZZIRIT钓鱼混战结果！'],
+  bw_cross_h: ['3명 이상이면 난투전', '3 or more? Try a brawl', '3人以上なら乱闘戦', '3人以上？来混战'],
+  bw_cross_p: ['최대 6명이 순위를 다퉈요', 'Up to 6 race for places', '最大6人で順位を争う', '最多6人争排名'],
+  zp_r_brawl: ['찌릿 난투전 {n}등', 'ZZIRIT Brawl #{n}', 'ZZIRIT乱闘戦 {n}位', 'ZZIRIT混战 第{n}名'],
+  wn_brawl_h: ['찌릿 난투전', 'ZZIRIT Brawl', 'ZZIRIT乱闘戦', 'ZZIRIT混战'],
+  wn_brawl_p: ['라이브의 메달 버튼으로 3~6명이 함께 겨뤄요. 링크로 친구들을 부르고, 시작하면 낚을 때마다 순위 줄이 바뀌어요. 끝나면 시상대와 1등 40P!', 'Tap the medal in Live: 3 to 6 friends race for points. Invite with a link; every catch reshuffles the board. A podium and 40P for #1 at the end!', 'ライブのメダルボタンで3〜6人が対決。リンクで友だちを呼び、釣るたびに順位が入れ替わる。最後は表彰台と1位40P！', '点实况里的奖牌按钮，3到6人一起比。用链接叫朋友，每钓一条排名都会变，结束有领奖台，冠军40P！'],
+  // 찌릿 낚시 비서 (advisor.js)
+  ad_title: ['찌릿 낚시 비서', 'ZZIRIT fishing helper', 'ZZIRIT釣りアシスタント', 'ZZIRIT钓鱼助手'],
+  ad_sub: ['도감·물때로 바로 답해요 · 무료 · 인터넷 없어도 돼요', 'Answers from the fish guide and tides · free · works offline', '図鑑と潮で即答・無料・オフラインOK', '根据图鉴和潮汐即时回答·免费·离线可用'],
+  ad_ph: ['무엇이든 물어보세요 (예: 크릴로 뭐 잡혀?)', 'Ask anything (e.g. what bites on krill?)', '何でも聞いてね（例：オキアミで何が釣れる？）', '随便问（例：用磷虾能钓什么？）'],
+  ad_send: ['보내기', 'Send', '送信', '发送'],
+  ad_mic: ['말로 묻기', 'Ask by voice', '声で聞く', '语音提问'],
+  ad_mic_fail: ['목소리를 듣지 못했어요. 글로 물어봐 주세요.', 'Could not hear you. Please type instead.', '聞き取れませんでした。文字で聞いてください。', '没听清，请改用文字提问。'],
+  ad_priv: ['질문은 이 기기 안에서만 답해요. 어디에도 보내지 않아요.', 'Answered on this device only. Nothing is sent anywhere.', '質問はこの端末の中だけで答えます。どこにも送りません。', '只在本设备上回答，不会发送到任何地方。'],
+  ad_hello: ['안녕하세요, {n}! 저는 찌릿 낚시 비서예요. 고기 이름, 미끼, 계절, 바다를 섞어서 편하게 물어보세요.', 'Hi {n}! I am the ZZIRIT fishing helper. Ask with any mix of fish, bait, season or sea.', 'こんにちは、{n}！ZZIRIT釣りアシスタントです。魚・エサ・季節・海を自由に組み合わせて聞いてね。', '你好，{n}！我是ZZIRIT钓鱼助手。鱼名、饵料、季节、海域随便组合着问吧。'],
+  ad_you: ['낚시꾼님', 'angler', '釣り人さん', '钓友'],
+  ad_card_h: ['오늘 뭐 잡을지 물어보세요', 'Ask what to catch today', '今日何を釣るか聞いてみよう', '问问今天钓什么'],
+  ad_all_year: ['일 년 내내', 'all year', '一年中', '全年'],
+  ad_range: ['{a}~{b}', '{a}–{b}', '{a}〜{b}', '{a}至{b}'],
+  ad_bar_a: ['{n} 잘 잡히는 달: {p}', '{n} best months: {p}', '{n}がよく釣れる月：{p}', '{n} 旺季：{p}'],
+  ad_tox_s: ['독', 'toxic', '毒', '有毒'],
+  ad_closed_now: ['지금 금어기예요!', 'closed right now!', '今は禁漁期！', '现在是禁渔期！'],
+  ad_tox_none: ['{n}{j} 알려진 독이 없어요. 그래도 싱싱할 때 손질하세요.', '{n} has no known toxin. Still, clean it while fresh.', '{n}に知られた毒はありません。新鮮なうちにさばきましょう。', '{n} 没有已知毒性，但仍要趁新鲜处理。'],
+  ad_cmp: ['{a}{ja} {b}{jb} 이렇게 달라요.', 'How to tell {a} from {b}:', '{a}と{b}の違いはこちら。', '{a} 和 {b} 的区别：'],
+  ad_peak: ['잘 잡히는 때 {p}', 'Best {p}', 'よく釣れる時期 {p}', '旺季 {p}'],
+  ad_noid: ['도감에 생김새 설명이 아직 없어요.', 'The guide has no look notes for it yet.', '図鑑にまだ見た目の説明がありません。', '图鉴里还没有外观说明。'],
+  ad_lk: ['헷갈리기 쉬운 고기', 'Easy to mix up with', '間違えやすい魚', '容易混淆的鱼'],
+  ad_legal: ['{n}: {r}', '{n}: {r}', '{n}：{r}', '{n}：{r}'],
+  ad_legal_note: ['한국 전국 규정이에요. 지역마다 더 있을 수 있으니 출조 전에 확인하세요.', 'These are Korea’s national rules. Local rules may add more; check before you go.', '韓国全国の規定です。地域ごとの規定もあるので出発前に確認を。', '这是韩国全国规定，各地可能还有其他规定，出发前请确认。'],
+  ad_when: ['{n}{j} {p}에 가장 잘 잡혀요.', '{n} bites best in {p}.', '{n}は{p}によく釣れます。', '{n}在{p}最好钓。'],
+  ad_when_now: ['지금({m})이 딱 제철이에요!', 'Right now ({m}) is prime time!', '今（{m}）がまさに旬！', '现在（{m}）正是旺季！'],
+  ad_when_ok: ['{m}에도 꽤 나와요.', 'It still shows up in {m}.', '{m}もそこそこ釣れます。', '{m}也能钓到不少。'],
+  ad_when_off: ['{m}에는 잘 안 나와요.', 'It is scarce in {m}.', '{m}はあまり釣れません。', '{m}不太好钓。'],
+  ad_not_here: ['{r}에는 드문 고기예요.', 'It is rare around {r}.', '{r}では珍しい魚です。', '在{r}很少见。'],
+  ad_how: ['{n} 잡는 법이에요.', 'How to catch {n}:', '{n}の釣り方です。', '{n} 的钓法：'],
+  ad_season: ['때', 'When', '時期', '时间'],
+  ad_night: ['밤낚시도 좋아요', 'good at night too', '夜釣りもおすすめ', '夜钓也不错'],
+  ad_bait: ['{m} {r}에서 {w}{j} 잘 잡히는 고기예요.', 'What bites on {w} around {r} in {m}:', '{m}の{r}で{w}によく釣れる魚です。', '{m}在{r}用{w}好钓的鱼：'],
+  ad_bait_none: ['{w}{j} 잡히는 고기를 도감에서 못 찾았어요.', 'The guide has no fish for {w}.', '{w}で釣れる魚が図鑑にありません。', '图鉴里没有用{w}钓的鱼。'],
+  ad_tox_list: ['{r}에서 조심할 고기예요. 맨손으로 잡지 말고, 먹기 전에 꼭 확인하세요.', 'Fish to watch out for around {r}. Do not grab bare-handed; check before eating.', '{r}で注意すべき魚です。素手でつかまず、食べる前に必ず確認を。', '{r}需要小心的鱼。别空手抓，食用前务必确认。'],
+  ad_closed_list: ['지금 금어기인 고기예요. 잡히면 바로 놓아 주세요.', 'Fish in their closed season now. Release them right away.', '今が禁漁期の魚です。釣れたらすぐにリリースを。', '现在处于禁渔期的鱼，钓到请立即放生。'],
+  ad_closed_none: ['지금은 전국 금어기인 고기가 없어요. 금지 크기는 고기마다 물어보세요.', 'No national closed seasons right now. Ask about each fish for size limits.', '今は全国の禁漁期の魚はいません。体長制限は魚ごとに聞いてね。', '现在没有全国禁渔的鱼，体长限制可按鱼询问。'],
+  ad_tide: ['오늘 물때는 {mul}이에요.', 'Today’s tide: {mul}.', '今日の潮は{mul}です。', '今天的潮汐：{mul}。'],
+  ad_none_here: ['조건에 맞는 고기를 찾지 못했어요.', 'No fish match that.', '条件に合う魚が見つかりません。', '没找到符合条件的鱼。'],
+  ad_now: ['지금 {r}에서 잘 잡히는 고기예요.', 'Biting now around {r}:', '今{r}でよく釣れる魚です。', '现在{r}好钓的鱼：'],
+  ad_now_night: ['{r}에서 밤에 노리기 좋은 고기예요.', 'Good night targets around {r}:', '{r}で夜に狙いやすい魚です。', '{r}适合夜钓的鱼：'],
+  ad_month: ['{m} {r}에서 잘 잡히는 고기예요.', 'Biting around {r} in {m}:', '{m}の{r}でよく釣れる魚です。', '{m}在{r}好钓的鱼：'],
+  ad_dunno: ['음, 잘 모르겠어요. 고기 이름이나 미끼, 계절을 넣어서 다시 물어봐 주세요. 이렇게요:', 'Hmm, I did not get that. Try with a fish, a bait or a season, like:', 'うーん、よく分かりません。魚の名前やエサ、季節を入れてもう一度どうぞ。例えば：', '嗯，没听懂。请加上鱼名、饵料或季节再问，比如：'],
+  ad_tk_more: ['채비 추천 자세히 보기', 'More in the tackle guide', '仕掛けガイドで詳しく', '在钓具推荐里查看'],
+  ad_c_when: ['{n} 언제 잡혀?', 'When does {n} bite?', '{n}はいつ釣れる？', '{n}什么时候好钓？'],
+  ad_c_how: ['{n} 채비 알려줘', 'How to rig for {n}?', '{n}の仕掛けを教えて', '{n}怎么钓？'],
+  ad_c_legal: ['{n} 몇 cm부터 가져가?', 'Min size for {n}?', '{n}は何cmから持ち帰れる？', '{n}多少厘米可以留？'],
+  ad_c_id: ['{n} 닮은 고기는?', 'Look-alikes of {n}?', '{n}に似てる魚は？', '和{n}像的鱼？'],
+  ad_c_now: ['지금 뭐 잡혀?', 'What bites now?', '今何が釣れる？', '现在钓什么？'],
+  ad_c_tackle: ['{n} 루어로도 돼?', 'Can I lure {n}?', '{n}はルアーでも釣れる？', '{n}能用路亚吗？'],
+  ad_c_krill: ['크릴로 뭐 잡혀?', 'What bites on krill?', 'オキアミで何が釣れる？', '用磷虾能钓什么？'],
+  ad_c_night: ['밤에 뭐 잡혀?', 'What bites at night?', '夜に何が釣れる？', '晚上钓什么？'],
+  ad_c_tox: ['독 있는 고기 알려줘', 'Which fish are toxic?', '毒のある魚は？', '哪些鱼有毒？'],
+  ad_c_cmp: ['우럭이랑 볼락 차이?', 'Korean rockfish vs black rockfish?', 'クロソイとメバルの違いは？', '许氏平鲉和无备平鲉的区别？'],
+  ad_tk_open: ['찌릿 비서에게 묻기', 'Ask the ZZIRIT helper', 'ZZIRITアシスタントに聞く', '问ZZIRIT助手'],
+  ad_tk_p: ['웹사이트에서는 도감과 물때로 바로 답하는 찌릿 낚시 비서가 도와줘요.', 'On the website, the ZZIRIT helper answers right away from the fish guide and tides.', 'ウェブサイトでは図鑑と潮で即答するZZIRITアシスタントがお手伝いします。', '网站上由ZZIRIT钓鱼助手根据图鉴和潮汐即时回答。'],
+  wn_ad_h: ['찌릿 낚시 비서', 'ZZIRIT fishing helper', 'ZZIRIT釣りアシスタント', 'ZZIRIT钓鱼助手'],
+  wn_ad_p: ['홈의 비서 카드에서 "크릴로 뭐 잡혀?", "감성돔 언제 잡혀?"처럼 편하게 물어보세요. 도감과 오늘 물때로 바로 답하고, 고기 카드와 12달 제철 막대를 보여 줘요. 무료, 인터넷 없어도 돼요.', 'Ask the helper card on Home things like “what bites on krill?” or “when does black porgy bite?”. It answers at once from the fish guide and today’s tide, with fish cards and a 12-month season bar. Free, works offline.', 'ホームのアシスタントカードで「オキアミで何が釣れる？」「クロダイはいつ？」のように気軽に聞いてね。図鑑と今日の潮ですぐ答え、魚カードと12か月の旬バーを表示。無料・オフラインOK。', '在首页助手卡片里随便问，比如"用磷虾能钓什么？""黑鲷什么时候好钓？"。它根据图鉴和今天的潮汐即时回答，并显示鱼卡和12个月旺季条。免费，离线可用。'],
   zp_r_duel_w: ['찌릿 듀얼 승리', 'ZZIRIT Duel win', 'ZZIRITデュエル勝利', 'ZZIRIT对决胜利'],
   zp_r_duel: ['찌릿 듀얼 참가', 'ZZIRIT Duel', 'ZZIRITデュエル参加', 'ZZIRIT对决参与'],
 });
@@ -9293,7 +9610,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-03a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-04a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -9321,7 +9638,8 @@ const WN_ITEMS = [
   ['2026-11-29a', 'flag', 'wn_tf'], ['2026-11-29a', 'users', 'wn_club'],
   ['2026-11-30a', 'users', 'wn_trip'], ['2026-11-30a', 'smile', 'wn_cheer'],
   ['2026-12-01a', 'wind', 'wn_wm'], ['2026-12-01a', 'live', 'wn_tail'],
-  ['2026-12-03a', 'swords', 'wn_duel'], ['2026-12-03a', 'wave', 'wn_flow']
+  ['2026-12-03a', 'swords', 'wn_duel'], ['2026-12-03a', 'wave', 'wn_flow'],
+  ['2026-12-04a', 'medal', 'wn_brawl'], ['2026-12-04a', 'sparkle', 'wn_ad']
 ];
 // the new look already says the fish were redrawn
 const WN_PART = { wn_fish: 'wn_look' };
@@ -9330,12 +9648,13 @@ function maybeWhatsNew(tries = 0) {
   if (!S.ready || $('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
   // a first visit gets the welcome dialog instead, and someone who joined after the update has nothing to catch up on
   if (!S.me || !S.me.nick || (S.me.joined && S.me.joined >= Math.min(WN_TS, BOOT_AT))) { lsSet('wn', WHATS_NEW); return; }
-  // the notes need the sea turf (0030), the fishing trips (0031) and the duels (0032) on the server: until they are there, wait for a later visit
+  // the notes need the sea turf (0030), the fishing trips (0031), the duels (0032) and the brawls (0033) on the server: until they are there, wait for a later visit
   const srv = Promise.all([typeof tfOn === 'function' && tfOn() ? tfLoad(true).then(() => !TF.off) : true,
     typeof tpOn === 'function' && tpOn() ? tpLoad(true).then(() => !TP.off) : true,
-    typeof dlOn === 'function' && dlOn() ? dlLoad(true).then(() => !DL.off) : true]).then(a => a.every(Boolean));
+    typeof dlOn === 'function' && dlOn() ? dlLoad(true).then(() => !DL.off) : true,
+    typeof bwOn === 'function' && bwOn() ? bwLoad(true).then(() => !BW.off) : true]).then(a => a.every(Boolean));
   Promise.all([myLoginId(), srv]).then(([id, ready]) => {
-    if (S.idOff || !ready || TF.off || TP.off || DL.off || lsGet('wn', '') === WHATS_NEW) return; // the server update isn't in yet: try again next visit
+    if (S.idOff || !ready || TF.off || TP.off || DL.off || BW.off || lsGet('wn', '') === WHATS_NEW) return; // the server update isn't in yet: try again next visit
     if ($('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
     const seen = lsGet('wn', '') || ''; lsSet('wn', WHATS_NEW); openWhatsNew(id, seen);
   });
@@ -9491,12 +9810,14 @@ VIEWS.home = {
       </section>
 
       ${dlCardHTML()}
+      ${bwCardHTML()}
       ${tpCardHTML()}
       ${raidCardHTML()}
       ${liveTeaserHTML()}
       ${msCardHTML()}
       ${recapCardHTML()}
       ${wxCardHTML()}
+      ${adCardHTML()}
       ${idTipHTML() || instTipHTML()}
       ${newsCardHTML()}
 
@@ -10386,7 +10707,7 @@ VIEWS.tackle = {
         <p class="muted small">${t('coach_sub')}</p>
         <div class="chat" id="coach-log">${(S.coach || []).map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join('') || `<div class="chat-empty">${['coach_q1', 'coach_q2', 'coach_q3'].map(k => `<button class="chip chip-tab" data-coachq="${esc(t(k, { name: spName(sp) }))}">${esc(t(k, { name: spName(sp) }))}</button>`).join('')}</div>`}</div>
         <form class="chat-in" id="coach-form"><input id="coach-q" maxlength="300" placeholder="${esc(t('coach_ph'))}" autocomplete="off" ${S.sample ? '' : 'disabled'}><button class="btn btn-primary" ${S.sample ? '' : 'disabled'}>${icon('send')}<span class="sr">${t('send')}</span></button></form>
-        ${S.sample ? '' : `<p class="hint">${t('ai_need_claude')}</p>`}
+        ${S.sample ? '' : `<p class="hint">${t('ad_tk_p')}</p><div class="actions"><button type="button" class="btn btn-primary" data-adopen="${esc(t('ad_c_how', { n: spName(sp) }))}">${icon('sparkle')}${t('ad_tk_open')}</button></div>`}
       </section>
     </div>`;
     $('#tk-sp', el).onchange = e => { tk.sp = e.target.value; this.render(el); };
@@ -13223,6 +13544,7 @@ function zpWhy(x) {
   if (/^mis:/.test(x.ref || '')) return t('zp_r_mis');
   if (/^raid:/.test(x.ref || '')) return t(x.n === 'raid mvp' ? 'zp_r_raid_mvp' : 'zp_r_raid');
   if (/^duel:/.test(x.ref || '')) return t(x.n === 'duel win' ? 'zp_r_duel_w' : 'zp_r_duel');
+  if (/^brawl:/.test(x.ref || '')) return t('zp_r_brawl', { n: (/#(\d)/.exec(x.n || '') || [])[1] || '' });
   if (/^set:/.test(x.ref || '')) return t('zp_r_set', { s: lsName(String(x.ref).slice(4)) });
   if (x.r === 'prize') return t(live ? 'zp_r_prize_live' : 'zp_r_prize', { n: x.n, w: zpWeekName(wk) });
   if (x.r === 'join') return t('zp_r_join', { w: zpWeekName(wk) });
@@ -13882,7 +14204,7 @@ function lvLoad(force) {
 function lvRand(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 const lvFits = (sp, kind) => (kind === 'sea' ? (sp.w === 'S' || sp.w === 'B') && ['shore', 'coast', 'brack', 'shelf'].includes(sp.z) : sp.w === 'F' || sp.w === 'B');
 function lvPick(tier, seed, kind, lng, lat) {
-  const rnd = lvRand(seed), m = new Date().getMonth() + 1, perk = ZL.perk(ZL.KINDS.map(myGear));
+  const rnd = lvRand(seed), m = new Date().getMonth(), perk = ZL.perk(ZL.KINDS.map(myGear));
   let list = GEO.regionPrior(GEO.region(lng, lat, kind === 'sea'), m).filter(x => SPI[x.id] && lvFits(SPI[x.id], kind));
   if (!list.length) list = SP.filter(sp => lvFits(sp, kind)).map(sp => ({ id: sp.id, p: 1 / (sp.r * sp.r) }));
   for (let tr = tier; tr >= 1; tr--) {
@@ -13921,6 +14243,7 @@ function lvBuild(el) {
       <button class="lv-sbtn lv-rd" id="lv-rd" data-rdopen aria-label="${esc(t('rd_title'))}">${icon('bolt')}<b class="lv-nb" id="lv-rdb" hidden>!</b></button>
       <button class="lv-sbtn lv-tfb" id="lv-tf" aria-label="${esc(t('tf_title'))}" hidden>${icon('flag')}<b class="lv-nb num" data-tfdot hidden></b></button>
       <button class="lv-sbtn lv-dlb" id="lv-dl" aria-label="${esc(t('dl_title'))}" hidden>${icon('swords')}<b class="lv-nb" data-dldot hidden></b></button>
+      <button class="lv-sbtn lv-bwb" id="lv-bw" aria-label="${esc(t('bw_title'))}" hidden>${icon('medal')}<b class="lv-nb" data-bwdot hidden></b></button>
       <button class="lv-sbtn" id="lv-dm" aria-label="${esc(t('dm_title'))}">${icon('target')}<b class="lv-nb num" id="lv-msb" hidden></b></button>
       <button class="lv-sbtn" id="lv-inv" aria-label="${esc(t('lv_inv'))}">${icon('user-plus')}</button>
       <button class="lv-sbtn" id="lv-emo-b" aria-label="${esc(t('emo_title'))}">${icon('smile')}</button>
@@ -13947,6 +14270,7 @@ function lvBuild(el) {
   </div>`;
   LV.built = true; LV.cv = $('#lv-fx', el);
   if (typeof dlBtn === 'function') setTimeout(() => { dlBtn(); dlStrip(); dlLoad(); }, 0);
+  if (typeof bwBtn === 'function') setTimeout(() => { bwBtn(); bwStrip(); bwLoad(); }, 0);
   const main = $('#lv-main', el);
   const down = e => { e.preventDefault(); LV.hold = true; lvPress(); }, up = () => { LV.hold = false; };
   main.addEventListener('pointerdown', down); main.addEventListener('pointerup', up); main.addEventListener('pointerleave', up); main.addEventListener('pointercancel', up);
@@ -14317,7 +14641,7 @@ function lvLand() {
     LV.res = r; LV.phase = 'result'; LV.target = null; LVS.play(r.tier >= 4 || r.big ? 'rare' : 'land'); LVS.buzz(r.tier >= 4 ? [60, 40, 60, 40, 160] : [50, 40, 90]);
     lvFx('splash', k.to, 1.2); clearTimeout(LV.resT); LV.resT = setTimeout(() => { if (LV.phase === 'result' && LV.res === r) lvResult(r); }, 1150);
     if (!LV.anon && LV.room) LV.room.send('catch', { u: myId(), n: S.me.nick, sp: r.sp, cm: r.cm, tier: r.tier, big: r.big, x: +k.to.lng.toFixed(5), y: +k.to.lat.toFixed(5), on: k.site ? 1 : 0 });
-    LV.k = null; LV.f = null; lvTrack(); lvLoad(true); lvHud(); msLoad(true); if (typeof lsAfterLand === 'function') lsAfterLand(r.sp); tfAfterLand(); if (typeof dlAfterLand === 'function') dlAfterLand(r);
+    LV.k = null; LV.f = null; lvTrack(); lvLoad(true); lvHud(); msLoad(true); if (typeof lsAfterLand === 'function') lsAfterLand(r.sp); tfAfterLand(); if (typeof dlAfterLand === 'function') dlAfterLand(r); if (typeof bwAfterLand === 'function') bwAfterLand(r);
   }).catch(() => { LV.busy = false; lvEnd('lv_err', 'miss'); }), waitMs);
 }
 function lvResult(r) {
@@ -14442,7 +14766,7 @@ function lvSell(ids, release) {
 }
 function lvNetHTML(st) {
   const net = st.net || [], sum = net.reduce((n, f) => n + f.p, 0), left = Math.max(0, st.day.cap - st.day.pts), mkt = st.mkt || {};
-  const m = new Date().getMonth() + 1, at = LV.stand || LV.pos || (LV.map && { lng: LV.map.getCenter().lng, lat: LV.map.getCenter().lat });
+  const m = new Date().getMonth(), at = LV.stand || LV.pos || (LV.map && { lng: LV.map.getCenter().lng, lat: LV.map.getCenter().lat });
   const near = at ? GEO.regionPrior(GEO.region(at.lng, at.lat, true), m).map(x => x.id) : [];
   const hot = [...new Set([...net.map(f => f.sp), ...near])].filter(id => SPI[id] && +mkt[id] >= 1.2).sort((a, b) => mkt[b] - mkt[a]).slice(0, 4);
   const row = f => { const sp = SPI[f.sp]; if (!sp) return ''; return `<li class="t${f.tier}"><span class="lv-nph tone-${sp.w}"><img ${FD.lazy(sp, 200, 110)} alt="" loading="lazy"></span>
@@ -14746,7 +15070,7 @@ function lvBook(tab) {
   lvLoad().then(() => {
     const st = LV.st; if (!st) { toast(t('lv_err'), 'warn'); return; }
     const cur = tab || 'dex', dex = new Map(st.dex.map(d => [d.sp, d]));
-    const m = new Date().getMonth() + 1, at = LV.stand || LV.pos, near = at ? GEO.regionPrior(GEO.region(at.lng, at.lat, true), m).filter(x => SPI[x.id] && lvFits(SPI[x.id], 'sea')).map(x => x.id) : [];
+    const m = new Date().getMonth(), at = LV.stand || LV.pos, near = at ? GEO.regionPrior(GEO.region(at.lng, at.lat, true), m).filter(x => SPI[x.id] && lvFits(SPI[x.id], 'sea')).map(x => x.id) : [];
     const ids = [...new Set([...st.dex.map(d => d.sp), ...near, ...SP.filter(sp => lvFits(sp, 'sea') || lvFits(sp, 'fresh')).map(sp => sp.id)])];
     const dexH = `<p class="lv-bsum"><b class="num">${st.dex.length}</b> / ${ids.length} ${t('lv_dex_n')}</p><div class="lv-dex">${ids.map(id => { const sp = SPI[id], d = dex.get(id); return `<div class="lv-dx${d ? ' got' : ''} t${sp.r}"><span class="tone-${sp.w}"><img ${FD.lazy(sp, 200, 110)} alt="" loading="lazy"></span><b>${d ? esc(spName(sp)) : '???'}</b><small>${d ? `<i class="num">${fmtN(d.best, 1)}</i>cm · ${t('lv_dex_x', { n: d.n })}` : t(LV_TIERS[sp.r])}</small></div>`; }).join('')}</div>`;
     const row = (b, i) => `<li class="${b.a === myId() ? 'me' : ''}"><b class="num">${i + 1}</b>${avatar(anglerOf(b.a), 30)}<span><strong>${esc(lvNick(b.a))}</strong><em class="ls-chip" data-lvtitle="${esc(b.a)}" hidden></em><small>${b.sp && SPI[b.sp] ? esc(spName(SPI[b.sp])) + ' ' + fmtN(b.cm, 1) + 'cm' : ''}</small></span><em class="num">${fmtN(b.s)}</em>${S.isOwner ? `<button class="btn btn-sm btn-line" data-zpvoid="${esc(b.a)}|${esc(st.wk)}">${t('zp_void')}</button>` : ''}</li>`;
@@ -17185,6 +17509,7 @@ async function dlHub() {
     <ul class="dl-rules"><li>${icon('fish')}${t('dl_rule1')}</li><li>${icon('trophy')}${t('dl_rule2')}</li><li>${icon('coin')}${t('dl_rule3')}</li></ul>
     <p class="tp-msg" id="dl-msg" role="alert" hidden></p>
     <div class="actions"><button class="btn btn-primary btn-lg" id="dl-make">${icon('swords')}${t('dl_make')}</button></div>
+    ${typeof bwOn === 'function' && bwOn() ? `<button class="bw-cross" data-bwhubopen>${icon('users')}<span><b>${t('bw_cross_h')}</b><small>${t('bw_cross_p')}</small></span>${icon('chev')}</button>` : ''}
     <section class="dl-rec"><h3>${t('dl_rec_h')}</h3>
       <p class="dl-rec-n"><span><b class="num">${rec.w}</b>${t('dl_w')}</span><span><b class="num">${rec.l}</b>${t('dl_l')}</span><span><b class="num">${rec.d}</b>${t('dl_d')}</span></p>
       ${list.length ? `<ol class="dl-hist">${list.map(x => { const k = x.win === 'd' ? 'd' : x.win === x.me ? 'w' : 'l'; return `<li class="r-${k}"><b class="dl-hk">${t('dl_' + k)}</b><span>${esc(dlNick(x.opp))}</span><span class="num">${fmtN(x.my)} : ${fmtN(x.their)}</span><small class="muted">${t('dl_n_min', { n: x.mins })}</small></li>`; }).join('')}</ol>` : `<p class="muted">${t('dl_rec_none')}</p>`}
@@ -17397,6 +17722,676 @@ document.addEventListener('click', e => {
   const im = e.target.closest('[data-dlimg]'); if (im) { dlShare(im); return; }
   const x = e.target.closest('[data-dlcancel]'); if (x) { dlCancel(x); return; }
   if (e.target.closest('[data-dlhub]')) { closeModal(DL.wrap); dlHub(); }
+});
+
+/* ===== 찌릿 난투전 (a fishing brawl for 3 to 6): open a room (3, 5 or 10 minutes) and send the link. Friends come in from the
+   link and stand on the pier with you; once three or more are in, the host taps 「시작!」, every screen counts down 3·2·1 and
+   for those minutes everything each of them lands in 찌릿 라이브 (anywhere, as usual) races up a lane board that reorders
+   itself as places change. Overtaking is felt (sound, buzz, 「N위로!」), others' fish pop in, and a small strip follows you
+   onto the live map. At the end a podium (2·1·3) with a crown and confetti; prizes by place (40P / 25P / 15P / 5P, the
+   angler and at least one other must land a fish), a rematch for the whole room in one tap, and a podium picture.
+   The server (0033) keeps the room and adds the points from its own catch records; nothing about where anyone stands is
+   involved. Website only. ===== */
+const BW = { me: null, at: 0, p: null, off: false, wrap: null, cur: null, skew: 0, poll: 0, tick: 0, want: null, busy: false, mins: 5, seen: new Set(), st: {}, pops: {}, rank: {}, tops: null };
+const BW_COL = ['#7CC4FF', '#B9A7FF', '#FF6FB5', '#6EE7C8', '#FFE27A', '#A0E36B'];
+const bwOn = () => window.APP_RT === 'web' && typeof APP_AUTH !== 'undefined' && !!(APP_AUTH && APP_AUTH.brawl) && !BW.off;
+const bwUrl = code => (SITE_URL || (location.origin + location.pathname)) + '#brawl=' + code;
+const bwNow = () => nowMs() + BW.skew;
+const bwLive = c => !!c && ['open', 'ready', 'on'].includes(c.state);
+const bwLeft = c => Math.max(0, (c.state === 'ready' ? c.start : c.end) - bwNow());
+// a steady colour for each person: the order they came in
+function bwCol(c, uid) { const i = (c.ppl || []).slice().sort((a, b) => a.at - b.at).findIndex(p => p.a === uid); return BW_COL[Math.max(0, i) % BW_COL.length]; }
+function bwErr(e) {
+  if (e && (e.code === 'need_update' || e.code === 'not_granted')) { BW.off = true; return t('bw_off'); }
+  const k = e && (e.err || e.code);
+  return t('bw_e_' + k) !== 'bw_e_' + k ? t('bw_e_' + k) : t('dl_e_' + k) !== 'dl_e_' + k ? t('dl_e_' + k) : t('tp_e_any');
+}
+const bwMe = c => (c.ppl || []).find(p => p.a === myId()) || null;
+const bwPlace = n => t('bw_place', { n });
+
+/* --- keeping up: my rooms, and the one on screen --- */
+function bwLoad(force) {
+  if (!bwOn() || !S.me || !S.me.nick) return Promise.resolve(null);
+  if (BW.p) return BW.p;
+  if (!force && BW.me && nowMs() - BW.at < 60e3) return Promise.resolve(BW.me);
+  BW.p = APP_AUTH.brawl.mine().then(r => {
+    if (!r || !r.rec) return null;
+    BW.me = r; BW.at = nowMs();
+    if (r.live) bwTake(r.live); else { bwStrip(); if (S.route === 'home') rerenderSoon(); }
+    bwBtn();
+    return r;
+  }).catch(e => { if (e && (e.code === 'need_update' || e.code === 'not_granted')) { BW.off = true; bwBtn(); } return null; }).finally(() => { BW.p = null; });
+  return BW.p;
+}
+// a fresh card from the server: what changed is felt (someone came in, 3·2·1, the start, others' fish, overtaking, the end)
+function bwTake(c) {
+  if (!c || !c.code) return;
+  if (c.now) BW.skew = c.now - nowMs();
+  const was = BW.st[c.code], mine = !!c.me, oldRank = BW.rank[c.code];
+  BW.st[c.code] = c.state;
+  if (BW.cur && BW.cur.code === c.code) BW.cur = c;
+  if (mine && BW.me) BW.me.live = bwLive(c) ? c : (BW.me.live && BW.me.live.code === c.code ? null : BW.me.live);
+  if (!mine && BW.me && BW.me.live && BW.me.live.code === c.code) BW.me.live = null; // I stepped out (or was stepped out)
+  if (mine && was) {
+    if (was === 'open' && c.state === 'open') {
+      const before = BW.n && BW.n[c.code];
+      if (before != null && c.ppl.length > before) { const nw = c.ppl[c.ppl.length - 1]; LVS.play('nib'); LVS.buzz(20); toast(t('bw_came', { n: dlNick(nw.a), k: c.ppl.length }), 'ok', 3000); }
+    }
+    if (was !== c.state) {
+      if (c.state === 'ready') { LVS.play('bite'); LVS.buzz([30, 40, 30]); if (!BW.wrap) bwView(c); }
+      else if (c.state === 'on') bwGo();
+      else if (c.state === 'done') { bwLoad(true); if (!BW.wrap) bwView(c); else bwEndFx(c); }
+    }
+  }
+  BW.n = BW.n || {}; BW.n[c.code] = (c.ppl || []).length;
+  // others' new fish pop on their lane
+  for (const f of c.feed || []) {
+    const id = c.code + ':' + f.a + ':' + f.at + ':' + f.sp;
+    if (BW.seen.has(id)) continue; BW.seen.add(id);
+    if (!was || c.state === 'done') continue;
+    if (c.me && f.a !== myId()) { LVS.play('pull'); LVS.buzz([20, 30, 20]); toast(t('dl_their', { n: dlNick(f.a), f: nameOf(f.sp), l: lenFmt(f.cm), s: fmtN(f.score) }), 'info', 3200); }
+    BW.pops[f.a] = { s: f.score, at: nowMs() };
+  }
+  // my place moved while it runs
+  if (mine && c.state === 'on' && c.rank) {
+    const anyFish = (c.ppl || []).some(p => p.n > 0);
+    if (oldRank && anyFish && c.rank < oldRank) { LVS.play('rare'); LVS.buzz([40, 30, 80]); toast(t('bw_up', { n: c.rank }), 'ok', 3200); }
+    else if (oldRank && anyFish && c.rank > oldRank) { LVS.play('miss'); toast(t('bw_down', { n: c.rank }), 'warn', 2600); }
+    BW.rank[c.code] = c.rank;
+  } else if (c.rank) BW.rank[c.code] = c.rank;
+  bwPollPlan(); bwStrip(); bwBtn();
+  if (BW.wrap && BW.cur && BW.cur.code === c.code) bwPaint();
+  if (S.route === 'home') rerenderSoon();
+}
+function bwFetch(code) { return APP_AUTH.brawl.get(code).then(r => { if (r && !r.err) bwTake(r); return r; }); }
+function bwPollPlan() {
+  const watch = (BW.wrap && BW.cur && bwLive(BW.cur) ? BW.cur : null) || (BW.me && BW.me.live);
+  clearTimeout(BW.poll); BW.poll = 0;
+  if (!watch || document.hidden) return;
+  const ms = watch.state === 'open' ? 3000 : watch.state === 'ready' ? 1500 : 2500;
+  BW.poll = setTimeout(() => { BW.poll = 0; bwFetch(watch.code).catch(() => null).finally(() => { if (!BW.poll) bwPollPlan(); }); }, ms);
+  if (!BW.tick) BW.tick = setInterval(bwSecond, 250);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && bwOn() && BW.me && BW.me.live) bwFetch(BW.me.live.code).catch(() => null); });
+function bwSecond() {
+  const c = (BW.wrap && BW.cur) || (BW.me && BW.me.live);
+  if (!c || !bwLive(c)) { if (!(BW.me && BW.me.live)) { clearInterval(BW.tick); BW.tick = 0; } return; }
+  const left = bwLeft(c);
+  if (c.state === 'ready') {
+    const n = Math.ceil(left / 1000);
+    if (n !== BW.lastN && n <= 3 && n >= 1 && c.me) { BW.lastN = n; LVS.tone(660, 660, .12, .14, 'triangle'); LVS.buzz(25); }
+    if (left <= 0 && BW.st[c.code] === 'ready') { BW.st[c.code] = 'on'; c.state = 'on'; bwGo(); bwPaint(); bwStrip(); return; }
+  } else if (c.state === 'on' && left <= 0) { bwFetch(c.code).catch(() => null); }
+  $$('[data-bwclock]').forEach(el => { const s = c.state === 'ready' ? String(Math.max(1, Math.ceil(left / 1000))) : dlClock(left); if (el.textContent !== s) el.textContent = s; });
+  $$('[data-bwring]').forEach(el => el.style.setProperty('--p', c.state === 'on' ? (left / (c.mins * 60e3)).toFixed(4) : 1));
+  if (c.state === 'on' && left < 30e3) $$('.bw-strip').forEach(el => el.classList.add('hurry'));
+}
+function bwGo() {
+  BW.lastN = null; LVS.play('rare'); LVS.buzz([80, 40, 140]);
+  const c = BW.cur || (BW.me && BW.me.live); if (!c || !c.me) return;
+  $$('.dl-go').forEach(x => x.remove());
+  const g = document.createElement('div'); g.className = 'dl-go bw-go'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = `<b>${t('bw_go')}</b>`;
+  document.body.appendChild(g); setTimeout(() => g.remove(), 1600);
+}
+function bwAfterLand(r) {
+  const c = BW.me && BW.me.live; if (!c || c.state !== 'on' || !r) return;
+  setTimeout(() => bwFetch(c.code).catch(() => null), 400);
+}
+
+/* --- the button in 찌릿 라이브, and the strip on the live map --- */
+function bwBtn() {
+  const b = $('#lv-bw'); if (!b) return;
+  b.hidden = !bwOn();
+  const d = b.querySelector('[data-bwdot]'), live = BW.me && BW.me.live;
+  if (d) { d.hidden = !live; d.textContent = live ? (live.state === 'open' ? String(live.ppl.length) : '!') : ''; }
+  b.classList.toggle('on', !!live && live.state !== 'open');
+}
+function bwStrip() {
+  const root = $('#lv'); let el = $('#bw-strip');
+  const c = BW.me && BW.me.live;
+  if (!root || !c || c.state === 'open') { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('button'); el.className = 'bw-strip'; el.id = 'bw-strip'; el.type = 'button'; root.appendChild(el); }
+  el.dataset.bwopen = c.code;
+  { const top = $('.lv-top', root), ch = $('#lv-chips', root), dl = $('#dl-strip', root), rr = root.getBoundingClientRect();
+    if (top && ch) { let y = Math.max(ch.getBoundingClientRect().bottom, top.getBoundingClientRect().top + 34) - rr.top + 8; if (dl) y = Math.max(y, dl.getBoundingClientRect().bottom - rr.top + 6); el.style.top = Math.round(y) + 'px'; } }
+  const me = bwMe(c), lead = c.ppl[0], n = c.ppl.length;
+  const pop = BW.pops[myId()] && nowMs() - BW.pops[myId()].at < 2500 ? BW.pops[myId()] : null;
+  el.setAttribute('aria-label', t('bw_strip_a', { r: c.rank || 1, n, s: fmtN(me ? me.s : 0) }));
+  el.innerHTML = `<span class="bw-s-rank num"${c.state === 'on' ? '' : ' hidden'}><b>${c.rank || 1}</b><small>/${n}</small></span>
+    <span class="bw-s-me"><img src="${dlChar(myId())}" alt=""><b class="num">${fmtN(me ? me.s : 0)}</b>${pop ? `<i class="dl-plus num">+${fmtN(pop.s)}</i>` : ''}</span>
+    <span class="bw-s-dots" aria-hidden="true">${c.ppl.map(p => `<i style="--c:${bwCol(c, p.a)}" class="${p.a === myId() ? 'me' : ''}"></i>`).join('')}</span>
+    <b class="num bw-s-clock" data-bwclock>${c.state === 'ready' ? Math.max(1, Math.ceil(bwLeft(c) / 1000)) : dlClock(bwLeft(c))}</b>
+    ${lead && lead.a !== myId() && c.state === 'on' && lead.s > 0 ? `<span class="bw-s-lead"><img src="${dlChar(lead.a)}" alt=""><b class="num">${fmtN(lead.s)}</b></span>` : ''}`;
+}
+
+/* --- the home card --- */
+function bwCardHTML() {
+  if (bwOn() && S.me && S.me.nick && !BW.p && (!BW.me || nowMs() - BW.at > 60e3)) setTimeout(() => bwLoad(), 0);
+  const c = BW.me && BW.me.live; if (!bwOn() || !c) return '';
+  const open = c.state === 'open', me = bwMe(c);
+  return `<section class="bw-card${open ? '' : ' is-on'}" aria-label="${esc(t('bw_title'))}">
+    <div class="dl-c-txt"><p class="dl-c-eye">${icon('medal')}${t('bw_title')}${open ? '' : `<span class="dl-c-t num" data-bwclock>${dlClock(bwLeft(c))}</span>`}</p>
+      <h2>${open ? t('bw_wait_h', { n: c.ppl.length }) : c.state === 'ready' ? t('dl_st_ready') : `${bwPlace(c.rank || 1)} <small class="num">· ${fmtN(me ? me.s : 0)}</small>`}</h2>
+      <p class="dl-c-line">${open ? (c.host === myId() ? t('bw_wait_host', { n: Math.max(0, 3 - c.ppl.length) }) : t('bw_wait_guest', { n: esc(dlNick(c.host)) })) : t('bw_vs', { n: c.ppl.length })}</p>
+      <button class="btn btn-light" data-bwopen="${esc(c.code)}">${icon('medal')}${t(open ? 'bw_see_wait' : 'dl_see')}</button></div>
+    <div class="bw-c-art" aria-hidden="true">${c.ppl.slice(0, 6).map((p, i) => `<img src="${dlChar(p.a)}" alt="" style="--i:${i}">`).join('')}${open ? Array.from({ length: Math.max(0, 3 - c.ppl.length) }, () => '<span class="dl-ghost">?</span>').join('') : ''}</div>
+  </section>`;
+}
+
+/* --- the hub: open a room, my record --- */
+async function bwHub() {
+  if (!bwOn()) { toast(t('bw_off'), 'warn'); return; }
+  if (!S.me || !S.me.nick) { openOnboarding(() => bwHub()); return; }
+  if (!BW.me) await bwLoad(true);
+  if ($('.bw-hub')) return;
+  const live = BW.me && BW.me.live; if (live) { bwView(live); return; }
+  const rec = (BW.me && BW.me.rec) || { n: 0, w: 0, p: 0 }, list = (BW.me && BW.me.list) || [];
+  const w = openModal(`<div class="dl-hub bw-hub">
+    <div class="bw-hero" aria-hidden="true"><img src="${dlChar(myId())}" alt="" style="--i:0">${[1, 2, 3, 4, 5].map(i => `<span class="dl-ghost" style="--i:${i}">?</span>`).join('')}</div>
+    <p class="eyebrow">${icon('medal')} ${t('bw_title')}</p>
+    <h2>${t('bw_hub_h')}</h2>
+    <p class="lede">${t('bw_hub_p')}</p>
+    <div class="dl-mins" role="radiogroup" aria-label="${esc(t('dl_mins'))}">${[3, 5, 10].map(m => `<button type="button" role="radio" class="dl-min" aria-checked="${m === BW.mins}" data-bwmins="${m}"><b class="num">${m}</b><small>${t('dl_min')}</small></button>`).join('')}</div>
+    <ul class="dl-rules"><li>${icon('users')}${t('bw_rule1')}</li><li>${icon('fish')}${t('dl_rule1')}</li><li>${icon('coin')}${t('bw_rule3')}</li></ul>
+    <p class="tp-msg" id="bw-msg" role="alert" hidden></p>
+    <div class="actions"><button class="btn btn-primary btn-lg" id="bw-make">${icon('medal')}${t('bw_make')}</button></div>
+    <section class="dl-rec"><h3>${t('dl_rec_h')}</h3>
+      <p class="dl-rec-n"><span><b class="num">${rec.n}</b>${t('bw_played')}</span><span><b class="num">${rec.w}</b>${t('bw_wins')}</span><span><b class="num">${rec.p}</b>${t('bw_pods')}</span></p>
+      ${list.length ? `<ol class="dl-hist bw-hist">${list.map(x => `<li class="r-${x.rank === 1 ? 'w' : x.rank <= 3 ? 'd' : 'l'}"><b class="dl-hk">${x.rank}</b><span>${t('bw_of', { n: x.of })} · ${esc(t('bw_top', { n: dlNick(x.top) }))}</span><span class="num">${fmtN(x.s)}</span><small class="muted">${t('dl_n_min', { n: x.mins })}</small></li>`).join('')}</ol>` : `<p class="muted">${t('bw_rec_none')}</p>`}
+    </section>
+  </div>`, { label: t('bw_title'), noFocus: true });
+  w.addEventListener('click', e => { const b = e.target.closest('[data-bwmins]'); if (!b) return; BW.mins = +b.dataset.bwmins; $$('[data-bwmins]', w).forEach(x => x.setAttribute('aria-checked', String(x === b))); LVS.buzz(6); LVS.play('nib'); });
+  $('#bw-make', w).onclick = async () => {
+    const btn = $('#bw-make', w), msg = $('#bw-msg', w); if (btn.disabled) return; btn.disabled = true; msg.hidden = true;
+    try {
+      const r = await APP_AUTH.brawl.make(BW.mins, null);
+      if (!r || r.err) { msg.hidden = false; msg.textContent = bwErr(r); return; }
+      closeModal(w); LVS.play('coin'); LVS.buzz(20);
+      if (BW.me) BW.me.live = r; else BW.me = { rec, list, live: r };
+      BW.st[r.code] = r.state; bwTake(r); bwView(r, { fresh: true });
+    } catch (err) { msg.hidden = false; msg.textContent = bwErr(err); }
+    finally { btn.disabled = false; }
+  };
+}
+
+/* --- one room on screen --- */
+async function bwOpen(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (!code) return;
+  if (!bwOn()) { toast(t('bw_off'), 'warn'); return; }
+  const known = BW.me && BW.me.live && BW.me.live.code === code ? BW.me.live : null; if (known) bwView(known);
+  try { const r = await APP_AUTH.brawl.get(code); if (!r || r.err) { toast(bwErr(r), 'warn'); return; } if (!BW.wrap) bwView(r); bwTake(r); }
+  catch (e) { toast(bwErr(e), 'warn'); }
+}
+function bwView(c, opt = {}) {
+  BW.cur = c; BW.opt = opt;
+  if (BW.wrap) { bwPaint(); return; }
+  BW.tops = null;
+  BW.wrap = openModal(`<div class="dl bw" data-bw></div>`, { wide: true, label: t('bw_title'), noFocus: true, onClose: () => { BW.wrap = null; BW.cur = null; bwPollPlan(); } });
+  BW.wrap.classList.add('dl-wrap', 'bw-wrap');
+  bwPaint(); bwPollPlan();
+  if (c.state === 'done') setTimeout(() => bwEndFx(c), 250);
+}
+function bwPaint() {
+  const el = BW.wrap && $('[data-bw]', BW.wrap), c = BW.cur; if (!el || !c) return;
+  // the lanes slide to their new places (FLIP): remember where each one was
+  const before = {}; $$('.bw-lane', el).forEach(n => { before[n.dataset.a] = n.getBoundingClientRect().top; });
+  const keep = el.querySelector('.dl-confetti');
+  el.innerHTML = bwHTML(c, BW.opt || {});
+  if (keep) el.prepend(keep);
+  el.dataset.state = c.state;
+  if (!wmCalmMotion()) $$('.bw-lane', el).forEach(n => {
+    const y0 = before[n.dataset.a]; if (y0 == null) return;
+    const dy = y0 - n.getBoundingClientRect().top; if (Math.abs(dy) < 2) return;
+    n.style.transform = `translateY(${dy}px)`; n.style.transition = 'none';
+    requestAnimationFrame(() => { n.style.transition = 'transform .55s cubic-bezier(.3,1.3,.5,1)'; n.style.transform = ''; if (dy > 0) n.classList.add('rise'); });
+  });
+}
+function bwHTML(c, opt) {
+  const st = c.state, me = c.me, host = c.host === myId();
+  const head = `<header class="dl-top"><p class="dl-eye">${icon('medal')}${t('bw_title')} · ${t('dl_n_min', { n: c.mins })}</p>
+    <span class="dl-badge s-${st}">${st === 'open' ? t('bw_st_open') : t('dl_st_' + st)}</span></header>`;
+  let body = '';
+  if (st === 'open') {
+    const need = Math.max(0, 3 - c.ppl.length);
+    body = `<div class="bw-pier" role="list" aria-label="${esc(t('bw_people', { n: c.ppl.length }))}">
+        ${Array.from({ length: 6 }, (_, i) => { const p = c.ppl[i]; return p ? `<div class="bw-slot in${p.a === myId() ? ' me' : ''}" role="listitem" style="--c:${bwCol(c, p.a)};--i:${i}"><img src="${dlChar(p.a)}" alt=""><b>${esc(dlNick(p.a))}</b>${p.a === c.host ? `<small>${t('bw_host')}</small>` : p.a === myId() ? `<small>${t('dl_me')}</small>` : ''}</div>`
+          : `<div class="bw-slot" role="listitem" style="--i:${i}"><span class="dl-ghost">?</span><b class="muted">${i < 3 ? t('bw_need') : t('bw_free')}</b></div>`; }).join('')}
+        <i class="bw-water" aria-hidden="true"></i></div>
+      <p class="bw-count"><b class="num">${c.ppl.length}</b>/6 · ${need ? t('bw_need_n', { n: need }) : t('bw_can_start')}</p>`;
+    if (me) {
+      body += `${opt.fresh ? `<p class="tp-fresh">${icon('sparkle')}${t('bw_made')}</p>` : ''}
+        <p class="dl-say">${host ? t('bw_open_p') : t('bw_in_p', { n: esc(dlNick(c.host)) })}</p>
+        <div class="field lv-invlink"><input class="mono" id="bw-url" readonly value="${esc(bwUrl(c.code))}" aria-label="${esc(t('lv_inv_copy'))}"></div>
+        <div class="actions">${host ? `<button class="btn btn-primary btn-lg" data-bwstart ${need ? 'disabled' : ''}>${icon('bolt')}${t('bw_start')}</button>` : ''}
+          ${navigator.share ? `<button class="btn ${host ? 'btn-line' : 'btn-primary'}" data-bwsend>${icon('share')}${t('lv_inv_share')}</button>` : ''}<button class="btn ${navigator.share || host ? 'btn-line' : 'btn-primary'}" data-copy="${esc(bwUrl(c.code))}">${icon('copy')}${t('lv_inv_copy')}</button>
+          <button class="btn btn-ghost tp-x" ${host ? 'data-bwcancel' : 'data-bwleave'}>${t(host ? 'bw_cancel' : 'bw_leave')}</button></div>`;
+    } else if (c.ppl.length >= 6) body += `<p class="dl-say">${t('bw_e_full')}</p>`;
+    else body += `<p class="dl-say">${t('bw_join_p', { n: esc(dlNick(c.host)), m: c.mins })}</p>
+        <div class="actions"><button class="btn btn-primary btn-lg" data-bwjoin>${icon('users')}${t('bw_join')}</button></div>`;
+  } else if (st === 'ready' || st === 'on') {
+    body = `<div class="bw-clockrow">${st === 'ready' ? `<b class="dl-cd num" data-bwclock>${Math.max(1, Math.ceil(bwLeft(c) / 1000))}</b><small>${t('dl_ready')}</small>`
+        : `<div class="dl-ring bw-ring" data-bwring style="--p:${(bwLeft(c) / (c.mins * 60e3)).toFixed(4)}"><b class="num" data-bwclock>${dlClock(bwLeft(c))}</b></div>${me && c.rank ? `<p class="bw-myrank"><b class="num">${c.rank}</b><small>${t('bw_rank_of', { n: c.ppl.length })}</small></p>` : ''}`}</div>
+      ${bwLanesHTML(c)}
+      ${me ? `<div class="actions"><button class="btn btn-primary btn-lg" data-bwfish>${icon('live')}${t('dl_fish')}</button></div><p class="hint">${t('bw_fish_p')}</p>` : `<p class="dl-say">${icon('eye')}${t('dl_watching')}</p>`}
+      ${bwFeedHTML(c)}`;
+  } else if (st === 'done') {
+    const nextMine = c.next && c.nextBy === myId(), nextTheirs = c.next && c.nextBy && c.nextBy !== myId();
+    const fishers = c.ppl.filter(p => p.n > 0).length;
+    body = `${bwPodiumHTML(c)}
+      <p class="dl-res ${me ? (c.rank === 1 ? 'w' : c.rank <= 3 ? 'd' : 'l') : ''}">${me ? (c.rank === 1 ? t('bw_res_1') : c.rank <= 3 ? t('bw_res_pod', { n: c.rank }) : t('bw_res_n', { n: c.rank })) : t('dl_res_who', { n: esc(dlNick(c.ppl[0].a)) })}</p>
+      ${me ? (c.got ? `<p class="dl-paid">${icon('check')}${t('dl_paid', { n: c.pay })}</p>` : c.pay > 0 ? `<div class="actions"><button class="btn btn-primary btn-lg" data-bwclaim>${icon('coin')}${t('dl_claim', { n: c.pay })}</button></div>` : `<p class="muted dl-nopay">${fishers < 2 ? t('bw_nopay2') : t('bw_nopay')}</p>`) : ''}
+      <div class="actions dl-acts">
+        ${me ? (nextTheirs ? `<button class="btn btn-primary" data-bwopen="${esc(c.next)}" data-bwrejoin>${icon('users')}${t('bw_re_take', { n: esc(dlNick(c.nextBy)) })}</button>` : nextMine ? `<button class="btn btn-line" data-bwopen="${esc(c.next)}">${icon('clock')}${t('bw_re_wait')}</button>` : `<button class="btn btn-line" data-bwre>${icon('refresh')}${t('bw_re')}</button>`) : ''}
+        <button class="btn btn-line" data-bwimg>${icon('share')}${t('dl_img')}</button>
+      </div>
+      ${bwLanesHTML(c, true)}`;
+  } else {
+    body = `<p class="dl-say">${t(st === 'gone' ? 'bw_gone' : 'bw_expired')}</p><div class="actions"><button class="btn btn-primary" data-bwhub>${icon('medal')}${t('bw_new')}</button></div>`;
+  }
+  return head + body + `<p class="lv-priv">${icon('lock')}<span>${t('dl_priv')}</span></p>`;
+}
+// the race: one lane each, in place order; the fish swims along by points
+function bwLanesHTML(c, done) {
+  const top = Math.max(1, ...c.ppl.map(p => p.s));
+  return `<ol class="bw-lanes${done ? ' done' : ''}" aria-label="${esc(t('bw_board'))}">${c.ppl.map(p => {
+    const pop = BW.pops[p.a] && nowMs() - BW.pops[p.a].at < 2500 ? BW.pops[p.a] : null, f = p.s / top;
+    return `<li class="bw-lane${p.a === myId() ? ' me' : ''}${p.rank === 1 && p.s > 0 ? ' lead' : ''}" data-a="${esc(p.a)}" style="--c:${bwCol(c, p.a)};--f:${f.toFixed(3)}">
+      <b class="bw-rk num">${c.state === 'ready' ? '·' : p.rank}</b>
+      <img class="bw-av" src="${dlChar(p.a)}" alt="">
+      <span class="bw-who"><b>${esc(dlNick(p.a))}${p.a === myId() ? ` <small>${t('dl_me')}</small>` : ''}</b><span class="bw-track"><i></i><img src="${FD.thumb(SPI[(p.best && p.best.sp) || 'kurodai'], 60, 34)}" alt=""></span></span>
+      <span class="bw-pts"><b class="num">${fmtN(p.s)}</b><small>${t('dl_fish_n', { n: p.n })}</small>${pop ? `<i class="dl-plus num">+${fmtN(pop.s)}</i>` : ''}</span>
+    </li>`; }).join('')}</ol>`;
+}
+function bwPodiumHTML(c) {
+  const at = r => c.ppl.filter(p => p.rank === r);
+  const steps = [[2, at(2)], [1, at(1)], [3, at(3)]].filter(([, l]) => l.length);
+  return `<div class="bw-podium" aria-hidden="true">${steps.map(([r, l]) => `<div class="bw-step r${r}">
+      <div class="bw-figs">${l.slice(0, 3).map(p => `<span class="bw-fig${p.a === myId() ? ' me' : ''}">${r === 1 ? `<span class="dl-crown">${icon('trophy')}</span>` : ''}<img src="${dlChar(p.a)}" alt=""><b>${esc(dlNick(p.a))}</b><small class="num">${fmtN(p.s)}</small></span>`).join('')}</div>
+      <div class="bw-block"><b class="num">${r}</b></div></div>`).join('')}</div>`;
+}
+function bwFeedHTML(c) {
+  const feed = c.feed || []; if (!feed.length) return c.state === 'on' ? `<p class="muted dl-feed-none">${t('dl_feed_none')}</p>` : '';
+  return `<ol class="dl-feed" aria-label="${esc(t('dl_feed'))}">${feed.slice(0, 8).map(f => `<li class="${f.a === myId() ? 'me' : ''}" style="--c:${bwCol(c, f.a)}"><img src="${FD.thumb(SPI[f.sp], 84, 46)}" alt=""><span><b>${esc(dlNick(f.a))}</b> ${esc(nameOf(f.sp))} ${lenFmt(f.cm)}</span><b class="num">+${fmtN(f.score)}</b></li>`).join('')}</ol>`;
+}
+function bwEndFx(c) {
+  if (!BW.wrap || !c || c.state !== 'done' || BW.endShown === c.code) return;
+  BW.endShown = c.code;
+  const pod = c.me && c.rank && c.rank <= 3, el = $('[data-bw]', BW.wrap);
+  if (c.me) { LVS.play(c.rank === 1 ? 'rare' : pod ? 'land' : 'miss'); LVS.buzz(c.rank === 1 ? [60, 40, 60, 40, 200] : [40]); }
+  if (el && !wmCalmMotion()) {
+    const box = document.createElement('div'); box.className = 'dl-confetti'; box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = Array.from({ length: pod ? 56 : 24 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--d:${(Math.random() * .9).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;--c:${BW_COL[i % BW_COL.length]};--s:${(1.6 + Math.random() * 1.4).toFixed(2)}s"></i>`).join('');
+    el.prepend(box); setTimeout(() => box.remove(), 4200);
+  }
+}
+
+/* --- actions --- */
+async function bwAct(btn, fn, after) {
+  const c = BW.cur; if (!c || BW.busy) return;
+  BW.busy = true; if (btn) btn.disabled = true;
+  try {
+    const r = await fn(c);
+    if (!r || r.err) { toast(bwErr(r), 'warn'); bwFetch(c.code).catch(() => null); return; }
+    after(r, c);
+  } catch (e) { toast(bwErr(e), 'warn'); }
+  finally { BW.busy = false; if (btn && btn.isConnected) btn.disabled = false; }
+}
+function bwJoin(btn) {
+  if (!S.me || !S.me.nick) { openOnboarding(() => bwJoin()); return; }
+  return bwAct(btn, c => APP_AUTH.brawl.join(c.code), r => {
+    if (BW.me) BW.me.live = r; else BW.me = { rec: { n: 0, w: 0, p: 0 }, list: [], live: r };
+    BW.st[r.code] = r.state; LVS.play('bite'); LVS.buzz([30, 40, 30]); BW.opt = {}; bwTake(r); BW.cur = r; bwPaint();
+    toast(t('bw_joined'), 'ok');
+  });
+}
+const bwStart = btn => bwAct(btn, c => APP_AUTH.brawl.start(c.code), r => { BW.cur = r; bwTake(r); LVS.play('bite'); LVS.buzz([30, 40, 30]); });
+const bwClaim = btn => bwAct(btn, c => APP_AUTH.brawl.claim(c.code), (r, c) => {
+  c.got = true; LVS.play('coin'); LVS.buzz([20, 30, 20]); toast(t('dl_paid', { n: r.pts }), 'ok');
+  if (typeof ZP !== 'undefined' && ZP.st && r.bal != null) ZP.st.bal = r.bal;
+  if (typeof LV !== 'undefined' && LV.st && r.bal != null) { LV.st.bal = r.bal; lvHud(); }
+  bwPaint();
+});
+const bwRematch = btn => bwAct(btn, c => APP_AUTH.brawl.make(c.mins, c.code), r => {
+  LVS.play('coin'); LVS.buzz(20);
+  if (BW.me) BW.me.live = r; BW.st[r.code] = r.state; BW.opt = { fresh: true }; BW.cur = r; bwTake(r); bwPaint();
+  toast(t('bw_re_sent'), 'ok');
+});
+function bwTwice(btn, key, fn) {
+  if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = t('tp_cancel_sure'); setTimeout(() => { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = t(key); } }, 4000); return; }
+  fn();
+}
+const bwOut = (btn, k) => bwTwice(btn, k === 'cancel' ? 'bw_cancel' : 'bw_leave', () => bwAct(null, c => k === 'cancel' ? APP_AUTH.brawl.cancel(c.code) : APP_AUTH.brawl.leave(c.code), (r, c) => {
+  if (BW.me && BW.me.live && BW.me.live.code === c.code) BW.me.live = null;
+  if (k === 'cancel') { c.state = 'gone'; BW.st[c.code] = 'gone'; bwPaint(); toast(t('bw_gone_ok'), 'info'); }
+  else { closeModal(BW.wrap); toast(t('bw_left_ok'), 'info'); }
+  bwStrip(); bwBtn(); bwPollPlan(); if (S.route === 'home') rerenderSoon();
+}));
+
+/* --- the picture: a podium (1080×1350), names and points only --- */
+async function bwBlob(c) {
+  const W = 1080, H = 1350, P = 72;
+  const SANS = '"IBM Plex Sans KR", "IBM Plex Sans JP", "Noto Sans SC", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif', DISP = '"Chakra Petch", ' + SANS;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#123A7A'); bg.addColorStop(.55, '#0B1730'); bg.addColorStop(1, '#050A13'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // spotlights
+  g.save(); g.globalCompositeOperation = 'lighter';
+  [[W * .5, '#7CC4FF'], [W * .2, '#B9A7FF'], [W * .8, '#6EE7C8']].forEach(([x, col]) => { const gr = g.createRadialGradient(x, 120, 10, x, 520, 420); gr.addColorStop(0, col + '55'); gr.addColorStop(1, col + '00'); g.fillStyle = gr; g.fillRect(0, 0, W, H); });
+  g.restore();
+  g.textAlign = 'center'; g.fillStyle = '#7CC4FF'; g.font = `700 40px ${DISP}`; g.fillText('ZZIRIT BRAWL · ' + t('dl_n_min', { n: c.mins }) + ' · ' + t('bw_of', { n: c.ppl.length }), W / 2, 110);
+  const pod = [[2, W * .2, 300], [1, W * .5, 400], [3, W * .8, 230]];
+  const firsts = pod.map(([r]) => c.ppl.find(p => p.rank === r));
+  const ims = await Promise.all(firsts.map(p => p ? tpImg(dlChar(p.a)) : null));
+  const baseY = 1040;
+  pod.forEach(([r, cx, h], i) => {
+    const p = firsts[i]; if (!p) return;
+    const col = bwCol(c, p.a);
+    const gr = g.createLinearGradient(0, baseY - h, 0, baseY); gr.addColorStop(0, col); gr.addColorStop(1, '#0B1730');
+    g.fillStyle = gr; g.fillRect(cx - 150, baseY - h, 300, h);
+    g.fillStyle = '#050A13'; g.font = `italic 800 130px ${DISP}`; g.fillText(String(r), cx, baseY - h + 130);
+    if (ims[i]) g.drawImage(ims[i], cx - 140, baseY - h - 290, 280, 280);
+    if (r === 1) { g.fillStyle = '#E3F3FF'; g.font = `800 44px ${DISP}`; g.fillText('WINNER', cx, baseY - h - 300); }
+    g.fillStyle = '#FFFFFF'; g.font = `800 40px ${SANS}`; g.fillText(fitText(g, dlNick(p.a), 300), cx, baseY + 60);
+    g.fillStyle = col; g.font = `italic 700 64px ${DISP}`; g.fillText(fmtN(p.s), cx, baseY + 130);
+  });
+  const rest = c.ppl.filter(p => p.rank > 3).slice(0, 3);
+  g.fillStyle = '#A9BBCF'; g.font = `600 30px ${SANS}`;
+  if (rest.length) g.fillText(fitText(g, rest.map(p => `${p.rank}. ${dlNick(p.a)} ${fmtN(p.s)}`).join('   '), W - P * 2), W / 2, 1230);
+  g.textAlign = 'left'; g.fillStyle = '#FFFFFF'; g.font = `800 34px ${SANS}`; g.fillText(`${APP_NAME[0]} ${APP_NAME[1]} · ${t('bw_title')}`, P, H - 50);
+  g.textAlign = 'right'; g.fillStyle = '#9FB3C8'; g.font = `500 28px ${SANS}`; g.fillText(SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), W - P, H - 50);
+  return new Promise(res2 => cv.toBlob(b => res2(b), 'image/jpeg', .9));
+}
+async function bwShare(btn) {
+  const c = BW.cur; if (!c) return;
+  if (btn) { if (btn.disabled) return; btn.disabled = true; }
+  try { const blob = await bwBlob(c); await shareImage(blob, `zzirit-brawl-${c.code}.jpg`, t('bw_img_msg'), { title: 'dl_img', sub: 'dl_img_p' }); }
+  catch (e) { console.warn(e); toast(t('share_fail'), 'warn'); }
+  finally { if (btn) btn.disabled = false; }
+}
+
+/* --- opened from a link: #brawl=CODE --- */
+function bwFromLink(tries = 0) {
+  const code = BW.want; if (!code) return;
+  if (!S.ready || !window.APP_AUTH || ($('.modal-wrap.in') && tries < 20)) { if (tries < 40) setTimeout(() => bwFromLink(tries + 1), 600); return; }
+  BW.want = null; bwOpen(code);
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-bwopen]');
+  if (o) {
+    e.preventDefault();
+    if (o.hasAttribute('data-bwrejoin') && BW.cur) { BW.cur = { code: o.dataset.bwopen, state: 'open', host: BW.cur.nextBy, mins: BW.cur.mins, ppl: [] }; bwJoin(o); return; }
+    if (BW.wrap && BW.cur && BW.cur.code === o.dataset.bwopen) return;
+    if (BW.wrap) closeModal(BW.wrap); bwOpen(o.dataset.bwopen); return;
+  }
+  if (e.target.closest('#lv-bw, [data-bwhubopen]')) { e.preventDefault(); const m = e.target.closest('.modal-wrap'); if (m && !m.classList.contains('bw-wrap')) closeModal(m); bwHub(); return; }
+  if (!BW.wrap || !BW.wrap.contains(e.target)) return;
+  const j = e.target.closest('[data-bwjoin]'); if (j) { bwJoin(j); return; }
+  const s = e.target.closest('[data-bwstart]'); if (s) { bwStart(s); return; }
+  if (e.target.closest('[data-bwfish]')) { closeModal(BW.wrap); if (S.route !== 'live') location.hash = 'live'; return; }
+  if (e.target.closest('[data-bwsend]')) { const c = BW.cur; navigator.share({ title: t('bw_title'), text: t('bw_inv_msg', { n: (S.me && S.me.nick) || '', m: c.mins }), url: bwUrl(c.code) }).catch(() => null); return; }
+  const cl = e.target.closest('[data-bwclaim]'); if (cl) { bwClaim(cl); return; }
+  const re = e.target.closest('[data-bwre]'); if (re) { bwRematch(re); return; }
+  const im = e.target.closest('[data-bwimg]'); if (im) { bwShare(im); return; }
+  const x = e.target.closest('[data-bwcancel]'); if (x) { bwOut(x, 'cancel'); return; }
+  const l = e.target.closest('[data-bwleave]'); if (l) { bwOut(l, 'leave'); return; }
+  if (e.target.closest('[data-bwhub]')) { closeModal(BW.wrap); bwHub(); }
+});
+
+/* ===== 찌릿 낚시 비서 (an on-device fishing assistant): ask in your own words — "지금 뭐 잡혀?", "크릴로 뭐 잡혀?",
+   "감성돔 언제 잡아?", "우럭이랑 볼락 차이", "광어 몇 cm부터?", "쏨뱅이 독 있어?" — in Korean, English, Japanese or Chinese.
+   The answer comes from the app's own fish guide (season by month, region, baits, lures, methods, Korean rules, toxins,
+   look-alikes) and today's tide, so it is free, instant, works offline and sends nothing anywhere. Answers come back as
+   chat bubbles with fish cards, a 12-month season bar and follow-up chips; a microphone where the browser can listen.
+   On the Claude page the AI coach is still there; this is what the website has instead. ===== */
+const AD = { log: [], wrap: null, idx: null, busy: false, rec: null };
+const AD_MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+// words that point at what someone wants (lower case; Korean, English, Japanese, Chinese)
+const AD_KW = {
+  when: ['언제', '시즌', '제철', '몇월', '몇 월', '철이', '잘 나와', 'when', 'season', 'いつ', '旬', 'シーズン', '什么时候', '季节', '时节', '几月'],
+  how: ['채비', '어떻게', '잡는 법', '잡는법', '잡으려면', '방법', '요령', '팁', ' how', ' rig ', ' rig?', 'tackle', ' tip', '仕掛け', '釣り方', 'コツ', 'どうやって', '怎么', '钓组', '技巧', '方法'],
+  bait: ['미끼', '먹이', '루어', 'bait', 'lure', 'エサ', '餌', 'ルアー', '饵', '路亚'],
+  legal: ['cm', '센치', '센티', '크기', '금어기', '금지', '방생', '놓아', '규정', '불법', 'legal', 'size', 'limit', 'closed', 'keep', 'release', '禁漁', '体長', 'サイズ', 'リリース', '禁渔', '体长', '尺寸', '规定', '放生', '厘米'],
+  tox: ['독', '먹어도', '먹을 수', '먹으면', '위험', '쏘여', '쏘이', '쏘면', '가시에', 'poison', 'toxic', 'venom', ' eat', 'safe to', ' sting', '毒', '食べ', '危険', '有毒', '能吃', '危险', '刺'],
+  id: ['구별', '구분', '차이', '닮', '비슷', '생겼', '생김', '알아보', 'difference', 'tell apart', 'look like', 'looks like', 'look-alike', 'lookalike', ' vs', 'identify', 'similar', '見分け', '違い', '似て', '区别', '区分', '长什么样', '像'],
+  now: ['지금', '오늘', '요즘', '이번 달', '이번달', '이맘때', '뭐 잡', '뭐가 잡', '뭘 잡', '뭐 낚', '뭐가 낚', '뭐가 나와', ' now', 'today', 'this month', 'right now', 'what can i catch', 'what bites', 'what is biting', '今', '今日', '今月', '何が釣れ', '现在', '今天', '这个月', '能钓', '钓什么'],
+  night: ['밤', '야간', 'night', 'dark', '夜', '晚上'],
+  fresh: ['민물', '강에', '강에서', '저수지', '호수', '댐', 'freshwater', 'river', 'lake', 'pond', '淡水', '川', '湖', '河', '水库'],
+  sea: ['바다', '갯바위', '방파제', '선상', '배낚시', ' sea ', 'saltwater', 'ocean', 'pier', 'boat', '海', '堤防', '磯', '船'],
+  season: { 4: ['봄', 'spring', '春'], 7: ['여름', 'summer', '夏'], 9: ['가을', 'autumn', 'fall', '秋'], 0: ['겨울', 'winter', '冬'] },
+  region: { KW: ['서해', 'west sea', 'yellow sea', '西海', '黄海'], KS: ['남해', 'south sea', '南海'], KE: ['동해', 'east sea', '東海', '东海'], KJ: ['제주', 'jeju', '済州', '济州'],
+    JP: ['일본', 'japan', '日本'], CN: ['중국', 'china', '中国'], TW: ['대만', 'taiwan', '台湾'] }
+};
+// a few everyday words for baits the guide names more exactly
+const AD_SYN = { b: { '갯지렁이': 'lugworm', '청지렁이': 'lugworm', '혼무시': 'ragworm', '지렁이': 'earthworm', 'worm': 'earthworm', '새우': 'shrimp', '크릴새우': 'krill', '빵가루': 'chum', '오징어 미끼': 'squid', '고등어살': 'fishstrip', '생미끼': 'livebait', 'live bait': 'livebait', '떡밥': 'paste' },
+  s: { '복어': 'torafugu', 'pufferfish': 'torafugu', 'puffer': 'torafugu', 'blowfish': 'torafugu', 'フグ': 'torafugu', 'ふぐ': 'torafugu', '河豚': 'torafugu', '오징어': 'surumeika', '문어': 'madako', '쭈꾸미': 'iidako', '주꾸미': 'iidako', 'squid': 'surumeika', 'octopus': 'madako' },
+  l: { '웜': 'jighead', 'soft plastic': 'jighead', '지그': 'metaljig', 'jig': 'metaljig', '메탈': 'metaljig', '에깅': 'egi', '타이라바': 'tairaba', '미노우': 'minnow', '바이브': 'vibe' } };
+
+/* --- the index: every name of every fish, bait, lure and method, longest first --- */
+function adIndex() {
+  if (AD.idx) return AD.idx;
+  const out = [], add = (w, k, id) => { w = String(w || '').toLowerCase().trim(); if (w.length >= 2 && !/^\d+$/.test(w)) out.push([w, k, id]); };
+  const parts = s => { const o = [s]; const m = /^(.*?)\s*[(（](.*?)[)）]\s*$/.exec(s); if (m) { o.push(m[1], m[2]); } s.split(/[·・/,，]/).forEach(x => o.push(x)); return o; };
+  for (const sp of SP) for (const n of sp.n) for (const p of parts(n)) add(p, 's', sp.id);
+  for (const [k, D] of [['b', BAIT], ['l', LURE], ['m', METHOD]]) for (const id in D) for (const n of D[id]) for (const p of parts(n)) add(p, k, id);
+  for (const k in AD_SYN) for (const w in AD_SYN[k]) if (k !== 's' || SPI[AD_SYN[k][w]]) add(w, k, AD_SYN[k][w]);
+  // a fish name wins over a bait of the same word only when it is longer; equal words: the fish (people ask about fish)
+  out.sort((a, b) => b[0].length - a[0].length || (a[1] === 's' ? -1 : 1));
+  return (AD.idx = out);
+}
+// what the question is about
+function adParse(raw) {
+  let q = ' ' + String(raw || '').toLowerCase().replace(/[?？!！.。,，~]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const has = list => list.some(w => q.includes(w));
+  const P = { sp: [], b: [], l: [], m: [], raw };
+  for (const [w, k, id] of adIndex()) {
+    if (!q.includes(w)) continue;
+    // a single latin word must stand on its own ("eel" is not in "steel")
+    if (/^[a-z]+$/.test(w) && !new RegExp('(^|[^a-z])' + w + '([^a-z]|$)').test(q)) continue;
+    const key = k === 's' ? 'sp' : k; if (!P[key].includes(id)) P[key].push(id);
+    q = q.split(w).join(' · ');
+  }
+  for (const k of ['when', 'how', 'bait', 'legal', 'tox', 'id', 'now', 'night', 'fresh', 'sea']) P[k] = has(AD_KW[k]);
+  // a month: "3월", "3月", "march"; a season; "지금" is this month
+  const mm = /(\d{1,2})\s*(월|月|がつ)/.exec(q); let mo = mm && +mm[1] >= 1 && +mm[1] <= 12 ? +mm[1] - 1 : null;
+  if (mo == null) AD_MON.forEach((n, i) => { if (mo == null && new RegExp('(^|[^a-z])(' + n + '|' + n.slice(0, 3) + ')([^a-z]|$)').test(q)) mo = i; });
+  if (mo == null) for (const k in AD_KW.season) if (AD_KW.season[k].some(w => q.includes(w))) mo = +k;
+  P.month = mo;
+  for (const r in AD_KW.region) if (AD_KW.region[r].some(w => q.includes(w))) P.rg = r;
+  return P;
+}
+
+/* --- small pieces of an answer --- */
+// the Korean particle that fits the word's last letter (other languages ignore it)
+function adJ(w, withF, noF) {
+  const s = String(w || '').replace(/\s*[(（][^)）]*[)）]\s*$/, '').trim(), c = s.charCodeAt(s.length - 1);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return /[13678]$|[lmnr]$/i.test(s) ? withF : noF;
+  const f = (c - 0xAC00) % 28; if (noF === '로' && f === 8) return '로'; return f ? withF : noF;
+}
+const adM = m => monthName(m);
+// "10~12월, 3~4월": the months at the top of the season, as runs
+function adPeak(sp, min = 3) {
+  const on = [...sp.mo].map(v => +v >= min); if (!on.some(Boolean)) return min > 2 ? adPeak(sp, 2) : '';
+  if (on.every(Boolean)) return t('ad_all_year');
+  const runs = []; let i0 = on.findIndex((v, i) => v && !on[(i + 11) % 12]); if (i0 < 0) i0 = 0;
+  for (let k = 0; k < 12; k++) { const i = (i0 + k) % 12; if (on[i] && !on[(i + 11) % 12]) runs.push([i, i]); else if (on[i] && runs.length) runs[runs.length - 1][1] = i; }
+  return runs.map(([a, b]) => a === b ? adM(a) : t('ad_range', { a: adM(a), b: adM(b) })).join(', ');
+}
+function adBar(sp, m, rg) {
+  const lat = (GEO.HOME[rg] || [0, 36])[1];
+  return `<div class="ad-bar" role="img" aria-label="${esc(t('ad_bar_a', { n: spName(sp), p: adPeak(sp) }))}">${Array.from({ length: 12 }, (_, i) => { const v = GEO.seasonVal(sp, i, lat); return `<i class="v${Math.round(v)}${i === m ? ' now' : ''}" style="--v:${(v / 3).toFixed(2)}"><b>${i + 1}</b></i>`; }).join('')}</div>`;
+}
+function adFish(id, note, m, rg) {
+  const sp = SPI[id]; if (!sp) return '';
+  const lat = (GEO.HOME[rg] || [0, 36])[1], v = GEO.seasonVal(sp, m, lat);
+  return `<button class="ad-fish" data-adsp="${id}"><img src="${FD.thumb(sp, 150, 84)}" alt=""><span class="ad-f-t"><b>${esc(spName(sp))}</b>${v >= 2.5 ? `<em class="ad-hot">${t('in_season')}</em>` : ''}${sp.tox ? `<em class="ad-tox">${icon('warn')}${t('ad_tox_s')}</em>` : ''}${isClosed(sp) ? `<em class="ad-tox">${icon('lock')}${t('closed_now')}</em>` : ''}</span>${note ? `<small>${note}</small>` : ''}${adBar(sp, m, rg)}</button>`;
+}
+const adList = (D, ids, n = 4) => ids.slice(0, n).map(x => esc(dict(D[x]))).join(' · ');
+const adFishList = (ids, m, rg, note) => `<div class="ad-fishes">${ids.map(id => adFish(id, note ? note(id) : '', m, rg)).join('')}</div>`;
+function adLegal(sp) {
+  const L = sp.lg || {}, bits = [];
+  if (L.min) bits.push(t('lg_min', { n: L.min }));
+  if (L.cl) bits.push(t('lg_closed', { d: closedText(sp) }) + (isClosed(sp) ? ' — ' + t('ad_closed_now') : ''));
+  return bits.length ? bits.join(' · ') : t('lg_none');
+}
+const adTox = sp => sp.tox ? `<b>${t('tox_' + ['', 'poison', 'sting', 'cig', 'caution'][sp.tox])}</b> — ${t('toxd_' + sp.tox)}` : t('ad_tox_none', { n: esc(spName(sp)), j: adJ(spName(sp), '은', '는') });
+// where: the place asked about, else home; the fish that live there
+const AD_FRESH = { KW: 'KF', KS: 'KF', KE: 'KF', KJ: 'KF', JP: 'JF', CN: 'CF', NA: 'FN', NP: 'FN', GM: 'FN', MD: 'FE' };
+function adWhere(P) { let rg = P.rg || homeRegion(); if (P.fresh && !P.sea && AD_FRESH[rg] && GEO.HOME[AD_FRESH[rg]]) rg = AD_FRESH[rg]; return { rg, m: P.month != null ? P.month : new Date().getMonth(), now: P.month == null }; }
+function adLives(sp, rg) { return !!(sp.ab[rg]); }
+
+/* --- the answers --- */
+function adAnswer(raw) {
+  const P = adParse(raw), W = adWhere(P), { rg, m } = W;
+  const sp = P.sp.map(id => SPI[id]).filter(Boolean);
+  const chipsFor = s => [t('ad_c_when', { n: spName(s) }), t('ad_c_how', { n: spName(s) }), t('ad_c_legal', { n: spName(s) }), t('ad_c_id', { n: spName(s) })];
+  // two fish and a "difference": side by side
+  if (sp.length >= 2 && (P.id || P.when || !(P.how || P.legal || P.tox))) {
+    const [a, b] = sp;
+    return { text: t('ad_cmp', { a: esc(spName(a)), b: esc(spName(b)), ja: adJ(spName(a), '과', '와'), jb: adJ(spName(b), '은', '는') }),
+      html: `<div class="ad-cmp">${[a, b].map(s => `<div class="ad-cmp-c">${adFish(s.id, '', m, rg)}<p>${icon('eye')}${esc(dict(s.idt) || '')}</p><p class="muted small">${icon('clock')}${t('ad_peak', { p: adPeak(s) })} · ${esc(adList(BAIT, s.b, 2) || adList(LURE, s.lu, 2))}</p></div>`).join('')}</div>`,
+      chips: [t('ad_c_how', { n: spName(a) }), t('ad_c_how', { n: spName(b) }), t('ad_c_now')] };
+  }
+  if (sp.length) {
+    const s = sp[0], lat = (GEO.HOME[rg] || [0, 36])[1], v = GEO.seasonVal(s, m, lat), here = adLives(s, rg);
+    const chips = chipsFor(s);
+    if (P.tox) return { text: adTox(s), html: adFish(s.id, '', m, rg) + (s.tox === 2 ? `<p class="ad-note">${icon('warn')}<span><b>${t('first_aid')}</b> ${t('aid_sting')}</span></p>` : s.tox === 1 ? `<p class="ad-note">${icon('warn')}<span><b>${t('first_aid')}</b> ${t('aid_eat')}</span></p>` : ''), chips: chips.filter((_, i) => i !== 0).concat(t('ad_c_now')) };
+    if (P.legal) return { text: t('ad_legal', { n: esc(spName(s)), r: adLegal(s) }), html: adFish(s.id, '', m, rg) + `<p class="ad-note">${icon('info')}<span>${t('ad_legal_note')}</span></p>`, chips: chips.filter((_, i) => i !== 2) };
+    if (P.id) {
+      const lk = (s.lk || []).filter(id => SPI[id]);
+      return { text: `${esc(dict(s.idt) || t('ad_noid'))}`, html: adFish(s.id, '', m, rg) + (lk.length ? `<p class="ad-sub">${t('ad_lk')}</p><div class="ad-cmp">${lk.slice(0, 2).map(id => `<div class="ad-cmp-c">${adFish(id, '', m, rg)}<p>${icon('eye')}${esc(dict(SPI[id].idt) || '')}</p></div>`).join('')}</div>` : ''), chips: chips.filter((_, i) => i !== 3) };
+    }
+    if (P.when && !P.how && !P.bait) {
+      const line = v >= 2.5 ? t('ad_when_now', { n: esc(spName(s)), m: adM(m) }) : v >= 1.5 ? t('ad_when_ok', { n: esc(spName(s)), m: adM(m) }) : t('ad_when_off', { n: esc(spName(s)), m: adM(m) });
+      return { text: `${t('ad_when', { n: esc(spName(s)), p: adPeak(s), j: adJ(spName(s), '은', '는') })} ${line}${here ? '' : ' ' + t('ad_not_here', { r: esc(regionName(rg)) })}`, html: adFish(s.id, '', m, rg), chips: chips.filter((_, i) => i !== 0) };
+    }
+    // how to catch it (also what someone gets by naming just the fish)
+    const night = s.me.includes('night');
+    return { text: t('ad_how', { n: esc(spName(s)) }) + (v < 1.5 ? ' ' + t('ad_when_off', { n: esc(spName(s)), m: adM(m) }) : ''),
+      html: adFish(s.id, '', m, rg) + `<dl class="ad-dl">
+        ${s.b.length ? `<dt>${icon('fish')}${t('rec_baits')}</dt><dd>${adList(BAIT, s.b)}</dd>` : ''}
+        ${s.lu.length ? `<dt>${icon('lure')}${t('rec_lures')}</dt><dd>${adList(LURE, s.lu)}</dd>` : ''}
+        <dt>${icon('target')}${t('rec_methods')}</dt><dd>${adList(METHOD, s.me)}</dd>
+        <dt>${icon('clock')}${t('ad_season')}</dt><dd>${t('ad_peak', { p: adPeak(s) })}${night ? ' · ' + t('ad_night') : ''}</dd>
+        <dt>${icon('lock')}${t('legal_kr')}</dt><dd>${adLegal(s)}</dd></dl>
+        ${s.t ? `<p class="ad-tip">${icon('sparkle')}<span>${esc(dict(s.t))}</span></p>` : ''}${s.tox ? `<p class="ad-note">${icon('warn')}<span>${adTox(s)}</span></p>` : ''}`,
+      chips: chips.filter((_, i) => i !== 1).concat(t('ad_c_tackle', { n: spName(s) })), tackle: s.id };
+  }
+  // a bait, lure or method: what bites on it here, this month
+  if (P.b.length || P.l.length || P.m.length) {
+    const want = sp => (P.b.length && P.b.some(x => sp.b.includes(x))) || (P.l.length && P.l.some(x => sp.lu.includes(x))) || (P.m.length && P.m.some(x => sp.me.includes(x)));
+    const ids = adRank(rg, m, sp2 => want(sp2) && adWater(P, sp2));
+    const what = [...P.b.map(x => dict(BAIT[x])), ...P.l.map(x => dict(LURE[x])), ...P.m.map(x => dict(METHOD[x]))].slice(0, 2).map(esc).join(' · ');
+    if (!ids.length) return { text: t('ad_bait_none', { w: what, j: adJ(what, '으로', '로') }), chips: [t('ad_c_now'), t('ad_c_krill')] };
+    return { text: t('ad_bait', { w: what, r: esc(regionName(rg)), m: adM(m), j: adJ(what, '으로', '로') }), html: adFishList(ids.slice(0, 6), m, rg), chips: ids.slice(0, 2).map(id => t('ad_c_how', { n: nameOf(id) })).concat(t('ad_c_now')) };
+  }
+  // nothing named: the toxic ones here, the closed ones now, or what bites now
+  if (P.tox) { const ids = adRank(rg, m, s2 => s2.tox > 0 && adWater(P, s2), true); return { text: t('ad_tox_list', { r: esc(regionName(rg)) }), html: adFishList(ids.slice(0, 6), m, rg, id => t('tox_' + ['', 'poison', 'sting', 'cig', 'caution'][SPI[id].tox])), chips: [t('ad_c_now')] }; }
+  if (P.legal) {
+    const ids = SP.filter(s2 => isClosed(s2)).map(s2 => s2.id);
+    return ids.length ? { text: t('ad_closed_list'), html: adFishList(ids.slice(0, 8), m, rg, id => t('lg_closed', { d: closedText(SPI[id]) })), chips: [t('ad_c_now')] } : { text: t('ad_closed_none'), chips: [t('ad_c_now')] };
+  }
+  if (P.now || P.when || P.night || P.fresh || P.sea || P.month != null || P.rg) {
+    const ids = adRank(rg, m, s2 => adWater(P, s2) && (!P.night || s2.me.includes('night')));
+    const ti = tideInfo(rg), tide = W.now && ti.kr ? ' ' + t('ad_tide', { mul: ti.label }) : '';
+    if (!ids.length) return { text: t('ad_none_here'), chips: [t('ad_c_now')] };
+    return { text: t(P.night ? 'ad_now_night' : W.now ? 'ad_now' : 'ad_month', { r: esc(regionName(rg)), m: adM(m) }) + tide, html: adFishList(ids.slice(0, 6), m, rg, id => esc(adList(BAIT, SPI[id].b, 2) || adList(LURE, SPI[id].lu, 2))), chips: ids.slice(0, 2).map(id => t('ad_c_how', { n: nameOf(id) })).concat(t('ad_c_night')) };
+  }
+  return { text: t('ad_dunno'), chips: adStarters() };
+}
+const adWater = (P, sp) => P.fresh && !P.sea ? sp.w !== 'S' : P.sea && !P.fresh ? sp.w !== 'F' : true;
+// the fish that fit, best for this place and month first (fish that do not live here only when nothing here fits)
+function adRank(rg, m, ok, any) {
+  const lat = (GEO.HOME[rg] || [0, 36])[1];
+  const score = sp => GEO.seasonVal(sp, m, lat) * 2 + (sp.ab[rg] || 0) * 1.5 - sp.r * .3;
+  let list = SP.filter(sp => ok(sp) && sp.ab[rg] && (any || GEO.seasonVal(sp, m, lat) >= 1.5));
+  if (list.length < 3) list = SP.filter(sp => ok(sp) && sp.ab[rg]);
+  if (list.length < 3) list = SP.filter(ok);
+  return list.sort((a, b) => score(b) - score(a)).map(sp => sp.id);
+}
+function adStarters() {
+  const rg = homeRegion(), top = inSeasonTop(rg, new Date().getMonth(), 2).map(x => nameOf(x.id));
+  return [t('ad_c_now'), top[0] ? t('ad_c_when', { n: top[0] }) : t('ad_c_krill'), t('ad_c_krill'), top[1] ? t('ad_c_how', { n: top[1] }) : t('ad_c_night'), t('ad_c_tox'), t('ad_c_cmp')];
+}
+
+/* --- the chat --- */
+function adOpen(q) {
+  if (AD.wrap) { if (q) adAsk(q); return; }
+  AD.wrap = openModal(`<div class="ad" data-ad>
+    <header class="ad-top"><span class="ad-orb" aria-hidden="true">${icon('sparkle')}</span><div><h2>${t('ad_title')}</h2><p>${t('ad_sub')}</p></div></header>
+    <div class="ad-log" id="ad-log" aria-live="polite"></div>
+    <div class="ad-chips" id="ad-chips"></div>
+    <form class="ad-in" id="ad-form"><input id="ad-q" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="${esc(t('ad_ph'))}" aria-label="${esc(t('ad_ph'))}">
+      ${adCanHear() ? `<button type="button" class="ad-mic" id="ad-mic" aria-label="${esc(t('ad_mic'))}" aria-pressed="false">${adMicSVG()}</button>` : ''}
+      <button class="btn btn-primary ad-send" aria-label="${esc(t('ad_send'))}">${icon('send')}</button></form>
+    <p class="ad-priv">${icon('lock')}<span>${t('ad_priv')}</span></p>
+  </div>`, { wide: true, label: t('ad_title'), noFocus: true, onClose: () => { AD.wrap = null; if (AD.rec) try { AD.rec.abort(); } catch (e) { } } });
+  AD.wrap.classList.add('ad-wrap');
+  const log = $('#ad-log', AD.wrap);
+  if (!AD.log.length) AD.log.push({ who: 'a', text: t('ad_hello', { n: S.me && S.me.nick ? esc(S.me.nick) : t('ad_you') }), chips: adStarters() });
+  log.innerHTML = AD.log.map(adMsgHTML).join('');
+  adChips(AD.log[AD.log.length - 1].chips || adStarters());
+  log.scrollTop = log.scrollHeight;
+  $('#ad-form', AD.wrap).onsubmit = e => { e.preventDefault(); const v = $('#ad-q', AD.wrap).value.trim(); if (v) adAsk(v); };
+  const mic = $('#ad-mic', AD.wrap); if (mic) mic.onclick = adHear;
+  if (q) adAsk(q); else if (matchMedia('(hover: hover)').matches) setTimeout(() => { const i = AD.wrap && $('#ad-q', AD.wrap); if (i) i.focus(); }, 60);
+}
+function adMsgHTML(x) {
+  if (x.who === 'u') return `<div class="ad-msg u"><p>${esc(x.text)}</p></div>`;
+  return `<div class="ad-msg a"><span class="ad-av" aria-hidden="true">${icon('sparkle')}</span><div class="ad-body"><p>${x.text}</p>${x.html || ''}${x.tackle ? `<a class="ad-more" href="#tackle" data-adtk="${x.tackle}">${icon('lure')}${t('ad_tk_more')}</a>` : ''}</div></div>`;
+}
+function adChips(list) { const el = AD.wrap && $('#ad-chips', AD.wrap); if (el) el.innerHTML = (list || []).slice(0, 6).map(c => `<button type="button" class="chip ad-chip" data-adq="${esc(c)}">${esc(c)}</button>`).join(''); }
+function adAsk(q) {
+  if (!AD.wrap || AD.busy) return;
+  q = String(q).slice(0, 120);
+  const log = $('#ad-log', AD.wrap), inp = $('#ad-q', AD.wrap); inp.value = '';
+  AD.log.push({ who: 'u', text: q }); log.insertAdjacentHTML('beforeend', adMsgHTML({ who: 'u', text: q }));
+  log.insertAdjacentHTML('beforeend', `<div class="ad-msg a typing" id="ad-typing"><span class="ad-av" aria-hidden="true">${icon('sparkle')}</span><div class="ad-body"><span class="ad-dots"><i></i><i></i><i></i></span></div></div>`);
+  log.scrollTop = log.scrollHeight; adChips([]);
+  AD.busy = true; LVS.play('nib'); LVS.buzz(8);
+  let a; try { a = adAnswer(q); } catch (e) { console.warn(e); a = { text: t('ad_dunno'), chips: adStarters() }; }
+  setTimeout(() => {
+    AD.busy = false; if (!AD.wrap) return;
+    const tp = $('#ad-typing', AD.wrap); if (tp) tp.remove();
+    AD.log.push(Object.assign({ who: 'a' }, a)); if (AD.log.length > 40) AD.log.splice(1, AD.log.length - 40);
+    log.insertAdjacentHTML('beforeend', adMsgHTML(Object.assign({ who: 'a' }, a)));
+    const last = log.lastElementChild; if (last) { last.classList.add('in'); last.scrollIntoView({ block: 'nearest', behavior: wmCalmMotion() ? 'auto' : 'smooth' }); }
+    log.scrollTop = log.scrollHeight;
+    adChips(a.chips); LVS.play('pull'); LVS.buzz([10, 30, 10]);
+  }, wmCalmMotion() ? 60 : 520 + Math.min(500, q.length * 12));
+}
+
+/* --- listening: the browser's own speech recognition, where there is one --- */
+const adCanHear = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+const adMicSVG = () => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+function adHear() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition, mic = AD.wrap && $('#ad-mic', AD.wrap); if (!R || !mic) return;
+  if (AD.rec) { try { AD.rec.stop(); } catch (e) { } return; }
+  const r = new R(); AD.rec = r;
+  r.lang = { 0: 'ko-KR', 1: 'en-US', 2: 'ja-JP', 3: 'zh-CN' }[S.li] || 'ko-KR'; r.interimResults = true; r.maxAlternatives = 1;
+  mic.setAttribute('aria-pressed', 'true'); LVS.buzz(12);
+  let said = '';
+  r.onresult = e => { said = Array.from(e.results).map(x => x[0].transcript).join(''); const i = AD.wrap && $('#ad-q', AD.wrap); if (i) i.value = said; };
+  r.onerror = e => { if (e && e.error !== 'aborted' && e.error !== 'no-speech') toast(t('ad_mic_fail'), 'warn'); };
+  r.onend = () => { AD.rec = null; if (mic.isConnected) mic.setAttribute('aria-pressed', 'false'); if (said.trim()) adAsk(said.trim()); };
+  try { r.start(); } catch (e) { AD.rec = null; mic.setAttribute('aria-pressed', 'false'); toast(t('ad_mic_fail'), 'warn'); }
+}
+
+/* --- the home card: a question to tap --- */
+function adCardHTML() {
+  const rg = homeRegion(), top = inSeasonTop(rg, new Date().getMonth(), 3);
+  const qs = [t('ad_c_now'), top[0] ? t('ad_c_how', { n: nameOf(top[0].id) }) : t('ad_c_krill'), t('ad_c_krill')];
+  return `<section class="ad-card" aria-label="${esc(t('ad_title'))}">
+    <div class="ad-c-head"><span class="ad-orb sm" aria-hidden="true">${icon('sparkle')}</span><div><p class="eyebrow">${t('ad_title')}</p><h2>${t('ad_card_h')}</h2></div></div>
+    <div class="ad-c-q">${qs.map(q => `<button type="button" class="ad-bub" data-adopen="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <button type="button" class="ad-c-ask" data-adopen="">${icon('chat')}<span>${t('ad_ph')}</span>${icon('send')}</button>
+    <div class="ad-c-fish" aria-hidden="true">${top.slice(0, 3).map((x, i) => `<img src="${FD.thumb(SPI[x.id], 150, 84)}" alt="" style="--i:${i}">`).join('')}</div>
+  </section>`;
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-adopen]'); if (o) { e.preventDefault(); adOpen(o.dataset.adopen || ''); return; }
+  if (!AD.wrap || !AD.wrap.contains(e.target)) return;
+  const c = e.target.closest('[data-adq]'); if (c) { adAsk(c.dataset.adq); return; }
+  const f = e.target.closest('[data-adsp]'); if (f) { openSpecies(f.dataset.adsp); return; }
+  const k = e.target.closest('[data-adtk]'); if (k) { S.tackleSp = k.dataset.adtk; closeModal(AD.wrap); }
 });
 
 /* ===== 나의 낚시 결산: the year told as a story (like the year-end recaps of music apps), from my own records only.
@@ -18334,6 +19329,7 @@ function onHash() {
   if (/^add=/.test(h)) { S.frQ = decodeURIComponent(h.slice(4)).toUpperCase().slice(0, 12); h = 'friends'; try { history.replaceState(null, '', '#friends'); } catch (e) { } }
   if (/^trip=/.test(h)) { TP.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7); h = S.route && S.route !== 'trip' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(tpFromLink, 300); }
   if (/^duel=/.test(h)) { DL.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'duel' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(dlFromLink, 300); }
+  if (/^brawl=/.test(h)) { BW.want = decodeURIComponent(h.slice(6)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'brawl' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(bwFromLink, 300); }
   if (h === 'shop') { S.seaTab = 'shop'; h = 'sea'; }
   if (h === 'dm') { S.chatTab = 'dm'; S.dmPeer = null; h = 'chat'; try { history.replaceState(null, '', '#chat'); } catch (e) { } } // a 1:1 notice opens the conversations
   // an invite from a friend in 찌릿 라이브: #live=lng,lat,nick (the rough spot of the water, about 100 m)

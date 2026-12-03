@@ -270,7 +270,18 @@
     claim: code => zpRpc('duel_claim', { p_code: code }),
     mine: () => zpRpc('duel_mine')
   };
-  window.APP_AUTH = { sb, session, acct, link, news, review, admin, ids, push, chat, dm, rt, account, board, zp, live: liveGame, trip, duel, error: () => authErr };
+  // 0033: 찌릿 난투전 (a brawl for 3 to 6)
+  const brawl = {
+    make: (mins, of) => zpRpc('brawl_new', { p_mins: mins, p_of: of || null }),
+    get: code => zpRpc('brawl_get', { p_code: code }),
+    join: code => zpRpc('brawl_join', { p_code: code }),
+    leave: code => zpRpc('brawl_leave', { p_code: code }),
+    start: code => zpRpc('brawl_start', { p_code: code }),
+    cancel: code => zpRpc('brawl_cancel', { p_code: code }),
+    claim: code => zpRpc('brawl_claim', { p_code: code }),
+    mine: () => zpRpc('brawl_mine')
+  };
+  window.APP_AUTH = { sb, session, acct, link, news, review, admin, ids, push, chat, dm, rt, account, board, zp, live: liveGame, trip, duel, brawl, error: () => authErr };
 
   /* ---- document paths → tables ---- */
   function route(path) {

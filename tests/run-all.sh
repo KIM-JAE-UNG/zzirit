@@ -24,6 +24,7 @@ echo "== raid record and raid titles: database"; node db/raidrec.test.mjs | tail
 echo "== sea turf and the club war: database"; node db/turf.test.mjs | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || fail=1
 echo "== fishing trips with friends: database"; node db/trips.test.mjs | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || fail=1
 echo "== 찌릿 듀얼: database"; node db/duels.test.mjs | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || fail=1
+echo "== 찌릿 난투전: database"; node db/brawls.test.mjs | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || fail=1
 node web/server.js > out-web-server.log 2>&1 & WS=$!
 node claude/server.js > out-claude-server.log 2>&1 & CS=$!
 trap 'kill $WS $CS 2>/dev/null; rm -f out-web-server.log out-claude-server.log' EXIT
@@ -65,6 +66,12 @@ echo "== the wind and wave map, the tailwind cast"; node web/windmap.js > out-wi
 kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
 echo "== 찌릿 듀얼"; node web/duel.js > out-duel.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-duel.txt; grep -q 'ALL PASSED' out-duel.txt || fail=1
-mkdir -p out && mv -f out-duel.txt out-windmap.txt out-trip.txt out-web.txt out-claude.txt out-phone.txt out-live.txt out-shop.txt out-raid.txt out-planner.txt out-gyotaku.txt out-journey.txt out-turf.txt out/ 2>/dev/null
+kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
+for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
+echo "== 찌릿 난투전"; node web/brawl.js > out-brawl.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-brawl.txt; grep -q 'ALL PASSED' out-brawl.txt || fail=1
+kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
+for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
+echo "== 찌릿 낚시 비서"; node web/advisor.js > out-advisor.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-advisor.txt; grep -q 'ALL PASSED' out-advisor.txt || fail=1
+mkdir -p out && mv -f out-advisor.txt out-brawl.txt out-duel.txt out-windmap.txt out-trip.txt out-web.txt out-claude.txt out-phone.txt out-live.txt out-shop.txt out-raid.txt out-planner.txt out-gyotaku.txt out-journey.txt out-turf.txt out/ 2>/dev/null
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED (details in tests/out/)"
 exit $fail

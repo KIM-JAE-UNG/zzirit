@@ -4,8 +4,9 @@ const LIB = p => require.resolve(p, { paths: [require('path').join(__dirname, '.
 const ROOT = path.resolve(__dirname, '..', '..'), LEAFLET = LIB('leaflet/dist/leaflet.js');
 let ver = 1; const events = []; const STATS = { photoSelects: 0 };
 const T = { anglers: {}, photos: {}, labels: {}, orders: {}, suggest: {}, admin_docs: {}, spots: {}, board: {}, teams: {}, news: {}, points: {}, reviews: {}, chat: {}, dm: {} };
-const FEATURES = { del: true, wd: true, zp: true, live: true, trip: true, duel: true };
+const FEATURES = { del: true, wd: true, zp: true, live: true, trip: true, duel: true, brawl: true };
 const DUELS = {}, DUELLOG = []; // 찌릿 듀얼 (0032)
+const BRAWLS = {}, BRAWLLOG = []; // 찌릿 난투전 (0033)
 const TRIPS = {}, TRIPLOG = []; // 출조 약속 (0031)
 // live chat: the open chat and 1:1 between friends (the same rules as private.chat_guard / dm_guard), mutes, rate limits
 let seq = 100; const MUTES = {}; const RATE = {};
@@ -451,6 +452,78 @@ http.createServer(async (req, res) => {
       }
       return err('bad_input');
     }
+    // 0033: 찌릿 난투전 (the same rules as the SQL; FEATURES.brawl=false plays a server without it)
+    if (/^brawl_/.test(q.name)) {
+      const err = m => send({ error: { code: 'P0001', message: m } });
+      if (FEATURES.brawl === false) return send({ error: { code: 'PGRST202', message: 'Could not find the function public.' + q.name + ' in the schema cache' } });
+      if (!uid) return err('not_signed_in');
+      const me = acct(uid), A = q.args || {}, now = Date.now(); BRAWLLOG.push({ name: q.name, uid: me, args: A });
+      const code = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      const state = b => b.gone ? 'gone' : !b.start && b.made < now - 30 * 60e3 ? 'expired' : !b.start ? 'open' : now < b.start ? 'ready' : now < b.end ? 'on' : 'done';
+      const board = b => { const e = Math.min(b.end || 0, now);
+        const t = b.ppl.map(p => { const cs = b.start ? LVS.catches.filter(c => c.acct === p.a && c.at >= b.start && c.at < e) : []; const x = cs.slice().sort((u, v) => v.score - u.score || u.id - v.id)[0];
+          return { a: p.a, s: cs.reduce((t, c) => t + c.score, 0), n: cs.length, best: x ? { sp: x.sp, cm: x.cm, tier: x.tier, big: x.big } : null, at: p.at }; });
+        t.forEach(p => { p.rank = 1 + t.filter(o => o.s > p.s || (o.s === p.s && o.n > p.n)).length; });
+        return t.sort((u, v) => u.rank - v.rank || u.at - v.at); };
+      const nextOf = b => Object.values(BRAWLS).filter(n => n.of === b.code && !n.gone && !n.start && n.made > now - 30 * 60e3).sort((x, y) => y.made - x.made)[0] || null;
+      const card = c => { const b = BRAWLS[c]; if (!b) return null; const st = state(b), ppl = board(b), mine = ppl.find(p => p.a === me), e = Math.min(b.end || 0, now), nx = nextOf(b);
+        const pay = st === 'done' && mine && mine.n > 0 && ppl.filter(p => p.n > 0).length >= 2 ? [0, 40, 25, 15][mine.rank] || 5 : 0;
+        const feed = b.start ? LVS.catches.filter(x => b.ppl.some(p => p.a === x.acct) && x.at >= b.start && x.at < e).sort((x, y) => y.id - x.id).slice(0, 12).map(x => ({ a: x.acct, sp: x.sp, cm: x.cm, tier: x.tier, big: x.big, score: x.score, at: x.at })) : [];
+        return { code: b.code, host: b.host, mins: b.mins, state: st, of: b.of || null, max: 6, now, start: b.start || null, end: b.end || null, made: b.made, me: !!mine,
+          rank: mine && (st === 'on' || st === 'done') ? mine.rank : null, ppl, pay, got: ZPS.led.some(x => x.acct === me && x.r === 'prize' && x.ref === 'brawl:' + b.code), feed,
+          next: nx ? nx.code : null, nextBy: nx ? nx.host : null }; };
+      const busy = a => Object.values(BRAWLS).some(b => b.ppl.some(p => p.a === a) && !b.gone && b.start && b.end > now);
+      const leaveOpen = (a, keep) => { for (const b of Object.values(BRAWLS)) { if (b.start || b.code === keep) continue; if (b.host === a && !b.gone) b.gone = true; else if (b.host !== a) b.ppl = b.ppl.filter(p => p.a !== a); } };
+      if (q.name === 'brawl_new') {
+        if (!zpNick(me)) return send({ data: { err: 'no_profile' } });
+        if (![3, 5, 10].includes(A.p_mins)) return send({ data: { err: 'bad_mins' } });
+        if (busy(me)) return send({ data: { err: 'busy' } });
+        let of = code(A.p_of) || null; const o = of && BRAWLS[of]; if (!o || !o.ppl.some(p => p.a === me) || !o.start || o.end > now) of = null;
+        leaveOpen(me, null);
+        const AL = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c; do { c = ''; for (let i = 0; i < 6; i++) c += AL[Math.floor(Math.random() * 31)]; } while (BRAWLS[c]);
+        BRAWLS[c] = { code: c, host: me, mins: A.p_mins, of, made: now, start: null, end: null, gone: false, ppl: [{ a: me, at: now }] };
+        return send({ data: card(c) });
+      }
+      if (q.name === 'brawl_get') return send({ data: card(code(A.p_code)) || { err: 'none' } });
+      if (q.name === 'brawl_join') {
+        const c = code(A.p_code), b = BRAWLS[c]; if (!b) return send({ data: { err: 'none' } });
+        if (b.ppl.some(p => p.a === me)) return send({ data: card(c) });
+        if (b.gone) return send({ data: { err: 'gone' } }); if (b.start) return send({ data: { err: 'started' } });
+        if (b.made < now - 30 * 60e3) return send({ data: { err: 'expired' } }); if (b.ppl.length >= 6) return send({ data: { err: 'full' } });
+        if (!zpNick(me)) return send({ data: { err: 'no_profile' } }); if (busy(me)) return send({ data: { err: 'busy' } });
+        leaveOpen(me, c); b.ppl.push({ a: me, at: now });
+        return send({ data: card(c) });
+      }
+      if (q.name === 'brawl_leave') { const b = BRAWLS[code(A.p_code)]; if (!b || b.host === me || b.start || b.gone || !b.ppl.some(p => p.a === me)) return send({ data: { err: 'none' } }); b.ppl = b.ppl.filter(p => p.a !== me); return send({ data: { ok: true } }); }
+      if (q.name === 'brawl_start') {
+        const c = code(A.p_code), b = BRAWLS[c]; if (!b) return send({ data: { err: 'none' } });
+        if (b.host !== me) return send({ data: { err: 'not_host' } });
+        const st = state(b); if (st !== 'open') return send({ data: { err: ['ready', 'on', 'done'].includes(st) ? 'started' : st } });
+        b.ppl = b.ppl.filter(p => p.a === me || !busy(p.a));
+        if (b.ppl.length < 3) return send({ data: { err: 'few' } });
+        b.start = now + (FEATURES.brawlCd != null ? FEATURES.brawlCd : 8000); b.end = b.start + b.mins * 60e3;
+        return send({ data: card(c) });
+      }
+      if (q.name === 'brawl_cancel') { const b = BRAWLS[code(A.p_code)]; if (!b || b.host !== me || b.start || b.gone) return send({ data: { err: 'none' } }); b.gone = true; return send({ data: { ok: true } }); }
+      if (q.name === 'brawl_claim') {
+        const c = card(code(A.p_code)); if (!c) return send({ data: { err: 'none' } });
+        if (!c.me) return send({ data: { err: 'not_yours' } }); if (c.state !== 'done') return send({ data: { err: 'not_done' } }); if (c.got) return send({ data: { err: 'already' } });
+        if (c.pay <= 0) return send({ data: { err: 'no_fish' } });
+        const day = lvDay(); if (ZPS.led.filter(x => x.acct === me && x.r === 'prize' && /^brawl:/.test(x.ref) && new Date(Date.parse(x.at) + 9 * 3600e3).toISOString().slice(0, 10) === day).length >= 3) return send({ data: { err: 'day_cap' } });
+        if (!zpAdd(me, c.pay, 'prize', 'brawl:' + c.code, 'brawl #' + c.rank)) return send({ data: { err: 'already' } });
+        return send({ data: { ok: true, pts: c.pay, rank: c.rank, bal: ZPS.wal[me].bal } });
+      }
+      if (q.name === 'brawl_mine') {
+        const rec = { n: 0, w: 0, p: 0 }, list = [];
+        for (const b of Object.values(BRAWLS).filter(b => b.ppl.some(p => p.a === me) && !b.gone && b.start && b.end <= now).sort((x, y) => y.end - x.end)) {
+          const ppl = board(b), m = ppl.find(p => p.a === me); rec.n++; if (m.rank === 1) rec.w++; if (m.rank <= 3) rec.p++;
+          if (list.length < 8) list.push({ code: b.code, mins: b.mins, end: b.end, rank: m.rank, of: ppl.length, s: m.s, top: ppl[0].a });
+        }
+        const lv = Object.values(BRAWLS).filter(b => b.ppl.some(p => p.a === me) && !b.gone && ((!b.start && b.made > now - 30 * 60e3) || (b.start && b.end > now))).sort((x, y) => (!!y.start - !!x.start) || y.made - x.made)[0];
+        return send({ data: { rec, list, live: lv ? card(lv.code) : null } });
+      }
+      return err('bad_input');
+    }
     if (/^live_/.test(q.name)) {
       const err = m => send({ error: { code: 'P0001', message: m } });
       if (!FEATURES.live) return send({ error: { code: 'PGRST202', message: 'Could not find the function public.' + q.name + ' in the schema cache' } });
@@ -784,6 +857,8 @@ http.createServer(async (req, res) => {
   if (u.pathname === '/__sb/live_cfg') { const q = await body(req); Object.assign(LVS.cfg, q.cfg || {}); if (q.raid) Object.assign(lvRaid().cfg, q.raid); if (q.raidReset) { lvRaid().list = {}; lvRaid().hits = {}; } if (q.raidHp != null) { for (const r of Object.values(lvRaid().list)) if (!r.beaten) r.hp = Math.min(r.hp, q.raidHp); } if (q.weeksBack) for (const c of LVS.catches) c.wk = zpAddDays(c.wk, -7 * q.weeksBack); if (q.reset) { LVS.casts = {}; LVS.days = {}; LVS.catches = []; LVS.dex = {}; LVS.settled = {}; } if (q.streak) for (const [a, x] of Object.entries(q.streak)) LVS.streak[a] = x; return send({ cfg: LVS.cfg, n: LVS.catches.length, casts: LVS.casts }); }
   if (u.pathname === '/__sb/trips') { const q = await body(req); if (q.shift) for (const t of Object.values(TRIPS)) if (!q.code || t.code === q.code) t.day = new Date(Date.parse(t.day + 'T00:00:00Z') + q.shift * 864e5).toISOString().slice(0, 10); return send({ TRIPS, TRIPLOG }); }
   // move a duel's clock (ms; negative = it began that long ago), and the fish landed since it was made with it
+  // move a brawl's clock (ms; negative = it began that long ago), with the room's fish landed since it was made
+  if (u.pathname === '/__sb/brawls') { const q = await body(req); if (q.shift) for (const b of Object.values(BRAWLS)) if (!q.code || b.code === q.code) { for (const c of LVS.catches) if (c.at >= b.made && b.ppl.some(p => p.a === c.acct)) c.at += q.shift; b.made += q.shift; b.ppl.forEach(p => { p.at += q.shift; }); if (b.start) { b.start += q.shift; b.end += q.shift; } } return send({ BRAWLS, BRAWLLOG }); }
   if (u.pathname === '/__sb/duels') { const q = await body(req); if (q.shift) for (const d of Object.values(DUELS)) if (!q.code || d.code === q.code) { for (const c of LVS.catches) if (c.at >= d.made && (c.acct === d.host || c.acct === d.guest)) c.at += q.shift; d.made += q.shift; if (d.start) { d.start += q.shift; d.end += q.shift; } } return send({ DUELS, DUELLOG }); }
   if (u.pathname === '/__sb/feature') { for (const [k, v] of u.searchParams) FEATURES[k] = v === '1'; return send(FEATURES); }
   if (u.pathname === '/__sb/dump') return send({ T, admins: [...admins], links, STATS, PUSH, PUSHLOG, PUSHPREFS, logins: Object.keys(logins), MUTES, RTSTATS, ZPS, RT: Object.fromEntries(Object.entries(RT).map(([k, m]) => [k, [...m.values()].map(x => x.key)])) });
