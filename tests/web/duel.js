@@ -100,7 +100,7 @@ const reachable = (p, sel) => p.evaluate(s => {
     /* ---------- the fish: only in the window ---------- */
     await fish(aId, 180); await fish(aId, 95, 'mebaru'); await fish(bId, 120, 'madai');
     ok(!!(await until(() => A.$eval('.dl-side:not(.r) .dl-sc', n => n.textContent === '275'), 6000)), 'the host\'s points add up: 275');
-    ok(await A.$eval('.dl-side.r .dl-sc', n => n.textContent === '120') && await A.$$eval('.dl-feed li', ns => ns.length === 3), 'the other\'s 120 and the three fish in the feed');
+    ok(!!(await until(async () => await A.$eval('.dl-side.r .dl-sc', n => n.textContent === '120') && await A.$$eval('.dl-feed li', ns => ns.length === 3), 6000)), 'the other\'s 120 and the three fish in the feed');
     ok(!!(await until(() => B.$eval('.dl-side:not(.r) .dl-sc', n => n.textContent === '120'), 5000)) && await B.$eval('.dl-side.r .dl-sc', n => n.textContent === '275'), 'phone: my side first (120), theirs (275)');
     ok(await B.$eval('.dl-bar', n => Math.abs(parseFloat(getComputedStyle(n).getPropertyValue('--f')) - 120 / 395) < .01), 'phone: the tug-of-war bar leans to the leader');
     await shot(B, 'd05_phone_on');

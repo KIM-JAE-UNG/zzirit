@@ -1190,7 +1190,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-04a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-05a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -1219,7 +1219,8 @@ const WN_ITEMS = [
   ['2026-11-30a', 'users', 'wn_trip'], ['2026-11-30a', 'smile', 'wn_cheer'],
   ['2026-12-01a', 'wind', 'wn_wm'], ['2026-12-01a', 'live', 'wn_tail'],
   ['2026-12-03a', 'swords', 'wn_duel'], ['2026-12-03a', 'wave', 'wn_flow'],
-  ['2026-12-04a', 'medal', 'wn_brawl'], ['2026-12-04a', 'sparkle', 'wn_ad']
+  ['2026-12-04a', 'medal', 'wn_brawl'], ['2026-12-04a', 'sparkle', 'wn_ad'],
+  ['2026-12-05a', 'fish', 'wn_aq'], ['2026-12-05a', 'live', 'wn_aqlv']
 ];
 // the new look already says the fish were redrawn
 const WN_PART = { wn_fish: 'wn_look' };

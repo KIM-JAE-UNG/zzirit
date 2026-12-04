@@ -72,6 +72,9 @@ echo "== 찌릿 난투전"; node web/brawl.js > out-brawl.txt 2>&1; grep -E '✗
 kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
 echo "== 찌릿 낚시 비서"; node web/advisor.js > out-advisor.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-advisor.txt; grep -q 'ALL PASSED' out-advisor.txt || fail=1
-mkdir -p out && mv -f out-advisor.txt out-brawl.txt out-duel.txt out-windmap.txt out-trip.txt out-web.txt out-claude.txt out-phone.txt out-live.txt out-shop.txt out-raid.txt out-planner.txt out-gyotaku.txt out-journey.txt out-turf.txt out/ 2>/dev/null
+kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
+for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
+echo "== 찌릿 아쿠아리움"; node web/aquarium.js > out-aquarium.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-aquarium.txt; grep -q 'ALL PASSED' out-aquarium.txt || fail=1
+mkdir -p out && mv -f out-aquarium.txt out-advisor.txt out-brawl.txt out-duel.txt out-windmap.txt out-trip.txt out-web.txt out-claude.txt out-phone.txt out-live.txt out-shop.txt out-raid.txt out-planner.txt out-gyotaku.txt out-journey.txt out-turf.txt out/ 2>/dev/null
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED (details in tests/out/)"
 exit $fail

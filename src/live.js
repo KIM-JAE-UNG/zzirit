@@ -531,6 +531,7 @@ function lvResult(r) {
     <h2>${esc(spName(sp))}</h2>
     <p class="lv-rcm"><b class="num">${fmtN(r.cm, 1)}</b><span>cm</span></p>
     <p class="lv-rtags">${tags}</p>
+    ${r.first && typeof aqOpen === 'function' ? `<button class="lv-aqnew" data-aqopen="${r.sp}">${icon('fish')}<span>${t('aq_live_new')}</span></button>` : ''}
     <dl class="lv-rstat">
       <div><dt>${t(mk ? 'lv_r_price' : 'lv_r_pts')}</dt><dd class="num">${mk ? fmtN(r.price) + 'P' + (lvRateTag(r.rate) ? `<small>${lvRateTag(r.rate)}</small>` : '') : '+' + fmtN(r.pts) + 'P'}</dd></div>
       <div><dt>${t('lv_r_score')}</dt><dd class="num">${fmtN(r.score)}</dd></div>
