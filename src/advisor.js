@@ -18,6 +18,12 @@ const AD_KW = {
   night: ['밤', '야간', 'night', 'dark', '夜', '晚上'],
   fresh: ['민물', '강에', '강에서', '저수지', '호수', '댐', 'freshwater', 'river', 'lake', 'pond', '淡水', '川', '湖', '河', '水库'],
   sea: ['바다', '갯바위', '방파제', '선상', '배낚시', ' sea ', 'saltwater', 'ocean', 'pier', 'boat', '海', '堤防', '磯', '船'],
+  wx: ['나가도', '출조', '가도 돼', '가도돼', '갈까', '가볼까', '날씨', '바람', '파도', '물결', 'weather', 'windy', ' wind', 'waves', 'go fishing', 'should i go', 'can i go', '天気', '風', '波', '出船', '行ける', '天气', '风', '浪', '出海', '能去'],
+  tmr: ['내일', 'tomorrow', '明日', 'あした', '明天'],
+  wkd: ['주말', '토요일', '일요일', 'weekend', 'saturday', 'sunday', '週末', '土曜', '日曜', '周末', '周六', '周日', '星期六', '星期天'],
+  mine: ['내 ', '내가', '나의', '제가', '저의', '잡았', '낚았', 'did i', 'have i', '釣った', '钓了', ' my ', ' i ', "i've", '私の', '自分', '僕', '俺', '我的', '我钓', '我'],
+  big: ['최고', '제일 큰', '가장 큰', '젤 큰', '기록', '대물', 'biggest', ' best', 'record', 'largest', '一番大き', '最大', '記録', '最大', '纪录', '记录', '最好'],
+  cnt: ['몇 마리', '몇마리', '잘 잡은', '많이 잡은', '많이 낚', ' most', '一番釣れ', '最多', '몇 종', '얼마나', '통계', 'how many', 'count', 'stats', '何匹', '何種', '何回', '几条', '多少', '统计'],
   season: { 4: ['봄', 'spring', '春'], 7: ['여름', 'summer', '夏'], 9: ['가을', 'autumn', 'fall', '秋'], 0: ['겨울', 'winter', '冬'] },
   region: { KW: ['서해', 'west sea', 'yellow sea', '西海', '黄海'], KS: ['남해', 'south sea', '南海'], KE: ['동해', 'east sea', '東海', '东海'], KJ: ['제주', 'jeju', '済州', '济州'],
     JP: ['일본', 'japan', '日本'], CN: ['중국', 'china', '中国'], TW: ['대만', 'taiwan', '台湾'] }
@@ -51,7 +57,7 @@ function adParse(raw) {
     const key = k === 's' ? 'sp' : k; if (!P[key].includes(id)) P[key].push(id);
     q = q.split(w).join(' · ');
   }
-  for (const k of ['when', 'how', 'bait', 'legal', 'tox', 'id', 'now', 'night', 'fresh', 'sea']) P[k] = has(AD_KW[k]);
+  for (const k of ['when', 'how', 'bait', 'legal', 'tox', 'id', 'now', 'night', 'fresh', 'sea', 'wx', 'tmr', 'wkd', 'mine', 'big', 'cnt']) P[k] = has(AD_KW[k]);
   // a month: "3월", "3月", "march"; a season; "지금" is this month
   const mm = /(\d{1,2})\s*(월|月|がつ)/.exec(q); let mo = mm && +mm[1] >= 1 && +mm[1] <= 12 ? +mm[1] - 1 : null;
   if (mo == null) AD_MON.forEach((n, i) => { if (mo == null && new RegExp('(^|[^a-z])(' + n + '|' + n.slice(0, 3) + ')([^a-z]|$)').test(q)) mo = i; });
@@ -104,6 +110,10 @@ function adLives(sp, rg) { return !!(sp.ab[rg]); }
 function adAnswer(raw) {
   const P = adParse(raw), W = adWhere(P), { rg, m } = W;
   const sp = P.sp.map(id => SPI[id]).filter(Boolean);
+  // about my own catches: "내 최고 기록은?", "감성돔 몇 마리 잡았어?", "내가 제일 잘 잡은 달은?"
+  if (P.mine && (P.big || P.cnt) && !P.tox && !P.legal && !P.how) return adMine(sp[0]);
+  // the weather: "내일 아침 나가도 돼?", "이번 주말 어때?", "오늘 바람 세?"
+  if (P.wx || ((P.tmr || P.wkd) && !P.now && !sp.length && !P.b.length && !P.l.length && !P.m.length && !P.tox && !P.legal)) return adWx(P);
   const chipsFor = s => [t('ad_c_when', { n: spName(s) }), t('ad_c_how', { n: spName(s) }), t('ad_c_legal', { n: spName(s) }), t('ad_c_id', { n: spName(s) })];
   // two fish and a "difference": side by side
   if (sp.length >= 2 && (P.id || P.when || !(P.how || P.legal || P.tox))) {
@@ -159,6 +169,47 @@ function adAnswer(raw) {
   }
   return { text: t('ad_dunno'), chips: adStarters() };
 }
+/* --- the weather where I fish (the website): today, tomorrow or the weekend, with a 7-day strip --- */
+const AD_VERD = { great: 'go', good: 'go', ok: 'meh', low: 'meh', bad: 'stay' };
+function adWx(P) {
+  if (!wxOn()) return { text: t('ad_wx_off'), chips: [t('ad_c_now'), t('ad_c_mine')] };
+  const place = wxPlaces()[0];
+  return plFetch(place).then(d => {
+    if (!d || !d.days || !d.days.length) return { text: t('ad_wx_fail'), chips: [t('ad_c_wx'), t('ad_c_now')] };
+    const days = d.days.map(dd => ({ p: place, dd, s: plScore(dd, place) }));
+    const wk = days.filter(x => plWeekend(x.dd.day)).sort((a, b) => (b.s.total ?? -1) - (a.s.total ?? -1));
+    const pick = P.wkd && wk.length ? wk[0] : P.tmr ? days[1] || days[0] : days[0], best = plBest(days), s = pick.s, dd = pick.dd;
+    const v = AD_VERD[s.level] || 'meh', say = fsSay(s, dd), when = pick === days[0] ? t('ad_today') : pick === days[1] ? t('ad_tmr') : plDayName(dd.day);
+    const tile = (ic, k, x) => `<li class="ad-wt st-${x ? x.st : 'none'}"><span>${icon(ic)}${t(k)}</span><b>${x ? esc(x.word) : '—'}</b><small>${x ? esc(x.sub) : ''}</small></li>`;
+    const strip = days.map(x => { const lv = x.s.level || 'none', h = x.s.total == null ? 8 : Math.max(10, Math.min(100, (x.s.total - 20) * 1.25)); return `<li class="${x === pick ? 'on' : ''}${best && x === best ? ' best' : ''}" title="${esc(plDayName(x.dd.day))}"><i class="lv-${lv}" style="height:${h}%"></i><b>${esc(plWd(x.dd.day))}</b>${best && x === best ? icon('star') : ''}</li>`; }).join('');
+    const text = t('ad_wx_' + v, { d: esc(when), r: esc(place.name), n: s.total ?? '—' }) + (say.why ? ' ' + esc(say.why) + '.' : '') +
+      (best && best !== pick && v !== 'go' ? ' ' + t('ad_wx_best', { d: esc(plDayName(best.dd.day)), n: best.s.total }) : '') +
+      (v !== 'stay' && dd.sr ? ' ' + t('ad_wx_time', { a: dd.sr }) : '');
+    return { text, html: `<div class="ad-wx v-${v}"><div class="ad-wx-h"><span class="ad-wx-n num">${s.total ?? '—'}</span><div><b>${esc(when)} · ${esc(place.name)}</b>${fsChip(s)}</div></div>
+      <ul class="ad-wts">${tile('wind', 'fs_t_wind', fsWind(dd))}${tile('wave', 'fs_t_wave', place.fresh ? null : fsWave(dd))}${tile('cloud', 'fs_t_sky', fsSky(dd))}${tile('moon', 'fs_tide', fsTide(s, place))}</ul>
+      <ol class="ad-strip" aria-label="${esc(t('pl_title'))}">${strip}</ol>
+      <div class="ad-wx-go"><button type="button" class="chip" data-plopen>${icon('sun')}${t('pl_title')}</button><button type="button" class="chip" data-wmopen>${icon('wind')}${t('wm_title')}</button></div></div>`,
+      chips: [P.tmr ? t('ad_c_wkd') : t('ad_c_wx'), t('ad_c_now'), t('ad_c_mine')] };
+  });
+}
+
+/* --- my own catches (this device's log): the biggest, how many, the best month --- */
+function adMine(sp) {
+  const all = (typeof statCatches === 'function' ? statCatches() : myCatches()).filter(c => c && SPI[c.sp]);
+  const cs = sp ? all.filter(c => c.sp === sp.id) : all;
+  if (!all.length) return { text: t('ad_me_none'), html: `<a class="ad-more" href="#scan">${icon('camera')}${t('cta_scan')}</a>`, chips: [t('ad_c_now'), t('ad_c_wx')] };
+  if (!cs.length) return { text: t('ad_me_none_sp', { n: esc(spName(sp)), j: adJ(spName(sp), '은', '는') }), html: adFish(sp.id, '', new Date().getMonth(), homeRegion()), chips: [t('ad_c_how', { n: spName(sp) }), t('ad_c_mine')] };
+  const top = cs.reduce((a, c) => (+c.len || 0) > (+a.len || 0) ? c : a, cs[0]), mon = new Array(12).fill(0), kinds = new Map();
+  for (const c of cs) { const d = new Date(c.ts || c.at || 0); if (!isNaN(d)) mon[d.getMonth()]++; kinds.set(c.sp, (kinds.get(c.sp) || 0) + 1); }
+  const bm = mon.indexOf(Math.max(...mon)), fav = [...kinds.entries()].sort((a, b) => b[1] - a[1])[0];
+  const yr = new Date().getFullYear(), thisYear = cs.filter(c => new Date(c.ts || c.at || 0).getFullYear() === yr).length;
+  const text = sp ? t('ad_me_sp', { n: esc(spName(sp)), c: fmtN(cs.length), b: lenFmt(+top.len || 0), m: adM(bm) })
+    : t('ad_me_all', { c: fmtN(cs.length), k: fmtN(kinds.size), y: fmtN(thisYear), f: esc(nameOf(fav[0])), m: adM(bm) });
+  const bars = mon.map((v, i) => `<i class="${i === bm ? 'on' : ''}" style="height:${Math.max(6, v / Math.max(1, mon[bm]) * 100)}%" title="${esc(adM(i))}: ${v}"></i>`).join('');
+  return { text, html: `<div class="ad-me"><div class="ad-me-top">${adFish(top.sp, t('ad_me_best', { b: lenFmt(+top.len || 0) }), new Date().getMonth(), homeRegion())}</div>
+      <div class="ad-me-mon" aria-hidden="true">${bars}</div><p class="ad-me-cap">${t('ad_me_mon')}</p></div>`,
+    chips: [sp ? t('ad_c_how', { n: spName(sp) }) : t('ad_c_how', { n: nameOf(fav[0]) }), t('ad_c_wx'), t('ad_c_now')] };
+}
 const adWater = (P, sp) => P.fresh && !P.sea ? sp.w !== 'S' : P.sea && !P.fresh ? sp.w !== 'F' : true;
 // the fish that fit, best for this place and month first (fish that do not live here only when nothing here fits)
 function adRank(rg, m, ok, any) {
@@ -171,7 +222,7 @@ function adRank(rg, m, ok, any) {
 }
 function adStarters() {
   const rg = homeRegion(), top = inSeasonTop(rg, new Date().getMonth(), 2).map(x => nameOf(x.id));
-  return [t('ad_c_now'), top[0] ? t('ad_c_when', { n: top[0] }) : t('ad_c_krill'), t('ad_c_krill'), top[1] ? t('ad_c_how', { n: top[1] }) : t('ad_c_night'), t('ad_c_tox'), t('ad_c_cmp')];
+  return [t('ad_c_now'), wxOn() ? t('ad_c_wx') : t('ad_c_krill'), top[0] ? t('ad_c_when', { n: top[0] }) : t('ad_c_krill'), t('ad_c_mine'), top[1] ? t('ad_c_how', { n: top[1] }) : t('ad_c_night'), t('ad_c_tox')];
 }
 
 /* --- the chat --- */
@@ -210,7 +261,8 @@ function adAsk(q) {
   log.scrollTop = log.scrollHeight; adChips([]);
   AD.busy = true; LVS.play('nib'); LVS.buzz(8);
   let a; try { a = adAnswer(q); } catch (e) { console.warn(e); a = { text: t('ad_dunno'), chips: adStarters() }; }
-  setTimeout(() => {
+  const t0 = Date.now(), wait = wmCalmMotion() ? 60 : 520 + Math.min(500, q.length * 12);
+  Promise.resolve(a).catch(e => { console.warn(e); return { text: t('ad_wx_fail'), chips: adStarters() }; }).then(x => { a = x; setTimeout(() => {
     AD.busy = false; if (!AD.wrap) return;
     const tp = $('#ad-typing', AD.wrap); if (tp) tp.remove();
     AD.log.push(Object.assign({ who: 'a' }, a)); if (AD.log.length > 40) AD.log.splice(1, AD.log.length - 40);
@@ -218,7 +270,7 @@ function adAsk(q) {
     const last = log.lastElementChild; if (last) { last.classList.add('in'); last.scrollIntoView({ block: 'nearest', behavior: wmCalmMotion() ? 'auto' : 'smooth' }); }
     log.scrollTop = log.scrollHeight;
     adChips(a.chips); LVS.play('pull'); LVS.buzz([10, 30, 10]);
-  }, wmCalmMotion() ? 60 : 520 + Math.min(500, q.length * 12));
+  }, Math.max(0, wait - (Date.now() - t0))); });
 }
 
 /* --- listening: the browser's own speech recognition, where there is one --- */

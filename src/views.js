@@ -88,6 +88,7 @@ VIEWS.home = {
       ${raidCardHTML()}
       ${liveTeaserHTML()}
       ${msCardHTML()}
+      ${qzCardHTML()}
       ${aqCardHTML()}
       ${recapCardHTML()}
       ${wxCardHTML()}

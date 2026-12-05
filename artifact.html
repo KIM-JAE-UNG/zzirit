@@ -3096,6 +3096,122 @@ body[data-route="live"] #main { padding-left: 0; padding-right: 0; }
 .lv-aqnew .ic { width: 18px; height: 18px; color: #7CC4FF; }
 @keyframes aq-glow { to { box-shadow: 0 0 18px rgba(124,196,255,.45); } }
 
+/* ===== 찌릿 물고기 퀴즈 ===== */
+.qz-card { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: center; border-radius: 22px; padding: 22px; overflow: hidden; color: #fff;
+  background: radial-gradient(90% 80% at 80% 40%, rgba(124,196,255,.38), transparent 60%), linear-gradient(160deg, #10306A 0%, #0B1B3A 60%, #050A13 100%); border: 1px solid rgba(124,196,255,.22); }
+.qz-card h2 { font-size: 23px; margin: 4px 0; color: #fff; }
+.qz-c-txt { position: relative; z-index: 1; }
+.qz-c-eye { display: flex; align-items: center; gap: 6px; font: 600 12.5px/1.2 var(--f-disp); letter-spacing: .08em; text-transform: uppercase; color: #7CC4FF; margin: 0; }
+.qz-c-eye .ic { width: 15px; height: 15px; } .qz-c-eye b { color: #E3F3FF; }
+.qz-c-sub { color: rgba(255,255,255,.86); margin: 0 0 10px; }
+.qz-c-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; min-height: 4px; }
+.qz-c-st { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; background: rgba(124,196,255,.16); color: #BFE4FF; font-weight: 700; font-size: 13px; }
+.qz-c-st .ic { width: 15px; height: 15px; }
+.qz-c-dots { display: inline-flex; gap: 4px; } .qz-c-dots i { width: 14px; height: 6px; border-radius: 4px; background: rgba(227,243,255,.2); } .qz-c-dots i.y { background: #7CC4FF; }
+.qz-c-art { position: relative; height: 150px; border-radius: 18px; background: radial-gradient(circle at 50% 50%, rgba(124,196,255,.3), rgba(5,10,19,.2) 70%); border: 1px solid rgba(227,243,255,.18); overflow: hidden; display: grid; place-items: center; }
+.qz-c-art img { width: 78%; max-width: 230px; height: auto; position: relative; z-index: 1; animation: qzBob 3.2s ease-in-out infinite; }
+.qz-c-art img.sil { filter: brightness(0) drop-shadow(0 0 10px rgba(124,196,255,.9)); }
+.qz-c-q { position: absolute; z-index: 2; font: italic 700 46px/1 var(--f-disp); color: rgba(227,243,255,.9); text-shadow: 0 0 18px rgba(124,196,255,.9); }
+.qz-c-ring { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px; border-radius: 50%; border: 1.5px solid rgba(124,196,255,.5); animation: qzPing 2.6s ease-out infinite; }
+.qz-c-ring.r2 { animation-delay: 1.3s; }
+@keyframes qzBob { 0%, 100% { transform: translateY(-4px) rotate(-1.5deg); } 50% { transform: translateY(5px) rotate(1.5deg); } }
+@keyframes qzPing { from { transform: scale(.6); opacity: .9; } to { transform: scale(4.2); opacity: 0; } }
+@media (max-width: 640px) { .qz-card { grid-template-columns: 1fr; padding: 18px; } .qz-c-art { height: 120px; order: -1; } .qz-card h2 { font-size: 20px; } }
+
+.qz { position: fixed; inset: 0; z-index: 92; background: #081733; color: #fff; overflow: hidden; touch-action: manipulation; font-family: var(--f-body); }
+.qz-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.qz-top { position: absolute; z-index: 3; left: 0; right: 0; top: 0; padding: max(14px, env(safe-area-inset-top)) 16px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.qz-hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; flex-wrap: wrap; }
+.qz-hud p { margin: 0; }
+.qz-eye { display: flex; align-items: center; gap: 6px; font: 700 13px/1 var(--f-disp); letter-spacing: .1em; text-transform: uppercase; color: #7CC4FF; } .qz-eye .ic { width: 16px; height: 16px; }
+.qz-n { font: 600 16px/1 var(--f-disp); color: rgba(227,243,255,.75); } .qz-n b { font-size: 26px; color: #fff; }
+.qz-boss { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 4px 9px; border-radius: 99px; background: rgba(185,167,255,.22); color: #D9CFFF; font-size: 13px; letter-spacing: .04em; } .qz-boss .ic { width: 14px; height: 14px; }
+.qz-sc { display: flex; align-items: baseline; gap: 4px; margin-right: 6px !important; } .qz-sc b { font: italic 700 28px/1 var(--f-disp); color: #7CC4FF; } .qz-sc span { font-size: 13px; color: rgba(227,243,255,.7); }
+.qz-ib { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(5,10,19,.45); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.qz-ib .ic { width: 20px; height: 20px; }
+.qz-timer { position: absolute; z-index: 3; left: 16px; right: 16px; top: calc(max(14px, env(safe-area-inset-top)) + 54px); height: 6px; border-radius: 6px; background: rgba(227,243,255,.12); overflow: hidden; opacity: 0; transition: opacity .2s; }
+.qz-timer.on { opacity: 1; } .qz-timer i { display: block; height: 100%; background: linear-gradient(90deg, #3989D2, #7CC4FF); transform-origin: left; border-radius: 6px; }
+.qz-timer.low i { background: linear-gradient(90deg, #FF6FB5, #FF9FCF); }
+.qz-combo { position: absolute; z-index: 3; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 70px); transform: translateX(-50%) scale(.6); display: flex; align-items: baseline; gap: 6px; padding: 6px 14px; border-radius: 99px; background: rgba(124,196,255,.2); border: 1px solid rgba(124,196,255,.5); opacity: 0; pointer-events: none; }
+.qz-combo b { font: italic 700 24px/1 var(--f-disp); color: #fff; } .qz-combo span { font-weight: 700; color: #BFE4FF; }
+.qz-combo.on { animation: qzCombo 1.6s ease-out both; }
+@keyframes qzCombo { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 15% { opacity: 1; transform: translateX(-50%) scale(1.15); } 30% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-10px); } }
+.qz-panel { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 16px max(18px, env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; max-height: 100%; overflow-y: auto; }
+.qz-ask { font-size: 20px; font-weight: 700; text-align: center; margin: 0 0 14px; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.qz-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qz-ch button { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid rgba(124,196,255,.35); background: rgba(11,27,58,.82); color: #fff; font: 700 16px/1.25 var(--f-body); text-align: left; cursor: pointer; transition: transform .12s, background .15s, border-color .15s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.qz-ch button:hover:not(:disabled) { border-color: #7CC4FF; background: rgba(30,95,176,.6); }
+.qz-ch button:active:not(:disabled) { transform: scale(.97); }
+.qz-ch kbd { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: rgba(124,196,255,.18); color: #BFE4FF; font: 700 12px/1 var(--f-disp); }
+.qz-ch button.ok { background: #1E5FB0; border-color: #7CC4FF; box-shadow: 0 0 0 3px rgba(124,196,255,.35), 0 0 30px rgba(124,196,255,.45); animation: qzPop .4s ease-out; }
+.qz-ch button.bad { background: rgba(255,111,181,.18); border-color: #FF6FB5; animation: qzShake .4s; }
+.qz-ch button:disabled:not(.ok):not(.bad) { opacity: .45; }
+.qz-ch.two button { justify-content: center; font-size: 18px; min-height: 64px; }
+@keyframes qzPop { 50% { transform: scale(1.05); } }
+@keyframes qzShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.qz-tip { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: rgba(5,10,19,.75); border: 1px solid rgba(124,196,255,.22); font-size: 14px; line-height: 1.5; animation: adUp .3s ease-out both; }
+.qz-tip b { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; } .qz-tip b .ic { width: 16px; height: 16px; }
+.qz-tip b.y { color: #7CC4FF; } .qz-tip b.n { color: #FF9FCF; }
+.qz-name { font-weight: 800; } .qz-learn { display: block; color: rgba(227,243,255,.82); margin-top: 3px; }
+.qz-intro, .qz-end { text-align: center; padding-bottom: 6px; }
+.qz-intro h1, .qz-end h1 { margin: 0 0 8px; font-size: 30px; color: #fff; letter-spacing: -.02em; }
+.qz-intro h1 .num { color: #7CC4FF; font-family: var(--f-disp); }
+.qz-lede { color: rgba(227,243,255,.86); margin: 0 auto 12px; max-width: 520px; }
+.qz-rules { list-style: none; padding: 0; margin: 0 auto 14px; max-width: 520px; display: grid; gap: 8px; text-align: left; }
+.qz-rules li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: rgba(5,10,19,.6); border: 1px solid rgba(124,196,255,.16); font-size: 14px; }
+.qz-rules .ic { flex: none; width: 18px; height: 18px; color: #7CC4FF; margin-top: 2px; }
+.qz-done, .qz-st { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 10px; color: #BFE4FF; font-weight: 600; font-size: 14px; } .qz-done .ic, .qz-st .ic { width: 16px; height: 16px; }
+.qz-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 6px 0 10px; }
+.qz-acts .btn-line { color: #fff; border-color: rgba(227,243,255,.4); }
+.qz-priv { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: rgba(227,243,255,.6); margin: 4px 0 0; } .qz-priv .ic { width: 14px; height: 14px; flex: none; }
+.qz-chb { display: flex; align-items: center; gap: 12px; text-align: left; margin: 0 auto 14px; max-width: 520px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(90deg, rgba(185,167,255,.28), rgba(124,196,255,.18)); border: 1px solid rgba(185,167,255,.5); animation: adUp .4s ease-out both; }
+.qz-chb > .ic { width: 28px; height: 28px; flex: none; color: #D9CFFF; } .qz-chb b { display: block; font-size: 16px; } .qz-chb span { font-size: 13.5px; color: rgba(227,243,255,.85); }
+.qz-medal { width: 76px; height: 76px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #7CC4FF, #1E5FB0 70%); box-shadow: 0 0 40px rgba(124,196,255,.55); animation: qzPop .6s ease-out; }
+.qz-medal .ic { width: 38px; height: 38px; color: #fff; }
+.qz-end.g5 .qz-medal, .qz-end.g4 .qz-medal { background: radial-gradient(circle at 35% 30%, #E3DBFF, #7B61E0 70%); box-shadow: 0 0 50px rgba(185,167,255,.7); }
+.qz-grade-eye { margin: 0 0 10px; font: 700 13px/1 var(--f-disp); letter-spacing: .1em; text-transform: uppercase; color: #7CC4FF; }
+.qz-big { margin: 0; display: flex; align-items: baseline; justify-content: center; gap: 6px; } .qz-big b { font: italic 700 64px/1 var(--f-disp); color: #7CC4FF; text-shadow: 0 0 30px rgba(124,196,255,.5); } .qz-big span { color: rgba(227,243,255,.7); font-weight: 700; }
+.qz-dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 6px; } .qz-dots i { width: 26px; height: 10px; border-radius: 6px; background: rgba(227,243,255,.16); } .qz-dots i.y { background: #7CC4FF; box-shadow: 0 0 10px rgba(124,196,255,.6); }
+.qz-sub { margin: 0 0 10px; color: rgba(227,243,255,.82); font-size: 14px; }
+.qz-cmp, .qz-cmp-old { margin: 0 0 12px; width: 100%; }
+.qz-vs { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 99px; font-weight: 800; font-size: 16px; background: rgba(227,243,255,.1); border: 1px solid rgba(227,243,255,.3); }
+.qz-vs .ic { width: 20px; height: 20px; } .qz-vs.win { background: rgba(124,196,255,.22); border-color: #7CC4FF; color: #fff; animation: qzPop .6s ease-out; } .qz-vs.lose { color: #FFC4E2; border-color: rgba(255,111,181,.5); }
+.qz-miss { margin: 4px 0 12px; } .qz-miss p { margin: 0 0 8px; font-size: 13.5px; color: rgba(227,243,255,.75); }
+.qz-miss > div { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.qz-miss button { display: grid; justify-items: center; gap: 2px; width: 104px; padding: 6px; border-radius: 14px; border: 1px solid rgba(124,196,255,.25); background: rgba(5,10,19,.6); color: #fff; font: 600 12.5px/1.25 var(--f-body); cursor: pointer; }
+.qz-miss button:hover { border-color: #7CC4FF; } .qz-miss img { width: 90px; height: auto; }
+.qz-perfect { display: flex; align-items: center; justify-content: center; gap: 6px; color: #D9CFFF; font-weight: 700; } .qz-perfect .ic { width: 18px; height: 18px; }
+.qz-conf { position: fixed; top: 0; left: 0; right: 0; z-index: 5; }
+.qz-sendbox .qz-link { margin: 12px 0; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); word-break: break-all; font-size: 13px; }
+@media (max-width: 640px) {
+  .qz-ask { font-size: 17px; margin-bottom: 10px; } .qz-ch { gap: 8px; } .qz-ch button { min-height: 54px; font-size: 15px; padding: 8px 10px; gap: 8px; }
+  .qz-intro h1, .qz-end h1 { font-size: 24px; } .qz-big b { font-size: 52px; } .qz-rules li { font-size: 13px; padding: 8px 10px; }
+  .qz-dots i { width: 20px; } .qz-medal { width: 60px; height: 60px; } .qz-medal .ic { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .qz-c-art img, .qz-c-ring, .qz-combo.on, .qz-ch button.ok, .qz-ch button.bad, .qz-medal, .qz-vs.win, .qz-chb, .qz-tip { animation: none !important; } }
+
+/* 낚시 비서: 날씨와 내 기록 */
+.ad-wx { margin-top: 8px; padding: 12px; border-radius: 16px; background: rgba(5,10,19,.45); border: 1px solid rgba(124,196,255,.2); }
+.ad-wx.v-go { border-color: rgba(124,196,255,.55); } .ad-wx.v-stay { border-color: rgba(255,111,181,.5); }
+.ad-wx-h { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .ad-wx-h b { display: block; margin-bottom: 4px; }
+.ad-wx-n { font: italic 700 40px/1 var(--f-disp); color: #7CC4FF; min-width: 54px; text-align: center; } .ad-wx.v-stay .ad-wx-n { color: #FF9FCF; }
+.ad-wts { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ad-wt { padding: 8px; border-radius: 12px; background: rgba(227,243,255,.06); display: grid; gap: 2px; font-size: 12px; min-width: 0; }
+.ad-wt span { display: flex; align-items: center; gap: 4px; color: rgba(227,243,255,.7); } .ad-wt span .ic { width: 13px; height: 13px; }
+.ad-wt b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ad-wt small { color: rgba(227,243,255,.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-wt.st-care b { color: #FFC353; } .ad-wt.st-bad b { color: #FF9FCF; }
+.ad-strip { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; height: 76px; align-items: end; }
+.ad-strip li { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; font-size: 11px; color: rgba(227,243,255,.7); }
+.ad-strip li i { width: 70%; border-radius: 5px 5px 2px 2px; background: rgba(124,196,255,.35); max-height: calc(100% - 18px); }
+.ad-strip li i.lv-great, .ad-strip li i.lv-good { background: #7CC4FF; } .ad-strip li i.lv-bad { background: #FF6FB5; }
+.ad-strip li.on b { color: #fff; font-weight: 800; } .ad-strip li.on i { box-shadow: 0 0 0 2px #E3F3FF; }
+.ad-strip li > .ic { position: absolute; top: 0; width: 13px; height: 13px; color: #D9CFFF; }
+.ad-wx-go { display: flex; gap: 6px; flex-wrap: wrap; } .ad-wx-go .chip { cursor: pointer; }
+.ad-me { margin-top: 8px; } .ad-me-mon { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; height: 54px; align-items: end; margin-top: 10px; }
+.ad-me-mon i { border-radius: 3px 3px 1px 1px; background: rgba(124,196,255,.3); } .ad-me-mon i.on { background: #7CC4FF; }
+.ad-me-cap { margin: 4px 0 0; font-size: 11.5px; color: rgba(227,243,255,.6); }
+@media (max-width: 480px) { .ad-wts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 </style>
 <div class="app">
   <aside class="rail">
@@ -5631,7 +5747,88 @@ Object.assign(T, {
   wn_aq_h: ['찌릿 아쿠아리움', 'ZZIRIT Aquarium', 'ZZIRITアクアリウム', 'ZZIRIT水族馆'],
   wn_aq_p: ['지금까지 낚은 모든 고기가 내 수족관에서 헤엄쳐요. 고기를 누르면 내 최고 기록, 물을 두드리면 도망가고, 먹이를 주면 우르르 몰려와요. 많이 모을수록 어항이 커지고, 자랑 그림도 만들 수 있어요.', 'Every fish you have ever caught now swims in your own tank. Tap one for your best, tap the water and they scatter, feed them and they rush in. The tank grows as you collect, and you can share a picture of it.', 'これまで釣った魚がみんなマイ水族館で泳ぎます。魚をタッチで自己ベスト、水をたたくと逃げ、エサをあげると集まってきます。集めるほど水槽が大きくなり、自慢画像も作れます。', '你钓到的每一条鱼都在自己的水族馆里游。点鱼看最佳记录，敲水面它们会散开，喂食它们会一拥而上。收集越多鱼缸越大，还能生成炫耀图片。'],
   wn_aqlv_h: ['새 고기는 수족관으로', 'New fish move into your tank', '新しい魚は水族館へ', '新鱼搬进水族馆'],
-  wn_aqlv_p: ['찌릿 라이브에서 처음 낚은 고기는 결과 카드에서 바로 수족관으로 가 첨벙 들어와요. 이번 달 제철인데 아직 못 잡은 고기는 그림자로 헤엄치고, 누르면 낚시 비서가 잡는 법을 알려 줘요.', 'A kind you land for the first time in ZZIRIT Live splashes into your tank straight from the result card. Fish in season this month that you have not caught swim as shadows — tap one and the fishing helper tells you how to catch it.', 'ZZIRITライブで初めて釣った魚は、結果カードからそのまま水族館へドボン。今月が旬でまだ釣っていない魚は影で泳ぎ、タッチすると釣りアシスタントが釣り方を教えてくれます。', '在ZZIRIT直播里第一次钓到的鱼，会从结果卡片直接扑通跳进水族馆。本月当季但还没钓到的鱼以影子游动，点一下钓鱼助手就会告诉你怎么钓。']
+  wn_aqlv_p: ['찌릿 라이브에서 처음 낚은 고기는 결과 카드에서 바로 수족관으로 가 첨벙 들어와요. 이번 달 제철인데 아직 못 잡은 고기는 그림자로 헤엄치고, 누르면 낚시 비서가 잡는 법을 알려 줘요.', 'A kind you land for the first time in ZZIRIT Live splashes into your tank straight from the result card. Fish in season this month that you have not caught swim as shadows — tap one and the fishing helper tells you how to catch it.', 'ZZIRITライブで初めて釣った魚は、結果カードからそのまま水族館へドボン。今月が旬でまだ釣っていない魚は影で泳ぎ、タッチすると釣りアシスタントが釣り方を教えてくれます。', '在ZZIRIT直播里第一次钓到的鱼，会从结果卡片直接扑通跳进水族馆。本月当季但还没钓到的鱼以影子游动，点一下钓鱼助手就会告诉你怎么钓。'],
+  /* 찌릿 물고기 퀴즈 */
+  qz_title: ['오늘의 물고기 퀴즈', "Today's fish quiz", '今日の魚クイズ', '今日鱼类问答'],
+  qz_eye: ['물고기 퀴즈', 'Fish quiz', '魚クイズ', '鱼类问答'],
+  qz_card_h: ['이 그림자는 누구일까요?', 'Whose shadow is this?', 'この影はだれ？', '这个影子是谁？'],
+  qz_card_p: ['그림자만 보고 물고기를 맞혀요. 하루 10문제, 모두 같은 문제예요. 친구에게 도전장도 보내 보세요.', 'Name the fish from its shadow. Ten a day, the same ten for everyone — then dare a friend.', '影だけで魚を当てよう。1日10問、みんな同じ問題。友だちに挑戦状も。', '只看影子猜鱼。每天10题，大家题目相同，还能向朋友下战书。'],
+  qz_card_done: ['오늘 {c}/{n} 맞혔어요', 'Today: {c}/{n} right', '今日は{c}/{n}問正解', '今天答对 {c}/{n}'],
+  qz_card_done_p: ['{s}점 · {g}. 친구에게 도전장을 보내거나 연습 한 판 더 해 보세요.', '{s} points · {g}. Dare a friend or play a practice round.', '{s}点・{g}。友だちに挑戦状を送るか、練習をもう1回。', '{s}分 · {g}。向朋友下战书，或再练一局。'],
+  qz_card_go: ['오늘의 퀴즈 풀기', "Play today's quiz", '今日のクイズに挑戦', '开始今日问答'],
+  qz_card_again: ['다시 열기', 'Open again', 'もう一度開く', '再次打开'],
+  qz_streak: ['{n}일 연속', '{n}-day streak', '{n}日連続', '连续{n}天'],
+  qz_friend: ['친구', 'A friend', '友だち', '朋友'],
+  qz_ch_from: ['{n} 님의 도전장!', 'A dare from {n}!', '{n}さんから挑戦状！', '{n} 发来的战书！'],
+  qz_ch_score: ['{s}점 · {c}/{n} 맞힘 · 같은 문제로 겨뤄요', '{s} pts · {c}/{n} right · same ten questions', '{s}点・{c}/{n}問正解・同じ問題で勝負', '{s}分 · 答对{c}/{n} · 同一套题'],
+  qz_lede: ['그림자만 보고 물고기를 맞혀요. {n}문제, 한 문제 {s}초. 빨리 맞힐수록, 연속으로 맞힐수록 점수가 커져요.', 'Name the fish from its shadow. {n} questions, {s} seconds each. Faster and in-a-row answers score more.', '影だけで魚を当てよう。{n}問、1問{s}秒。速く、連続で当てるほど高得点。', '只看影子猜鱼。共{n}题，每题{s}秒。答得越快、连对越多，分数越高。'],
+  qz_r1: ['틀린 보기는 닮은 고기들이에요. 물가에서 구별하는 눈이 생겨요.', 'The wrong answers are look-alikes — real practice for telling fish apart.', '不正解の選択肢はそっくりさん。釣り場で見分ける目が育ちます。', '错误选项都是长得像的鱼，练出在水边分辨的眼力。'],
+  qz_r2: ['독·가시 문제, 금지 체장 문제, 마지막엔 귀한 보스 고기(점수 2배)!', 'A sting-or-poison question, a keep-size question, and a rare boss fish at the end (double points)!', '毒・トゲ問題、持ち帰りサイズ問題、最後はレアなボス魚（2倍）！', '有毒刺题、可带走尺寸题，最后是稀有的首领鱼（双倍分）！'],
+  qz_r3: ['끝나면 친구에게 도전장 링크를 보내 같은 문제로 겨뤄요.', 'Then send a friend a dare link to play the same ten.', '終わったら友だちに挑戦状リンクを送って同じ問題で勝負。', '结束后把战书链接发给朋友，用同一套题比拼。'],
+  qz_done_today: ['오늘은 {c}/{n} · {s}점. 내일 새 문제가 나와요.', 'Today: {c}/{n} · {s} pts. New questions tomorrow.', '今日は{c}/{n}・{s}点。明日は新しい問題。', '今天 {c}/{n} · {s}分。明天出新题。'],
+  qz_start: ['시작!', 'Start!', 'スタート！', '开始！'],
+  qz_take: ['도전 받기', 'Take the dare', '挑戦を受ける', '接受挑战'],
+  qz_practice: ['연습 한 판', 'Practice round', '練習する', '练习一局'],
+  qz_practice_l: ['연습', 'Practice', '練習', '练习'],
+  qz_practice_note: ['연습 점수는 오늘 기록에 들어가지 않아요.', "Practice scores don't count as today's.", '練習の点数は今日の記録に入りません。', '练习分数不计入今日记录。'],
+  qz_priv: ['기기 안에서만 풀어요. 도전장 링크에는 날짜·점수·닉네임만 들어가요.', 'Played on this device. A dare link holds only the day, the score and your nickname.', 'この端末だけで遊びます。挑戦状リンクには日付・点数・ニックネームだけ。', '只在本机进行。战书链接只含日期、分数和昵称。'],
+  qz_vs_win: ['{n} 님을 {d}점 차로 이겼어요!', 'You beat {n} by {d} pts!', '{n}さんに{d}点差で勝ち！', '以{d}分优势赢了{n}！'],
+  qz_vs_lose: ['{n} 님에게 {d}점 졌어요. 한 번 더?', '{n} won by {d} pts. Again?', '{n}さんに{d}点差で負け。もう一回？', '输给{n} {d}分。再来？'],
+  qz_vs_draw: ['{n} 님과 똑같아요. 무승부!', 'Exactly the same as {n}. A draw!', '{n}さんと同点。引き分け！', '与{n}同分，平局！'],
+  qz_q_sil: ['이 그림자는 어떤 고기일까요?', 'Which fish casts this shadow?', 'この影はどの魚？', '这个影子是什么鱼？'],
+  qz_q_pic: ['닮은 고기 조심! 이 고기의 이름은?', 'Careful, look-alikes! What is this fish?', 'そっくりさんに注意！この魚の名前は？', '小心长得像的！这条鱼叫什么？'],
+  qz_q_boss: ['보스 고기! 귀한 이 그림자는?', 'Boss fish! Whose rare shadow is this?', 'ボス魚！このレアな影は？', '首领鱼！这个稀有的影子是？'],
+  qz_q_tox: ['{n}, 독이나 쏘는 가시가 있을까요?', '{n}: poisonous or a stinging spine?', '{n}に毒や刺すトゲはある？', '{n}有毒或有刺吗？'],
+  qz_q_legal: ['{n}, 한국에서 몇 cm부터 가져갈 수 있을까요?', '{n}: from what size may you keep it in Korea?', '{n}、韓国では何cmから持ち帰れる？', '{n}在韩国多少厘米起可带走？'],
+  qz_yes: ['있어요', 'Yes', 'ある', '有'], qz_no: ['없어요', 'No', 'ない', '没有'],
+  qz_boss: ['보스', 'Boss', 'ボス', '首领'],
+  qz_pts: ['점', 'pts', '点', '分'],
+  qz_pick: ['답 고르기', 'Pick an answer', '答えを選ぶ', '选择答案'],
+  qz_combo: ['연속!', 'combo!', '連続！', '连对！'],
+  qz_timeout: ['시간 끝!', "Time's up!", '時間切れ！', '时间到！'],
+  qz_right: ['맞았어요!', 'Right!', '正解！', '答对了！'],
+  qz_great: ['대단해요!', 'Amazing!', 'すごい！', '太厉害了！'],
+  qz_wrong: ['아쉬워요', 'Not quite', '残念', '可惜'],
+  qz_tox_none: ['독이나 쏘는 가시는 없어요. 그래도 지느러미 가시는 조심!', 'No poison or stinging spine — still mind the fin spines!', '毒や刺すトゲはなし。でもヒレのトゲには注意！', '没有毒和刺，但还是小心鳍棘！'],
+  qz_legal_is: ['{n}: {m}cm보다 작으면 놓아줘요 (한국 규정).', '{n}: release it under {m} cm (Korean rule).', '{n}：{m}cm未満はリリース（韓国の規定）。', '{n}：小于{m}厘米要放生（韩国规定）。'],
+  qz_g1: ['새내기 낚시꾼', 'Rookie angler', 'ルーキー釣り人', '新手钓手'],
+  qz_g2: ['동네 조사', 'Local angler', '地元の釣り師', '本地钓手'],
+  qz_g3: ['어종 탐정', 'Fish detective', '魚種探偵', '鱼种侦探'],
+  qz_g4: ['물고기 박사', 'Fish doctor', '魚博士', '鱼类博士'],
+  qz_g5: ['전설의 눈', 'Legendary eye', '伝説の目', '传说之眼'],
+  qz_right_of: ['{c}/{n} 맞힘', '{c}/{n} right', '{c}/{n}問正解', '答对 {c}/{n}'],
+  qz_best_combo: ['최고 {n}연속', 'best combo ×{n}', '最高{n}連続', '最高连对{n}'],
+  qz_miss_h: ['틀린 고기, 눌러서 다시 보기', 'Missed — tap to learn them', '間違えた魚（押して見直す）', '答错的鱼，点开再看看'],
+  qz_perfect: ['하나도 안 틀렸어요! 완벽해요.', 'Not a single miss. Perfect!', '全問正解！パーフェクト！', '全部答对，完美！'],
+  qz_send: ['친구에게 도전장', 'Dare a friend', '友だちに挑戦状', '向朋友下战书'],
+  qz_send_sub: ['이 링크를 연 친구는 같은 10문제를 풀고 누가 이겼는지 봐요.', 'A friend who opens this link plays the same ten and sees who won.', 'リンクを開いた友だちは同じ10問を解いて勝敗がわかります。', '朋友打开链接后做同样的10题，看看谁赢。'],
+  qz_send_text: ['찌릿 물고기 퀴즈 #{no}: {c}/{n} 맞히고 {s}점! 그림자만 보고 맞힐 수 있겠어요? 같은 문제로 겨뤄 봐요.', 'ZZIRIT fish quiz #{no}: {c}/{n} right, {s} pts! Can you name fish from their shadows? Same ten questions:', 'ZZIRIT魚クイズ#{no}：{c}/{n}問正解で{s}点！影だけで当てられる？同じ問題で勝負：', 'ZZIRIT鱼类问答 #{no}：答对{c}/{n}，得{s}分！只看影子你能猜对吗？同一套题来比：'],
+  qz_pic: ['자랑 그림', 'Share picture', '自慢画像', '炫耀图片'],
+  qz_pic_sub: ['점수와 등급, 오늘의 그림자가 들어가요.', 'Your score, grade and today’s shadows.', '点数と称号、今日の影が入ります。', '包含分数、称号和今日的影子。'],
+  qz_tomorrow: ['내일 새 문제', 'new questions tomorrow', '明日は新しい問題', '明天出新题'],
+  qz_bad_link: ['도전장 링크가 이상해요. 오늘의 퀴즈를 열게요.', "That dare link looks wrong. Here is today's quiz.", '挑戦状リンクが正しくありません。今日のクイズを開きます。', '战书链接有误，为你打开今日问答。'],
+  /* 낚시 비서: 날씨와 내 기록 */
+  ad_c_wx: ['내일 나가도 돼?', 'Can I go fishing tomorrow?', '明日、釣りに行ける？', '明天能去钓鱼吗？'],
+  ad_c_wkd: ['이번 주말 날씨 어때?', 'How is the weekend weather?', '今週末の天気は？', '这个周末天气怎么样？'],
+  ad_c_mine: ['내 최고 기록은?', "What's my best catch?", '私の一番大きい魚は？', '我的最大纪录？'],
+  ad_today: ['오늘', 'Today', '今日', '今天'], ad_tmr: ['내일', 'Tomorrow', '明日', '明天'],
+  ad_wx_off: ['날씨는 웹사이트에서 볼 수 있어요.', 'The weather is on the website.', '天気はウェブサイトで見られます。', '天气可在网站上查看。'],
+  ad_wx_fail: ['지금은 날씨를 못 받았어요. 잠시 뒤에 다시 물어봐 주세요.', "Couldn't get the weather just now. Ask again in a moment.", '今は天気を取得できませんでした。少し後でもう一度。', '暂时获取不到天气，请稍后再问。'],
+  ad_wx_go: ['{d} {r}, 나가기 좋아요! 낚시 점수 {n}점이에요.', '{d} at {r}: a good day to go — fishing score {n}.', '{d}の{r}は釣り日和！釣りスコア{n}点。', '{d}{r}适合出钓！钓鱼指数{n}分。'],
+  ad_wx_meh: ['{d} {r}, 나갈 수는 있지만 그저 그래요 ({n}점).', '{d} at {r}: you can go, but it is so-so ({n}).', '{d}の{r}は行けるけどまあまあ（{n}点）。', '{d}{r}可以去，但一般（{n}分）。'],
+  ad_wx_stay: ['{d} {r}, 나가지 마세요. 안전이 먼저예요.', '{d} at {r}: stay ashore — safety first.', '{d}の{r}は休みましょう。安全第一。', '{d}{r}建议休息，安全第一。'],
+  ad_wx_best: ['이번 주에는 {d}이 가장 좋아요 ({n}점).', 'Best this week: {d} ({n}).', '今週いちばんは{d}（{n}点）。', '本周最好的是{d}（{n}分）。'],
+  ad_wx_time: ['해 뜨는 {a} 앞뒤가 좋은 시간이에요.', 'Around sunrise ({a}) is the time.', '日の出{a}前後がチャンス。', '日出{a}前后是好时机。'],
+  ad_me_none: ['아직 등록한 조과가 없어요. 첫 고기를 사진으로 올려 보세요!', 'No catches logged yet. Add your first fish with a photo!', 'まだ釣果がありません。最初の魚を写真で登録しよう！', '还没有渔获记录。拍照登记第一条鱼吧！'],
+  ad_me_none_sp: ['{n}{j} 아직 잡은 기록이 없어요. 잡는 법부터 볼까요?', 'No {n} in your log yet. Want the how-to?', '{n}はまだ記録がありません。釣り方を見る？', '还没有{n}的记录。看看怎么钓？'],
+  ad_me_sp: ['{n}: 지금까지 {c}마리, 가장 큰 건 {b}. {m}에 가장 많이 잡았어요.', '{n}: {c} so far, the biggest {b}. Your best month: {m}.', '{n}：これまで{c}匹、最大{b}。いちばん釣れた月は{m}。', '{n}：共{c}条，最大{b}。钓得最多的是{m}。'],
+  ad_me_all: ['지금까지 {c}마리, {k}종을 낚았어요 (올해 {y}마리). 단짝 물고기는 {f}, {m}에 가장 많이 잡았어요.', 'So far: {c} fish of {k} kinds ({y} this year). Your buddy fish: {f}. Best month: {m}.', 'これまで{c}匹・{k}種（今年{y}匹）。相棒の魚は{f}、いちばん釣れた月は{m}。', '至今共{c}条、{k}种（今年{y}条）。最常钓到{f}，{m}钓得最多。'],
+  ad_me_best: ['내 최고 {b}', 'My best {b}', '自己ベスト{b}', '我的最佳 {b}'],
+  ad_me_mon: ['달마다 잡은 수 (내 기록, 기기 안에서만 셈)', 'Fish by month (your own log, counted on this device)', '月ごとの数（自分の記録、端末内で集計）', '每月数量（你的记录，仅在本机统计）'],
+  wn_qz_h: ['오늘의 물고기 퀴즈', "Today's fish quiz", '今日の魚クイズ', '今日鱼类问答'],
+  wn_qz_p: ['그림자만 보고 물고기를 맞히는 하루 10문제(모두 같은 문제). 닮은 고기·독 가시·금지 체장·보스 고기까지! 친구에게 도전장 링크를 보내 같은 문제로 겨뤄요.', 'Ten a day: name fish from their shadows (the same ten for everyone), with look-alikes, stings, keep sizes and a boss fish. Send a friend a dare link to play the same ten.', '影だけで魚を当てる1日10問（みんな同じ）。そっくりさん・毒トゲ・持ち帰りサイズ・ボス魚も！挑戦状リンクで友だちと勝負。', '每天10题，只看影子猜鱼（大家同题），还有相似鱼、毒刺、可带尺寸和首领鱼！发送战书链接和朋友比拼。'],
+  wn_adwx_h: ['낚시 비서가 날씨와 내 기록도 답해요', 'The helper now knows the weather and your log', '釣りアシスタントが天気と自分の記録にも回答', '钓鱼助手能回答天气和你的记录'],
+  wn_adwx_p: ['"내일 나가도 돼?", "이번 주말 어때?"에 우리 바다의 바람·파도·물때로 답하고, "내 최고 기록은?"에 내 조과로 답해요.', 'Ask "Can I go tomorrow?" or "How is the weekend?" for wind, waves and tide where you fish, or "What\'s my best catch?" for your own log.', '「明日行ける？」「今週末は？」に風・波・潮で、「自分のベストは？」に自分の釣果で答えます。', '问"明天能去吗？""周末怎么样？"会用风、浪、潮汐回答；问"我的最大纪录？"会用你的渔获回答。'],
 });
 
 /* ===== Tackle dictionaries: [ko, en, ja, zh] ===== */
@@ -9764,7 +9961,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-05a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-06a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -9794,34 +9991,45 @@ const WN_ITEMS = [
   ['2026-12-01a', 'wind', 'wn_wm'], ['2026-12-01a', 'live', 'wn_tail'],
   ['2026-12-03a', 'swords', 'wn_duel'], ['2026-12-03a', 'wave', 'wn_flow'],
   ['2026-12-04a', 'medal', 'wn_brawl'], ['2026-12-04a', 'sparkle', 'wn_ad'],
-  ['2026-12-05a', 'fish', 'wn_aq'], ['2026-12-05a', 'live', 'wn_aqlv']
+  ['2026-12-05a', 'fish', 'wn_aq'], ['2026-12-05a', 'live', 'wn_aqlv'],
+  ['2026-12-06a', 'target', 'wn_qz'], ['2026-12-06a', 'sparkle', 'wn_adwx']
 ];
+// lines that need a server update: while it is not in, they are left out (and shown on a later visit once it is)
+const WN_NEED = { wn_tf: 'TF', wn_club: 'TF', wn_trip: 'TP', wn_duel: 'DL', wn_brawl: 'BW' };
+const wnOff = () => { const o = { TF: typeof TF !== 'undefined' && TF.off, TP: typeof TP !== 'undefined' && TP.off, DL: typeof DL !== 'undefined' && DL.off, BW: typeof BW !== 'undefined' && BW.off }; return Object.keys(WN_NEED).filter(k => o[WN_NEED[k]]); };
 // the new look already says the fish were redrawn
 const WN_PART = { wn_fish: 'wn_look' };
 function maybeWhatsNew(tries = 0) {
-  if (window.APP_RT !== 'web' || lsGet('wn', '') === WHATS_NEW || tries > 6) return;
+  if (window.APP_RT !== 'web' || tries > 6) return;
+  const held = (lsGet('wnHold', []) || []).filter(k => WN_NEED[k]);
+  if (lsGet('wn', '') === WHATS_NEW && !held.length) return;
   if (!S.ready || $('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
   // a first visit gets the welcome dialog instead, and someone who joined after the update has nothing to catch up on
-  if (!S.me || !S.me.nick || (S.me.joined && S.me.joined >= Math.min(WN_TS, BOOT_AT))) { lsSet('wn', WHATS_NEW); return; }
-  // the notes need the sea turf (0030), the fishing trips (0031), the duels (0032) and the brawls (0033) on the server: until they are there, wait for a later visit
-  const srv = Promise.all([typeof tfOn === 'function' && tfOn() ? tfLoad(true).then(() => !TF.off) : true,
-    typeof tpOn === 'function' && tpOn() ? tpLoad(true).then(() => !TP.off) : true,
-    typeof dlOn === 'function' && dlOn() ? dlLoad(true).then(() => !DL.off) : true,
-    typeof bwOn === 'function' && bwOn() ? bwLoad(true).then(() => !BW.off) : true]).then(a => a.every(Boolean));
-  Promise.all([myLoginId(), srv]).then(([id, ready]) => {
-    if (S.idOff || !ready || TF.off || TP.off || DL.off || BW.off || lsGet('wn', '') === WHATS_NEW) return; // the server update isn't in yet: try again next visit
+  if (!S.me || !S.me.nick || (S.me.joined && S.me.joined >= Math.min(WN_TS, BOOT_AT))) { lsSet('wn', WHATS_NEW); lsSet('wnHold', null); return; }
+  // ask the server which updates are in (the sea turf 0030, the trips 0031, the duels 0032, the brawls 0033)
+  const srv = Promise.all([typeof tfOn === 'function' && tfOn() ? tfLoad(true) : null, typeof tpOn === 'function' && tpOn() ? tpLoad(true) : null,
+    typeof dlOn === 'function' && dlOn() ? dlLoad(true) : null, typeof bwOn === 'function' && bwOn() ? bwLoad(true) : null]).catch(() => null);
+  Promise.all([myLoginId(), srv]).then(([id]) => {
+    if (S.idOff) return;
     if ($('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
-    const seen = lsGet('wn', '') || ''; lsSet('wn', WHATS_NEW); openWhatsNew(id, seen);
+    const off = wnOff();
+    if (lsGet('wn', '') === WHATS_NEW) { // seen already: only the lines that were waiting for the server, once it has them
+      const now = held.filter(k => !off.includes(k)); if (!now.length) return;
+      lsSet('wnHold', held.filter(k => off.includes(k))); openWhatsNew(id, '', { only: now }); return;
+    }
+    const seen = lsGet('wn', '') || ''; lsSet('wn', WHATS_NEW);
+    lsSet('wnHold', WN_ITEMS.filter(x => x[0] > seen && off.includes(x[2])).map(x => x[2]).concat(held.filter(k => off.includes(k))));
+    openWhatsNew(id, seen, { off });
   });
 }
-function openWhatsNew(id, seen = '') {
+function openWhatsNew(id, seen = '', o = {}) {
   // the newest update first (in the listed order); the login-ID line leads for people who still have no ID
   // a line that only adds to an earlier one is left out when that earlier one (now saying it all) is in the list too
-  const pick0 = WN_ITEMS.filter(x => x[0] > seen && x[2] !== 'wn_id'), keys = new Set(pick0.map(x => x[2]));
+  const pick0 = WN_ITEMS.filter(x => (o.only ? o.only.includes(x[2]) : x[0] > seen && !(o.off || []).includes(x[2])) && x[2] !== 'wn_id'), keys = new Set(pick0.map(x => x[2]));
   const pick = pick0.filter(x => !(WN_PART[x[2]] && keys.has(WN_PART[x[2]])));
   const vers = [...new Set(pick.map(x => x[0]))].sort().reverse();
   const all = vers.flatMap(v => pick.filter(x => x[0] === v));
-  if (!id && idSupported()) all.unshift(WN_ITEMS.find(x => x[2] === 'wn_id'));
+  if (!id && idSupported() && !o.only) all.unshift(WN_ITEMS.find(x => x[2] === 'wn_id'));
   const items = all.slice(0, 6).map(x => [x[1], x[2]]);
   if (!items.length) return;
   const w = openModal(`<div class="wn">
@@ -9970,6 +10178,7 @@ VIEWS.home = {
       ${raidCardHTML()}
       ${liveTeaserHTML()}
       ${msCardHTML()}
+      ${qzCardHTML()}
       ${aqCardHTML()}
       ${recapCardHTML()}
       ${wxCardHTML()}
@@ -18313,6 +18522,12 @@ const AD_KW = {
   night: ['밤', '야간', 'night', 'dark', '夜', '晚上'],
   fresh: ['민물', '강에', '강에서', '저수지', '호수', '댐', 'freshwater', 'river', 'lake', 'pond', '淡水', '川', '湖', '河', '水库'],
   sea: ['바다', '갯바위', '방파제', '선상', '배낚시', ' sea ', 'saltwater', 'ocean', 'pier', 'boat', '海', '堤防', '磯', '船'],
+  wx: ['나가도', '출조', '가도 돼', '가도돼', '갈까', '가볼까', '날씨', '바람', '파도', '물결', 'weather', 'windy', ' wind', 'waves', 'go fishing', 'should i go', 'can i go', '天気', '風', '波', '出船', '行ける', '天气', '风', '浪', '出海', '能去'],
+  tmr: ['내일', 'tomorrow', '明日', 'あした', '明天'],
+  wkd: ['주말', '토요일', '일요일', 'weekend', 'saturday', 'sunday', '週末', '土曜', '日曜', '周末', '周六', '周日', '星期六', '星期天'],
+  mine: ['내 ', '내가', '나의', '제가', '저의', '잡았', '낚았', 'did i', 'have i', '釣った', '钓了', ' my ', ' i ', "i've", '私の', '自分', '僕', '俺', '我的', '我钓', '我'],
+  big: ['최고', '제일 큰', '가장 큰', '젤 큰', '기록', '대물', 'biggest', ' best', 'record', 'largest', '一番大き', '最大', '記録', '最大', '纪录', '记录', '最好'],
+  cnt: ['몇 마리', '몇마리', '잘 잡은', '많이 잡은', '많이 낚', ' most', '一番釣れ', '最多', '몇 종', '얼마나', '통계', 'how many', 'count', 'stats', '何匹', '何種', '何回', '几条', '多少', '统计'],
   season: { 4: ['봄', 'spring', '春'], 7: ['여름', 'summer', '夏'], 9: ['가을', 'autumn', 'fall', '秋'], 0: ['겨울', 'winter', '冬'] },
   region: { KW: ['서해', 'west sea', 'yellow sea', '西海', '黄海'], KS: ['남해', 'south sea', '南海'], KE: ['동해', 'east sea', '東海', '东海'], KJ: ['제주', 'jeju', '済州', '济州'],
     JP: ['일본', 'japan', '日本'], CN: ['중국', 'china', '中国'], TW: ['대만', 'taiwan', '台湾'] }
@@ -18346,7 +18561,7 @@ function adParse(raw) {
     const key = k === 's' ? 'sp' : k; if (!P[key].includes(id)) P[key].push(id);
     q = q.split(w).join(' · ');
   }
-  for (const k of ['when', 'how', 'bait', 'legal', 'tox', 'id', 'now', 'night', 'fresh', 'sea']) P[k] = has(AD_KW[k]);
+  for (const k of ['when', 'how', 'bait', 'legal', 'tox', 'id', 'now', 'night', 'fresh', 'sea', 'wx', 'tmr', 'wkd', 'mine', 'big', 'cnt']) P[k] = has(AD_KW[k]);
   // a month: "3월", "3月", "march"; a season; "지금" is this month
   const mm = /(\d{1,2})\s*(월|月|がつ)/.exec(q); let mo = mm && +mm[1] >= 1 && +mm[1] <= 12 ? +mm[1] - 1 : null;
   if (mo == null) AD_MON.forEach((n, i) => { if (mo == null && new RegExp('(^|[^a-z])(' + n + '|' + n.slice(0, 3) + ')([^a-z]|$)').test(q)) mo = i; });
@@ -18399,6 +18614,10 @@ function adLives(sp, rg) { return !!(sp.ab[rg]); }
 function adAnswer(raw) {
   const P = adParse(raw), W = adWhere(P), { rg, m } = W;
   const sp = P.sp.map(id => SPI[id]).filter(Boolean);
+  // about my own catches: "내 최고 기록은?", "감성돔 몇 마리 잡았어?", "내가 제일 잘 잡은 달은?"
+  if (P.mine && (P.big || P.cnt) && !P.tox && !P.legal && !P.how) return adMine(sp[0]);
+  // the weather: "내일 아침 나가도 돼?", "이번 주말 어때?", "오늘 바람 세?"
+  if (P.wx || ((P.tmr || P.wkd) && !P.now && !sp.length && !P.b.length && !P.l.length && !P.m.length && !P.tox && !P.legal)) return adWx(P);
   const chipsFor = s => [t('ad_c_when', { n: spName(s) }), t('ad_c_how', { n: spName(s) }), t('ad_c_legal', { n: spName(s) }), t('ad_c_id', { n: spName(s) })];
   // two fish and a "difference": side by side
   if (sp.length >= 2 && (P.id || P.when || !(P.how || P.legal || P.tox))) {
@@ -18454,6 +18673,47 @@ function adAnswer(raw) {
   }
   return { text: t('ad_dunno'), chips: adStarters() };
 }
+/* --- the weather where I fish (the website): today, tomorrow or the weekend, with a 7-day strip --- */
+const AD_VERD = { great: 'go', good: 'go', ok: 'meh', low: 'meh', bad: 'stay' };
+function adWx(P) {
+  if (!wxOn()) return { text: t('ad_wx_off'), chips: [t('ad_c_now'), t('ad_c_mine')] };
+  const place = wxPlaces()[0];
+  return plFetch(place).then(d => {
+    if (!d || !d.days || !d.days.length) return { text: t('ad_wx_fail'), chips: [t('ad_c_wx'), t('ad_c_now')] };
+    const days = d.days.map(dd => ({ p: place, dd, s: plScore(dd, place) }));
+    const wk = days.filter(x => plWeekend(x.dd.day)).sort((a, b) => (b.s.total ?? -1) - (a.s.total ?? -1));
+    const pick = P.wkd && wk.length ? wk[0] : P.tmr ? days[1] || days[0] : days[0], best = plBest(days), s = pick.s, dd = pick.dd;
+    const v = AD_VERD[s.level] || 'meh', say = fsSay(s, dd), when = pick === days[0] ? t('ad_today') : pick === days[1] ? t('ad_tmr') : plDayName(dd.day);
+    const tile = (ic, k, x) => `<li class="ad-wt st-${x ? x.st : 'none'}"><span>${icon(ic)}${t(k)}</span><b>${x ? esc(x.word) : '—'}</b><small>${x ? esc(x.sub) : ''}</small></li>`;
+    const strip = days.map(x => { const lv = x.s.level || 'none', h = x.s.total == null ? 8 : Math.max(10, Math.min(100, (x.s.total - 20) * 1.25)); return `<li class="${x === pick ? 'on' : ''}${best && x === best ? ' best' : ''}" title="${esc(plDayName(x.dd.day))}"><i class="lv-${lv}" style="height:${h}%"></i><b>${esc(plWd(x.dd.day))}</b>${best && x === best ? icon('star') : ''}</li>`; }).join('');
+    const text = t('ad_wx_' + v, { d: esc(when), r: esc(place.name), n: s.total ?? '—' }) + (say.why ? ' ' + esc(say.why) + '.' : '') +
+      (best && best !== pick && v !== 'go' ? ' ' + t('ad_wx_best', { d: esc(plDayName(best.dd.day)), n: best.s.total }) : '') +
+      (v !== 'stay' && dd.sr ? ' ' + t('ad_wx_time', { a: dd.sr }) : '');
+    return { text, html: `<div class="ad-wx v-${v}"><div class="ad-wx-h"><span class="ad-wx-n num">${s.total ?? '—'}</span><div><b>${esc(when)} · ${esc(place.name)}</b>${fsChip(s)}</div></div>
+      <ul class="ad-wts">${tile('wind', 'fs_t_wind', fsWind(dd))}${tile('wave', 'fs_t_wave', place.fresh ? null : fsWave(dd))}${tile('cloud', 'fs_t_sky', fsSky(dd))}${tile('moon', 'fs_tide', fsTide(s, place))}</ul>
+      <ol class="ad-strip" aria-label="${esc(t('pl_title'))}">${strip}</ol>
+      <div class="ad-wx-go"><button type="button" class="chip" data-plopen>${icon('sun')}${t('pl_title')}</button><button type="button" class="chip" data-wmopen>${icon('wind')}${t('wm_title')}</button></div></div>`,
+      chips: [P.tmr ? t('ad_c_wkd') : t('ad_c_wx'), t('ad_c_now'), t('ad_c_mine')] };
+  });
+}
+
+/* --- my own catches (this device's log): the biggest, how many, the best month --- */
+function adMine(sp) {
+  const all = (typeof statCatches === 'function' ? statCatches() : myCatches()).filter(c => c && SPI[c.sp]);
+  const cs = sp ? all.filter(c => c.sp === sp.id) : all;
+  if (!all.length) return { text: t('ad_me_none'), html: `<a class="ad-more" href="#scan">${icon('camera')}${t('cta_scan')}</a>`, chips: [t('ad_c_now'), t('ad_c_wx')] };
+  if (!cs.length) return { text: t('ad_me_none_sp', { n: esc(spName(sp)), j: adJ(spName(sp), '은', '는') }), html: adFish(sp.id, '', new Date().getMonth(), homeRegion()), chips: [t('ad_c_how', { n: spName(sp) }), t('ad_c_mine')] };
+  const top = cs.reduce((a, c) => (+c.len || 0) > (+a.len || 0) ? c : a, cs[0]), mon = new Array(12).fill(0), kinds = new Map();
+  for (const c of cs) { const d = new Date(c.ts || c.at || 0); if (!isNaN(d)) mon[d.getMonth()]++; kinds.set(c.sp, (kinds.get(c.sp) || 0) + 1); }
+  const bm = mon.indexOf(Math.max(...mon)), fav = [...kinds.entries()].sort((a, b) => b[1] - a[1])[0];
+  const yr = new Date().getFullYear(), thisYear = cs.filter(c => new Date(c.ts || c.at || 0).getFullYear() === yr).length;
+  const text = sp ? t('ad_me_sp', { n: esc(spName(sp)), c: fmtN(cs.length), b: lenFmt(+top.len || 0), m: adM(bm) })
+    : t('ad_me_all', { c: fmtN(cs.length), k: fmtN(kinds.size), y: fmtN(thisYear), f: esc(nameOf(fav[0])), m: adM(bm) });
+  const bars = mon.map((v, i) => `<i class="${i === bm ? 'on' : ''}" style="height:${Math.max(6, v / Math.max(1, mon[bm]) * 100)}%" title="${esc(adM(i))}: ${v}"></i>`).join('');
+  return { text, html: `<div class="ad-me"><div class="ad-me-top">${adFish(top.sp, t('ad_me_best', { b: lenFmt(+top.len || 0) }), new Date().getMonth(), homeRegion())}</div>
+      <div class="ad-me-mon" aria-hidden="true">${bars}</div><p class="ad-me-cap">${t('ad_me_mon')}</p></div>`,
+    chips: [sp ? t('ad_c_how', { n: spName(sp) }) : t('ad_c_how', { n: nameOf(fav[0]) }), t('ad_c_wx'), t('ad_c_now')] };
+}
 const adWater = (P, sp) => P.fresh && !P.sea ? sp.w !== 'S' : P.sea && !P.fresh ? sp.w !== 'F' : true;
 // the fish that fit, best for this place and month first (fish that do not live here only when nothing here fits)
 function adRank(rg, m, ok, any) {
@@ -18466,7 +18726,7 @@ function adRank(rg, m, ok, any) {
 }
 function adStarters() {
   const rg = homeRegion(), top = inSeasonTop(rg, new Date().getMonth(), 2).map(x => nameOf(x.id));
-  return [t('ad_c_now'), top[0] ? t('ad_c_when', { n: top[0] }) : t('ad_c_krill'), t('ad_c_krill'), top[1] ? t('ad_c_how', { n: top[1] }) : t('ad_c_night'), t('ad_c_tox'), t('ad_c_cmp')];
+  return [t('ad_c_now'), wxOn() ? t('ad_c_wx') : t('ad_c_krill'), top[0] ? t('ad_c_when', { n: top[0] }) : t('ad_c_krill'), t('ad_c_mine'), top[1] ? t('ad_c_how', { n: top[1] }) : t('ad_c_night'), t('ad_c_tox')];
 }
 
 /* --- the chat --- */
@@ -18505,7 +18765,8 @@ function adAsk(q) {
   log.scrollTop = log.scrollHeight; adChips([]);
   AD.busy = true; LVS.play('nib'); LVS.buzz(8);
   let a; try { a = adAnswer(q); } catch (e) { console.warn(e); a = { text: t('ad_dunno'), chips: adStarters() }; }
-  setTimeout(() => {
+  const t0 = Date.now(), wait = wmCalmMotion() ? 60 : 520 + Math.min(500, q.length * 12);
+  Promise.resolve(a).catch(e => { console.warn(e); return { text: t('ad_wx_fail'), chips: adStarters() }; }).then(x => { a = x; setTimeout(() => {
     AD.busy = false; if (!AD.wrap) return;
     const tp = $('#ad-typing', AD.wrap); if (tp) tp.remove();
     AD.log.push(Object.assign({ who: 'a' }, a)); if (AD.log.length > 40) AD.log.splice(1, AD.log.length - 40);
@@ -18513,7 +18774,7 @@ function adAsk(q) {
     const last = log.lastElementChild; if (last) { last.classList.add('in'); last.scrollIntoView({ block: 'nearest', behavior: wmCalmMotion() ? 'auto' : 'smooth' }); }
     log.scrollTop = log.scrollHeight;
     adChips(a.chips); LVS.play('pull'); LVS.buzz([10, 30, 10]);
-  }, wmCalmMotion() ? 60 : 520 + Math.min(500, q.length * 12));
+  }, Math.max(0, wait - (Date.now() - t0))); });
 }
 
 /* --- listening: the browser's own speech recognition, where there is one --- */
@@ -19485,6 +19746,396 @@ async function aqShare(btn) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-aqopen]'); if (b) { e.preventDefault(); aqOpen(b.dataset.aqopen || null); } });
 
+/* ===== 찌릿 물고기 퀴즈 (the daily fish quiz): ten quick questions a day, the same ten for everyone that day.
+   Most show only a fish's shadow: pick its name from four (the wrong ones are its look-alikes, so it is real practice for
+   telling fish apart at the water). Some show the fish in colour next to a twin, one asks whether it stings or is poisonous,
+   one asks the Korean keep size, and the last is a rare "boss" fish worth double. Ten seconds each; the faster, the more
+   points, and right answers in a row build a combo. At the end: a grade, the fish I missed (tap one for the fish guide),
+   a picture to share and a challenge link — a friend who opens it plays the very same ten and sees who won.
+   Everything runs on this device; the link carries only the day, the score and the nickname. ===== */
+const QZ = { el: null, cv: null, g: null, raf: 0, W: 0, H: 0, dpr: 1, T: 0, last: 0, key: null, hide: null, calm: false,
+  run: null, ch: null, view: 'intro', fx: [], shade: new Map(), busy: false };
+const QZ_N = 10, QZ_SEC = 10, QZ_EPOCH = Date.parse('2026-12-06T00:00:00+09:00');
+const QZ_KINDS = ['sil', 'sil', 'pic', 'sil', 'tox', 'sil', 'pic', 'legal', 'sil', 'boss'];
+const QZ_GRADES = [[10, 5], [8, 4], [6, 3], [4, 2], [0, 1]];
+const qzToday = (ms = nowMs()) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+const qzNo = day => Math.max(1, Math.round((Date.parse(day + 'T00:00:00+09:00') - QZ_EPOCH) / 864e5) + 1);
+const qzGrade = c => QZ_GRADES.find(g => c >= g[0])[1];
+const qzCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+let QZ_POOL = null;
+// the fish of Korean waters (sea and fresh): the same list on every device, so the same day gives the same quiz
+function qzPool() { return QZ_POOL || (QZ_POOL = SP.filter(sp => ['KW', 'KS', 'KE', 'KJ', 'KF'].some(r => sp.ab[r]))); }
+
+/* --- the ten questions of a day (or of a practice round): all from one seed --- */
+function qzMake(seed) {
+  const R = FD.seeded(FD.hashStr('qz:' + seed)), pool = qzPool(), used = new Set();
+  const pick = list => list[Math.floor(R() * list.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const take = f => { const c = pool.filter(sp => !used.has(sp.id) && f(sp)); const sp = c.length ? pick(c) : pick(pool.filter(s => !used.has(s.id))); used.add(sp.id); return sp; };
+  // three wrong names: its look-alikes first, then fish of the same build, then any
+  const wrong = sp => {
+    const out = [], add = s => { if (s && s.id !== sp.id && !out.includes(s.id) && out.length < 3) out.push(s.id); };
+    shuffle((sp.lk || []).map(id => SPI[id]).filter(Boolean)).forEach(add);
+    for (const s of shuffle(SP.filter(s => s.id !== sp.id && (s.lk || []).includes(sp.id)))) add(s);
+    for (const s of shuffle(pool.filter(s => s.sh === sp.sh))) add(s);
+    for (const s of shuffle(pool.slice())) add(s);
+    return out;
+  };
+  return QZ_KINDS.map(k => {
+    if (k === 'tox') {
+      const bad = R() < .5, sp = take(s => (bad ? s.tox > 0 : !s.tox) && s.r <= 4);
+      return { k, id: sp.id, ch: ['yes', 'no'], a: sp.tox > 0 ? 0 : 1 };
+    }
+    if (k === 'legal') {
+      const sp = take(s => s.lg && s.lg.min >= 10);
+      const m = sp.lg.min, alt = shuffle([m - 10, m - 5, m + 5, m + 10, m + 15].filter(v => v >= 5)).slice(0, 3);
+      const ch = shuffle([m, ...alt]);
+      return { k, id: sp.id, ch: ch.map(String), a: ch.indexOf(m) };
+    }
+    const sp = take(k === 'boss' ? s => s.r >= 4 : k === 'pic' ? s => (s.lk || []).some(id => SPI[id]) && s.r <= 4 : s => s.r <= 4);
+    const ch = shuffle([sp.id, ...wrong(sp)]);
+    return { k, id: sp.id, ch, a: ch.indexOf(sp.id) };
+  });
+}
+
+/* --- on this device: today's result, the daily streak --- */
+function qzRec() { const v = lsGet('qzRec', null); return v && typeof v === 'object' && v.day ? v : null; }
+function qzRecToday() { const r = qzRec(); return r && r.day === qzToday() ? r : null; }
+function qzStreak() {
+  const v = lsGet('qzStreak', null); if (!v || !v.day) return 0;
+  return v.day === qzToday() || v.day === qzToday(nowMs() - 864e5) ? v.n : 0;
+}
+function qzSave(run) {
+  const day = qzToday(), rec = { day, s: run.score, c: run.right, m: run.marks.join('') };
+  lsSet('qzRec', rec);
+  const v = lsGet('qzStreak', null), y = qzToday(nowMs() - 864e5);
+  if (!v || v.day !== day) lsSet('qzStreak', { day, n: v && v.day === y ? v.n + 1 : 1 });
+  const best = lsGet('qzBest', 0); if (run.score > best) lsSet('qzBest', run.score);
+}
+
+/* --- the challenge link: #quiz=YYYYMMDD-score-right-nick --- */
+function qzCode(day, s, c, nick) {
+  let n = ''; try { n = encodeURIComponent(String(nick || '').slice(0, 16)); } catch (e) { }
+  return day.replace(/-/g, '') + '-' + s + '-' + c + (n ? '-' + n : '');
+}
+function qzParse(code) {
+  const m = /^(\d{8})-(\d{1,5})-(\d{1,2})(?:-(.+))?$/.exec(String(code || '').trim()); if (!m) return null;
+  const day = m[1].slice(0, 4) + '-' + m[1].slice(4, 6) + '-' + m[1].slice(6), s = +m[2], c = +m[3];
+  if (isNaN(Date.parse(day)) || c > QZ_N || s > 99999 || day < '2026-12-01' || day > qzToday(nowMs() + 864e5)) return null;
+  let n = ''; try { n = decodeURIComponent(m[4] || ''); } catch (e) { }
+  return { day, s, c, n: n.replace(/[<>&"'\n\r\u0000-\u001f]/g, '').slice(0, 16) };
+}
+const qzLink = code => SITE_URL + '#quiz=' + code;
+
+/* --- the home card: today's first shadow, the streak, today's result --- */
+function qzCardHTML() {
+  const day = qzToday(), q = qzMake(day)[0], sp = SPI[q.id], rec = qzRecToday(), st = qzStreak();
+  return `<section class="qz-card" aria-label="${esc(t('qz_title'))}">
+    <div class="qz-c-txt"><p class="qz-c-eye">${icon('target')}${t('qz_eye')} <b class="num">#${qzNo(day)}</b></p>
+      <h2>${rec ? t('qz_card_done', { c: rec.c, n: QZ_N }) : t('qz_card_h')}</h2>
+      <p class="qz-c-sub">${rec ? t('qz_card_done_p', { s: fmtN(rec.s), g: t('qz_g' + qzGrade(rec.c)) }) : t('qz_card_p')}</p>
+      <div class="qz-c-row">${st ? `<span class="qz-c-st">${icon('flame')}${t('qz_streak', { n: st })}</span>` : ''}${rec ? `<span class="qz-c-dots" aria-hidden="true">${[...rec.m].map(x => `<i class="${x === '1' ? 'y' : 'n'}"></i>`).join('')}</span>` : ''}</div>
+      <button class="btn btn-light" data-qzopen>${icon(rec ? 'swords' : 'play')}${t(rec ? 'qz_card_again' : 'qz_card_go')}</button></div>
+    <div class="qz-c-art" aria-hidden="true"><span class="qz-c-ring"></span><span class="qz-c-ring r2"></span>${sp ? `<img class="${rec ? '' : 'sil'}" src="${FD.thumb(sp, 220, 120)}" alt="">` : ''}<b class="qz-c-q">${rec ? '' : '?'}</b></div>
+  </section>`;
+}
+
+/* --- open, close --- */
+function qzOpen(opt = {}) {
+  if (QZ.el) { if (opt.ch) { QZ.ch = opt.ch; qzIntro(); } return; }
+  QZ.ch = opt.ch || null; QZ.run = null; QZ.calm = qzCalm(); QZ.fx = [];
+  const el = document.createElement('div'); el.className = 'qz'; el.id = 'qz';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('qz_title'));
+  el.innerHTML = `<canvas class="qz-cv" id="qz-cv" aria-hidden="true"></canvas>
+    <header class="qz-top"><div class="qz-hud" id="qz-hud"></div><button class="qz-ib qz-x" data-qzclose aria-label="${esc(t('close'))}">${icon('x')}</button></header>
+    <div class="qz-timer" id="qz-timer" aria-hidden="true"><i></i></div>
+    <div class="qz-combo" id="qz-combo" aria-live="polite"></div>
+    <main class="qz-panel" id="qz-panel"></main>`;
+  document.body.appendChild(el); document.body.classList.add('has-modal'); QZ.el = el;
+  QZ.cv = $('#qz-cv', el); QZ.g = QZ.cv.getContext('2d');
+  el.addEventListener('click', qzClick);
+  QZ.key = e => {
+    if (!QZ.el || $('.modal-wrap.in')) return;
+    if (e.key === 'Escape') { e.preventDefault(); qzClose(); return; }
+    if (QZ.view === 'q' && /^[1-4]$/.test(e.key)) { const b = $$('.qz-ch button', QZ.el)[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
+    else if (QZ.view === 'q' && QZ.run && QZ.run.q[QZ.run.i].ch.length === 2 && /^[yYoOnNxX]$/.test(e.key)) { const b = $$('.qz-ch button', QZ.el)[/[yYoO]/.test(e.key) ? 0 : 1]; if (b) b.click(); }
+  };
+  document.addEventListener('keydown', QZ.key);
+  QZ.hide = () => { if (!QZ.el) return; if (document.hidden) { cancelAnimationFrame(QZ.raf); QZ.raf = 0; } else if (!QZ.raf) { QZ.last = performance.now(); QZ.raf = requestAnimationFrame(qzFrame); } };
+  document.addEventListener('visibilitychange', QZ.hide);
+  addEventListener('resize', qzSize);
+  qzSize(); qzIntro();
+  QZ.last = performance.now(); QZ.raf = requestAnimationFrame(qzFrame);
+}
+function qzClose() {
+  if (!QZ.el) return;
+  cancelAnimationFrame(QZ.raf); QZ.raf = 0;
+  document.removeEventListener('keydown', QZ.key); document.removeEventListener('visibilitychange', QZ.hide); removeEventListener('resize', qzSize);
+  QZ.el.remove(); QZ.el = null; QZ.run = null; QZ.ch = null;
+  if (!$('.modal-wrap.in')) document.body.classList.remove('has-modal');
+  if (viewOf(S.route) === 'home') rerenderSoon();
+}
+function qzSize() {
+  if (!QZ.el) return;
+  QZ.dpr = Math.min(2, window.devicePixelRatio || 1); QZ.W = innerWidth; QZ.H = innerHeight;
+  QZ.cv.width = Math.round(QZ.W * QZ.dpr); QZ.cv.height = Math.round(QZ.H * QZ.dpr);
+}
+function qzClick(e) {
+  const tg = e.target;
+  if (tg.closest('[data-qzclose]')) { qzClose(); return; }
+  if (tg.closest('[data-qzgo]')) { qzStart(tg.closest('[data-qzgo]').dataset.qzgo); return; }
+  const c = tg.closest('[data-qzch]'); if (c && !c.disabled) { qzAnswer(+c.dataset.qzch); return; }
+  if (tg.closest('[data-qzsend]')) { qzSend(tg.closest('[data-qzsend]')); return; }
+  if (tg.closest('[data-qzpic]')) { qzSharePic(tg.closest('[data-qzpic]')); return; }
+  if (tg.closest('[data-qzintro]')) { qzIntro(); return; }
+  const sp = tg.closest('[data-qzsp]'); if (sp) { openSpecies(sp.dataset.qzsp); return; }
+}
+
+/* --- the screens --- */
+function qzHud(html) { const h = QZ.el && $('#qz-hud', QZ.el); if (h) h.innerHTML = html || ''; }
+function qzIntro() {
+  QZ.view = 'intro'; QZ.run = null; qzTimer(null);
+  const day = qzToday(), rec = qzRecToday(), st = qzStreak(), ch = QZ.ch, chDay = ch && ch.day;
+  const chOld = ch && chDay !== day, chMine = ch && !chOld && rec;
+  QZ.stage = { sp: SPI[qzMake(chDay || day)[0].id], sil: true, rev: 0 };
+  qzHud(`<p class="qz-eye">${icon('target')}${t('qz_eye')}</p>`);
+  $('#qz-panel', QZ.el).innerHTML = `<div class="qz-intro">
+    ${ch ? `<div class="qz-chb">${icon('swords')}<div><b>${t('qz_ch_from', { n: esc(ch.n || t('qz_friend')) })}</b><span>${t('qz_ch_score', { s: fmtN(ch.s), c: ch.c, n: QZ_N })}${chOld ? ' · ' + esc(qzDayName(chDay)) : ''}</span></div></div>` : ''}
+    <h1>${t('qz_title')} <span class="num">#${qzNo(chDay || day)}</span></h1>
+    <p class="qz-lede">${t('qz_lede', { n: QZ_N, s: QZ_SEC })}</p>
+    <ul class="qz-rules"><li>${icon('eye')}<span>${t('qz_r1')}</span></li><li>${icon('bolt')}<span>${t('qz_r2')}</span></li><li>${icon('swords')}<span>${t('qz_r3')}</span></li></ul>
+    ${rec && !ch ? `<p class="qz-done">${icon('check')}${t('qz_done_today', { c: rec.c, n: QZ_N, s: fmtN(rec.s) })}</p>` : ''}
+    ${st ? `<p class="qz-st">${icon('flame')}${t('qz_streak', { n: st })}</p>` : ''}
+    <div class="qz-acts">${ch && !chMine ? `<button class="btn btn-primary btn-lg" data-qzgo="${chOld ? 'ch:' + chDay : 'day'}">${icon('swords')}${t('qz_take')}</button>`
+      : !rec ? `<button class="btn btn-primary btn-lg" data-qzgo="day">${icon('play')}${t('qz_start')}</button>`
+      : `<button class="btn btn-primary btn-lg" data-qzgo="p">${icon('refresh')}${t('qz_practice')}</button>`}
+      ${chMine ? `<p class="qz-cmp-old">${qzVs(rec.s, rec.c, ch)}</p>` : ''}</div>
+    <p class="qz-priv">${icon('lock')}<span>${t('qz_priv')}</span></p>
+  </div>`;
+  setTimeout(() => { const b = QZ.el && $('.qz-acts .btn', QZ.el); if (b) b.focus({ preventScroll: true }); }, 60);
+}
+function qzDayName(day) { try { return new Date(day + 'T12:00:00+09:00').toLocaleDateString(locale(), { month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }); } catch (e) { return day.slice(5); } }
+function qzVs(s, c, ch) {
+  const r = s > ch.s ? 'win' : s < ch.s ? 'lose' : 'draw';
+  return `<span class="qz-vs ${r}">${icon(r === 'win' ? 'trophy' : r === 'lose' ? 'swords' : 'users')}${t('qz_vs_' + r, { n: esc(ch.n || t('qz_friend')), d: fmtN(Math.abs(s - ch.s)) })}</span>`;
+}
+
+// mode: 'day' (today's, kept), 'ch:YYYY-MM-DD' (that day's for a challenge, not kept), 'p' (a practice round)
+function qzStart(mode) {
+  const today = qzToday(), rec = qzRecToday();
+  let seed = today, kind = 'day';
+  if (mode && mode.startsWith('ch:')) { seed = mode.slice(3); kind = seed === today && !rec ? 'day' : 'old'; }
+  else if (mode === 'p' || (mode === 'day' && rec)) { seed = 'p' + nowMs().toString(36) + Math.random().toString(36).slice(2, 6); kind = 'p'; }
+  QZ.run = { seed, kind, q: qzMake(seed), i: -1, score: 0, right: 0, combo: 0, best: 0, marks: [], miss: [], t0: 0, lock: false };
+  LVS.play('cast'); LVS.buzz(10);
+  qzNext();
+}
+function qzNext() {
+  const r = QZ.run; if (!r) return;
+  r.i++; r.lock = false;
+  if (r.i >= QZ_N) { qzEnd(); return; }
+  QZ.view = 'q';
+  const q = r.q[r.i], sp = SPI[q.id], boss = q.k === 'boss';
+  QZ.stage = { sp, sil: q.k === 'sil' || boss, rev: 0, boss, born: QZ.T, shake: 0, bad: false };
+  const ask = q.k === 'tox' ? t('qz_q_tox', { n: esc(spName(sp)) }) : q.k === 'legal' ? t('qz_q_legal', { n: esc(spName(sp)) }) : q.k === 'pic' ? t('qz_q_pic') : boss ? t('qz_q_boss') : t('qz_q_sil');
+  const lab = (c, i) => q.k === 'tox' ? t(c === 'yes' ? 'qz_yes' : 'qz_no') : q.k === 'legal' ? `${c}cm` : esc(nameOf(c));
+  qzHud(`<p class="qz-n"><b class="num">${r.i + 1}</b>/${QZ_N}${boss ? ` <span class="qz-boss">${icon('star')}${t('qz_boss')} ×2</span>` : ''}</p><p class="qz-sc"><b class="num" id="qz-score">${fmtN(r.score)}</b><span>${t('qz_pts')}</span></p>`);
+  $('#qz-panel', QZ.el).innerHTML = `<div class="qz-q">
+    <p class="qz-ask">${ask}</p>
+    <div class="qz-ch${q.ch.length === 2 ? ' two' : ''}" role="group" aria-label="${esc(t('qz_pick'))}">${q.ch.map((c, i) => `<button type="button" data-qzch="${i}"><kbd>${q.ch.length === 2 ? (i ? 'N' : 'Y') : i + 1}</kbd><span>${lab(c, i)}</span></button>`).join('')}</div>
+    <p class="qz-tip" id="qz-tip" hidden></p>
+  </div>`;
+  r.t0 = performance.now(); qzTimer(r.t0);
+  qzFx('ring', QZ.W / 2, qzFishY(), 0);
+}
+function qzAnswer(pick) {
+  const r = QZ.run; if (!r || r.lock || QZ.view !== 'q') return;
+  r.lock = true; qzTimer(null);
+  const q = r.q[r.i], sp = SPI[q.id], left = Math.max(0, QZ_SEC - (performance.now() - r.t0) / 1000), good = pick === q.a;
+  const btns = $$('.qz-ch button', QZ.el); btns.forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add('ok'); else if (i === pick) b.classList.add('bad'); });
+  QZ.stage.rev = .001; QZ.stage.revAt = QZ.T;
+  let gain = 0;
+  if (good) {
+    r.combo++; r.right++; r.best = Math.max(r.best, r.combo);
+    gain = Math.round((100 + left / QZ_SEC * 100) * (1 + .1 * Math.min(5, r.combo - 1)) * (q.k === 'boss' ? 2 : 1));
+    r.score += gain; r.marks.push(1);
+    LVS.play(r.combo >= 3 || q.k === 'boss' ? 'rare' : 'land'); LVS.buzz(r.combo >= 3 ? [30, 40, 30, 40, 60] : [30, 30, 30]);
+    for (let i = 0; i < (QZ.calm ? 0 : 14); i++) qzFx('spark', QZ.W / 2, qzFishY(), i);
+    qzFx('gain', QZ.W / 2, qzFishY() - 60, 0, '+' + fmtN(gain));
+  } else {
+    r.combo = 0; r.marks.push(0); r.miss.push(q.id);
+    QZ.stage.shake = 1; QZ.stage.bad = true;
+    LVS.play('miss'); LVS.buzz([80]);
+  }
+  qzCount($('#qz-score', QZ.el), r.score - gain, r.score);
+  const cb = $('#qz-combo', QZ.el);
+  if (good && r.combo >= 2) { cb.innerHTML = `<b class="num">×${r.combo}</b><span>${t('qz_combo')}</span>`; cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on'); }
+  else cb.classList.remove('on');
+  // the answer, and one line that teaches something
+  const tip = $('#qz-tip', QZ.el);
+  const head = pick < 0 ? t('qz_timeout') : good ? t(r.combo >= 3 ? 'qz_great' : 'qz_right') : t('qz_wrong');
+  const learn = q.k === 'tox' ? (sp.tox ? `${t('tox_' + ['', 'poison', 'sting', 'cig', 'caution'][sp.tox])} — ${t('toxd_' + sp.tox)}` : t('qz_tox_none')) :
+    q.k === 'legal' ? t('qz_legal_is', { n: esc(spName(sp)), m: sp.lg.min }) : esc(dict(sp.idt) || '');
+  tip.innerHTML = `<b class="${good ? 'y' : 'n'}">${icon(good ? 'check' : 'x')}${head}</b> <span class="qz-name">${esc(spName(sp))}</span><span class="qz-learn">${learn}</span>`;
+  tip.hidden = false;
+  setTimeout(qzNext, QZ.calm ? 1500 : good ? 1900 : 2900);
+}
+function qzEnd() {
+  const r = QZ.run; QZ.view = 'end'; qzTimer(null);
+  const ch = QZ.ch, g = qzGrade(r.right), kept = r.kind === 'day';
+  if (kept) qzSave(r);
+  QZ.stage = null;
+  qzHud(`<p class="qz-eye">${icon('target')}${t('qz_eye')}</p>`);
+  const cb = $('#qz-combo', QZ.el); cb.classList.remove('on');
+  const vs = ch && r.seed === ch.day;
+  $('#qz-panel', QZ.el).innerHTML = `<div class="qz-end g${g}">
+    <p class="qz-grade-eye">${r.kind === 'p' ? t('qz_practice_l') : t('qz_title') + ' #' + qzNo(r.seed)}</p>
+    <div class="qz-medal" aria-hidden="true">${icon(g >= 4 ? 'trophy' : g >= 3 ? 'medal' : 'fish')}</div>
+    <h1 class="qz-grade">${t('qz_g' + g)}</h1>
+    <p class="qz-big"><b class="num" id="qz-final">0</b><span>${t('qz_pts')}</span></p>
+    <div class="qz-dots" aria-label="${esc(t('qz_right_of', { c: r.right, n: QZ_N }))}">${r.marks.map(x => `<i class="${x ? 'y' : 'n'}"></i>`).join('')}</div>
+    <p class="qz-sub">${t('qz_right_of', { c: r.right, n: QZ_N })}${r.best >= 2 ? ' · ' + t('qz_best_combo', { n: r.best }) : ''}</p>
+    ${vs ? `<p class="qz-cmp">${qzVs(r.score, r.right, ch)}</p>` : ''}
+    ${r.miss.length ? `<div class="qz-miss"><p>${t('qz_miss_h')}</p><div>${[...new Set(r.miss)].map(id => `<button type="button" data-qzsp="${id}"><img src="${FD.thumb(SPI[id], 120, 70)}" alt=""><span>${esc(nameOf(id))}</span></button>`).join('')}</div></div>` : `<p class="qz-perfect">${icon('sparkle')}${t('qz_perfect')}</p>`}
+    <div class="qz-acts">
+      ${r.kind !== 'p' ? `<button class="btn btn-primary btn-lg" data-qzsend>${icon('swords')}${t('qz_send')}</button>` : ''}
+      <button class="btn btn-light" data-qzpic>${icon('share')}${t('qz_pic')}</button>
+      <button class="btn btn-line" data-qzgo="p">${icon('refresh')}${t('qz_practice')}</button>
+    </div>
+    ${kept ? `<p class="qz-st">${icon('flame')}${t('qz_streak', { n: qzStreak() })} · ${t('qz_tomorrow')}</p>` : r.kind === 'p' ? `<p class="qz-st muted">${t('qz_practice_note')}</p>` : ''}
+  </div>`;
+  qzCount($('#qz-final', QZ.el), 0, r.score, 1200);
+  const won = vs && r.score > ch.s;
+  LVS.play(g >= 4 || won ? 'rare' : 'land'); LVS.buzz(g >= 4 || won ? [60, 40, 60, 40, 200] : [40, 30, 40]);
+  if ((g >= 4 || won) && !QZ.calm) {
+    const box = document.createElement('div'); box.className = 'dl-confetti qz-conf'; box.setAttribute('aria-hidden', 'true');
+    const cols = ['#7CC4FF', '#E3F3FF', '#B9A7FF', '#FF6FB5', '#3989D2', '#FFFFFF'];
+    box.innerHTML = Array.from({ length: 46 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--d:${(Math.random() * .9).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;--c:${cols[i % cols.length]};--s:${(1.6 + Math.random() * 1.4).toFixed(2)}s"></i>`).join('');
+    QZ.el.appendChild(box); setTimeout(() => box.remove(), 4200);
+  }
+  setTimeout(() => { const b = QZ.el && $('.qz-acts .btn', QZ.el); if (b) b.focus({ preventScroll: true }); }, 80);
+}
+function qzCount(el, a, b, ms = 450) {
+  if (!el) return; if (QZ.calm || a === b) { el.textContent = fmtN(b); return; }
+  const t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmtN(Math.round(a + (b - a) * e)); if (k < 1 && el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+
+/* --- the clock: a bar that drains in ten seconds; the last three tick --- */
+function qzTimer(t0) {
+  const el = QZ.el && $('#qz-timer', QZ.el); if (!el) return;
+  QZ.tick = -1;
+  if (t0 == null) { el.classList.remove('on', 'low'); return; }
+  el.classList.add('on'); el.classList.remove('low');
+}
+function qzTimeStep() {
+  const r = QZ.run; if (!r || QZ.view !== 'q' || r.lock) return;
+  const left = QZ_SEC - (performance.now() - r.t0) / 1000, el = $('#qz-timer', QZ.el);
+  if (el) { el.firstElementChild.style.transform = `scaleX(${Math.max(0, left / QZ_SEC)})`; el.classList.toggle('low', left <= 3); }
+  const s = Math.ceil(left); if (s <= 3 && s > 0 && s !== QZ.tick) { QZ.tick = s; LVS.play('nib'); LVS.buzz(6); }
+  if (left <= 0) qzAnswer(-1);
+}
+
+/* --- the stage: deep water, a sonar sweep, the fish (a shadow until answered) --- */
+const qzFishY = () => QZ.H * (QZ.W < 700 ? .3 : .33);
+function qzFx(k, x, y, i, txt) { QZ.fx.push({ k, x, y, a: 0, i, txt, vx: (Math.cos(i * 2.4) * (60 + (i % 4) * 40)), vy: (Math.sin(i * 2.4) * (60 + (i % 3) * 40)) - 40 }); }
+function qzShade(sp, L) {
+  const Lq = Math.max(40, Math.round(L / 10) * 10), key = sp.id + ':' + Lq; let s = QZ.shade.get(key); if (s) return s;
+  const W = Math.ceil(Lq * 1.6), H = Math.ceil(Lq * 1.2), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); FD.draw(c, sp, W / 2, H / 2, Lq, { still: true });
+  c.globalCompositeOperation = 'source-in'; c.fillStyle = '#020814'; c.fillRect(0, 0, W, H);
+  s = { cv, ox: W / 2 * L / Lq, oy: H / 2 * L / Lq, w: W * L / Lq, h: H * L / Lq }; QZ.shade.set(key, s); if (QZ.shade.size > 30) QZ.shade.delete(QZ.shade.keys().next().value); return s;
+}
+function qzFrame(now) {
+  if (!QZ.el) return;
+  const dt = Math.min(.05, (now - QZ.last) / 1000); QZ.last = now; QZ.T += dt;
+  qzTimeStep();
+  const g = QZ.g, W = QZ.W, H = QZ.H, T = QZ.T; g.setTransform(QZ.dpr, 0, 0, QZ.dpr, 0, 0);
+  // water
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0E2A5C'); bg.addColorStop(.5, '#081733'); bg.addColorStop(1, '#040B19');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = qzFishY(), st = QZ.stage;
+  // the spotlight
+  const sl = g.createRadialGradient(cx, cy, 10, cx, cy, Math.min(W, H) * .55); sl.addColorStop(0, st && st.boss ? 'rgba(185,167,255,.32)' : 'rgba(124,196,255,.28)'); sl.addColorStop(1, 'rgba(124,196,255,0)');
+  g.fillStyle = sl; g.fillRect(0, 0, W, H);
+  // sonar rings and a sweep
+  g.save(); g.strokeStyle = 'rgba(124,196,255,.16)'; g.lineWidth = 1;
+  for (let i = 1; i <= 4; i++) { g.beginPath(); g.arc(cx, cy, i * Math.min(W, H) * .11, 0, 6.283); g.stroke(); }
+  if (!QZ.calm) { const a = T * 1.4; const sw = g.createConicGradient ? g.createConicGradient(a, cx, cy) : null; if (sw) { sw.addColorStop(0, 'rgba(124,196,255,.22)'); sw.addColorStop(.12, 'rgba(124,196,255,0)'); sw.addColorStop(1, 'rgba(124,196,255,0)'); g.fillStyle = sw; g.beginPath(); g.arc(cx, cy, Math.min(W, H) * .44, 0, 6.283); g.fill(); } }
+  g.restore();
+  // drifting specks
+  if (!QZ.calm) { const r2 = FD.seeded(9); g.fillStyle = 'rgba(227,243,255,.35)'; for (let i = 0; i < 40; i++) { const x = (r2() * W + T * 8 * (r2() + .2)) % W, y = (r2() * H - T * 14 * (r2() + .3) % H + H) % H; g.beginPath(); g.arc(x, y, .6 + r2() * 1.4, 0, 6.283); g.fill(); } }
+  if (st && st.sp) {
+    const L = Math.min(W * .62, H * .42, 380) * (st.boss ? 1.08 : 1), age = T - (st.born || 0), inK = QZ.calm ? 1 : Math.min(1, age / .45);
+    const shake = st.shake > 0 ? Math.sin(T * 60) * 10 * st.shake : 0; if (st.shake > 0) st.shake = Math.max(0, st.shake - dt * 2.2);
+    if (st.rev > 0 && st.rev < 1) st.rev = Math.min(1, st.rev + dt * 2.6);
+    const bob = QZ.calm ? 0 : Math.sin(T * 1.6) * 6, x = cx + shake + (1 - inK) * -W * .4, y = cy + bob;
+    g.save(); g.globalAlpha = inK;
+    if (st.sil && st.rev < 1) { const s = qzShade(st.sp, L); g.save(); g.translate(x, y); g.rotate(QZ.calm ? 0 : Math.sin(T * 1.1) * .04);
+      g.shadowColor = st.boss ? 'rgba(185,167,255,.9)' : 'rgba(124,196,255,.85)'; g.shadowBlur = 22; g.globalAlpha *= 1 - st.rev; g.drawImage(s.cv, -s.ox, -s.oy, s.w, s.h); g.restore(); }
+    if (!st.sil || st.rev > 0) { g.save(); g.globalAlpha *= st.sil ? st.rev : 1; if (st.rev >= 1 && !st.bad) { g.shadowColor = 'rgba(124,196,255,.7)'; g.shadowBlur = 30; }
+      try { FD.draw(g, st.sp, x, y, L, { t: QZ.calm ? 0 : T * 1.2, still: QZ.calm }); } catch (e) { } g.restore(); }
+    if (st.sil && !st.rev) { g.font = `700 ${Math.round(L * .2)}px "Chakra Petch", sans-serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(227,243,255,.75)'; g.fillText('?', x, y + L * .07); }
+    g.restore();
+  }
+  // sparks, rings and the points that float up
+  for (const f of QZ.fx) {
+    f.a += dt * (f.k === 'gain' ? .7 : 1.3);
+    g.save(); g.globalAlpha = Math.max(0, 1 - f.a);
+    if (f.k === 'spark') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; g.fillStyle = f.i % 3 ? '#7CC4FF' : '#E3F3FF'; g.beginPath(); g.arc(f.x, f.y, 3.2, 0, 6.283); g.fill(); }
+    else if (f.k === 'ring') { g.strokeStyle = '#7CC4FF'; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, 20 + f.a * Math.min(W, H) * .4, 0, 6.283); g.stroke(); }
+    else if (f.k === 'gain') { g.font = `italic 700 34px "Chakra Petch", sans-serif`; g.textAlign = 'center'; g.fillStyle = '#E3F3FF'; g.shadowColor = '#7CC4FF'; g.shadowBlur = 16; g.fillText(f.txt, f.x, f.y - f.a * 50); }
+    g.restore();
+  }
+  QZ.fx = QZ.fx.filter(f => f.a < 1);
+  QZ.raf = requestAnimationFrame(qzFrame);
+}
+
+/* --- sending: the challenge link and the picture (1080×1350; the day, the score, the grade, the dots; no places) --- */
+async function qzSend(btn) {
+  const r = QZ.run; if (!r || btn.disabled) return;
+  const day = r.kind === 'day' ? qzToday() : r.seed;
+  const url = qzLink(qzCode(day, r.score, r.right, S.me && S.me.nick)), text = t('qz_send_text', { s: fmtN(r.score), c: r.right, n: QZ_N, no: qzNo(day) });
+  if (touchDevice() && navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const w = openModal(`<div class="qz-sendbox"><h2>${icon('swords')} ${t('qz_send')}</h2><p class="lede">${t('qz_send_sub')}</p>
+    <div class="qz-link" data-copybox><code class="copy-src">${esc(url)}</code></div>
+    <div class="actions"><button class="btn btn-primary" data-copy="${esc(text + ' ' + url)}">${icon('copy')}${t('share_copy')}</button></div></div>`, { label: t('qz_send') });
+  QZ.sendBox = w;
+}
+async function qzBlob(r) {
+  const W = 1080, H = 1350, P = 72, g0 = qzGrade(r.right);
+  const SANS = '"IBM Plex Sans KR", "IBM Plex Sans JP", "Noto Sans SC", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif', DISP = '"Chakra Petch", ' + SANS;
+  try { await Promise.race([document.fonts.load(`italic 700 120px ${DISP}`, '0123456789'), new Promise(res => setTimeout(res, 2000))]); } catch (e) { }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#16407F'); bg.addColorStop(.55, '#081733'); bg.addColorStop(1, '#040B19'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // sonar rings behind three shadows of the day
+  const cx = W / 2, cy = 600; g.strokeStyle = 'rgba(124,196,255,.18)'; g.lineWidth = 2; for (let i = 1; i <= 5; i++) { g.beginPath(); g.arc(cx, cy, i * 82, 0, 6.283); g.stroke(); }
+  const sl = g.createRadialGradient(cx, cy, 10, cx, cy, 460); sl.addColorStop(0, 'rgba(124,196,255,.3)'); sl.addColorStop(1, 'rgba(124,196,255,0)'); g.fillStyle = sl; g.fillRect(0, 0, W, H);
+  const ids = r.q.filter(q => q.k === 'sil' || q.k === 'boss').slice(0, 3).map(q => q.id);
+  ids.forEach((id, i) => { const L = i === 0 ? 470 : 300, x = i === 0 ? cx : i === 1 ? 250 : W - 250, y = i === 0 ? cy - 20 : cy + 190; const s = qzShade(SPI[id], L); g.save(); g.shadowColor = 'rgba(124,196,255,.8)'; g.shadowBlur = 30; g.globalAlpha = i ? .75 : 1; g.drawImage(s.cv, x - s.ox, y - s.oy, s.w, s.h); g.restore(); });
+  g.textAlign = 'center'; g.fillStyle = 'rgba(227,243,255,.9)'; g.font = `700 120px ${DISP}`; g.fillText('?', cx, cy + 20);
+  // words
+  g.textAlign = 'left'; g.fillStyle = '#7CC4FF'; g.font = `700 40px ${DISP}`; g.fillText(r.kind === 'p' ? 'FISH QUIZ' : 'FISH QUIZ #' + qzNo(r.kind === 'day' ? qzToday() : r.seed), P, 118);
+  g.fillStyle = '#FFFFFF'; g.font = `800 66px ${SANS}`; g.fillText(fitText(g, t('qz_g' + g0), W - P * 2), P, 200);
+  g.fillStyle = '#BFE4FF'; g.font = `500 36px ${SANS}`; g.fillText(fitText(g, (S.me && S.me.nick) || '', W - P * 2), P, 254);
+  const bot = g.createLinearGradient(0, H - 420, 0, H); bot.addColorStop(0, 'rgba(4,11,25,0)'); bot.addColorStop(.4, 'rgba(4,11,25,.85)'); bot.addColorStop(1, 'rgba(4,11,25,.98)'); g.fillStyle = bot; g.fillRect(0, H - 420, W, 420);
+  g.textAlign = 'center'; g.fillStyle = '#7CC4FF'; g.font = `italic 700 150px ${DISP}`; g.fillText(fmtN(r.score), cx, H - 230);
+  g.fillStyle = '#E3F3FF'; g.font = `600 34px ${SANS}`; g.fillText(fitText(g, t('qz_right_of', { c: r.right, n: QZ_N }) + ' · ' + t('qz_pts'), W - P * 2), cx, H - 178);
+  const dw = 54, gap = 14, x0 = cx - (QZ_N * dw + (QZ_N - 1) * gap) / 2;
+  r.marks.forEach((m, i) => { g.fillStyle = m ? '#7CC4FF' : 'rgba(227,243,255,.18)'; g.beginPath(); g.roundRect ? g.roundRect(x0 + i * (dw + gap), H - 150, dw, 18, 9) : g.rect(x0 + i * (dw + gap), H - 150, dw, 18); g.fill(); });
+  g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(P, H - 86, W - P * 2, 2);
+  g.fillStyle = '#FFFFFF'; g.font = `800 34px ${SANS}`; g.fillText(`${APP_NAME[0]} ${APP_NAME[1]}`, P, H - 36);
+  g.textAlign = 'right'; g.fillStyle = '#8E9BB0'; g.font = `500 26px ${SANS}`; g.fillText(SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), W - P, H - 36);
+  return new Promise(res => cv.toBlob(b => res(b), 'image/jpeg', .9));
+}
+async function qzSharePic(btn) {
+  const r = QZ.run; if (!r || btn.disabled) return; btn.disabled = true;
+  try { const b = await qzBlob(r); await shareImage(b, 'zzirit-fish-quiz.jpg', t('qz_send_text', { s: fmtN(r.score), c: r.right, n: QZ_N, no: qzNo(r.kind === 'day' ? qzToday() : r.seed) }), { title: 'qz_pic', sub: 'qz_pic_sub' }); }
+  catch (e) { console.warn(e); toast(t('share_fail'), 'warn'); }
+  finally { btn.disabled = false; }
+}
+function qzFromLink(code) { const ch = qzParse(code); if (!ch) { toast(t('qz_bad_link'), 'warn'); return; } qzOpen({ ch }); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-qzopen]'); if (b) { e.preventDefault(); qzOpen(); } });
+
 /* ===== 어탁 (gyotaku): the catch printed in ink on paper, the old way anglers kept a fish. Made on this device from the
    species drawing and the length the angler registered — the photo is not needed and nothing is sent anywhere.
    The paper lies over the print first; tap (or pull it up) to peel it off. Three inks: 먹 (sumi black), 쪽빛 (indigo),
@@ -19968,6 +20619,7 @@ function onHash() {
   if (/^trip=/.test(h)) { TP.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7); h = S.route && S.route !== 'trip' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(tpFromLink, 300); }
   if (/^duel=/.test(h)) { DL.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'duel' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(dlFromLink, 300); }
   if (/^brawl=/.test(h)) { BW.want = decodeURIComponent(h.slice(6)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'brawl' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(bwFromLink, 300); }
+  if (/^quiz(=|$)/.test(h)) { const code = h.slice(5); h = S.route && S.route !== 'quiz' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(() => { if (code) qzFromLink(code); else qzOpen(); }, 300); }
   if (h === 'shop') { S.seaTab = 'shop'; h = 'sea'; }
   if (h === 'dm') { S.chatTab = 'dm'; S.dmPeer = null; h = 'chat'; try { history.replaceState(null, '', '#chat'); } catch (e) { } } // a 1:1 notice opens the conversations
   // an invite from a friend in 찌릿 라이브: #live=lng,lat,nick (the rough spot of the water, about 100 m)

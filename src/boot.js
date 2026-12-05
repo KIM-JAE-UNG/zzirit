@@ -101,6 +101,7 @@ function onHash() {
   if (/^trip=/.test(h)) { TP.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7); h = S.route && S.route !== 'trip' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(tpFromLink, 300); }
   if (/^duel=/.test(h)) { DL.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'duel' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(dlFromLink, 300); }
   if (/^brawl=/.test(h)) { BW.want = decodeURIComponent(h.slice(6)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'brawl' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(bwFromLink, 300); }
+  if (/^quiz(=|$)/.test(h)) { const code = h.slice(5); h = S.route && S.route !== 'quiz' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(() => { if (code) qzFromLink(code); else qzOpen(); }, 300); }
   if (h === 'shop') { S.seaTab = 'shop'; h = 'sea'; }
   if (h === 'dm') { S.chatTab = 'dm'; S.dmPeer = null; h = 'chat'; try { history.replaceState(null, '', '#chat'); } catch (e) { } } // a 1:1 notice opens the conversations
   // an invite from a friend in 찌릿 라이브: #live=lng,lat,nick (the rough spot of the water, about 100 m)

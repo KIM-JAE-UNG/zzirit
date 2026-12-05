@@ -411,7 +411,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await W.waitForTimeout(600); await W.reload(); await W.waitForTimeout(5500);
   ok(!!(await W.$('.wn')), 'an earlier member sees what changed');
   ok(!!(await W.$('#wn-id')), 'update notes offer to create a login ID');
-  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length <= 6 && /찌릿 아쿠아리움/.test(n.textContent) && /새 고기는 수족관으로/.test(n.textContent) && /찌릿 난투전/.test(n.textContent) && /찌릿 낚시 비서/.test(n.textContent) && /찌릿 듀얼/.test(n.textContent) && !/순풍 캐스팅/.test(n.textContent) && !/친구와 출조 약속/.test(n.textContent) && !/원정대 응원/.test(n.textContent) && !/바다 땅따먹기/.test(n.textContent) && !/동호회 대항전/.test(n.textContent) && !/어탁 만들기/.test(n.textContent) && !/사진으로 길이 재기/.test(n.textContent) && !/배 위에서 감정 표현/.test(n.textContent) && !/괴어 레이드 원정대/.test(n.textContent) && !/나의 낚시 여행/.test(n.textContent) && !/합동 챔질 보너스/.test(n.textContent) && !/출조 플래너/.test(n.textContent) && !/레이드 기록과 괴어 칭호/.test(n.textContent) && !/전설의 괴어 레이드/.test(n.textContent) && !/나의 낚시 결산/.test(n.textContent) && !/더 빨리 열려요/.test(n.textContent) && !/도감 세트와 칭호/.test(n.textContent) && !/잡은 고기 자랑 카드/.test(n.textContent) && !/캐릭터 감정 표현/.test(n.textContent) && !/오늘의 미션/.test(n.textContent) && !/실제처럼/.test(n.textContent) && !/미니게임:|갯바위 공원 개장/.test(n.textContent)), 'update notes list the newest features (at most 6 lines)');
+  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length <= 6 && /찌릿 아쿠아리움/.test(n.textContent) && /새 고기는 수족관으로/.test(n.textContent) && /찌릿 난투전/.test(n.textContent) && /오늘의 물고기 퀴즈/.test(n.textContent) && /날씨와 내 기록/.test(n.textContent) && !/찌릿 듀얼/.test(n.textContent) && !/순풍 캐스팅/.test(n.textContent) && !/친구와 출조 약속/.test(n.textContent) && !/원정대 응원/.test(n.textContent) && !/바다 땅따먹기/.test(n.textContent) && !/동호회 대항전/.test(n.textContent) && !/어탁 만들기/.test(n.textContent) && !/사진으로 길이 재기/.test(n.textContent) && !/배 위에서 감정 표현/.test(n.textContent) && !/괴어 레이드 원정대/.test(n.textContent) && !/나의 낚시 여행/.test(n.textContent) && !/합동 챔질 보너스/.test(n.textContent) && !/출조 플래너/.test(n.textContent) && !/레이드 기록과 괴어 칭호/.test(n.textContent) && !/전설의 괴어 레이드/.test(n.textContent) && !/나의 낚시 결산/.test(n.textContent) && !/더 빨리 열려요/.test(n.textContent) && !/도감 세트와 칭호/.test(n.textContent) && !/잡은 고기 자랑 카드/.test(n.textContent) && !/캐릭터 감정 표현/.test(n.textContent) && !/오늘의 미션/.test(n.textContent) && !/실제처럼/.test(n.textContent) && !/미니게임:|갯바위 공원 개장/.test(n.textContent)), 'update notes list the newest features (at most 6 lines)');
   ok(await W.$eval('.wn', n => !/초기화/.test(n.textContent)), 'update notes do not claim a reset that the server has not done');
   await shot(W, 'q04_whatsnew');
   await W.click('#wn-ok'); await W.waitForTimeout(400); await W.reload(); await W.waitForTimeout(5000);
@@ -422,7 +422,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
     const r = await W.$eval('.wn', (n, [w, x]) => n.querySelectorAll('.wn-list li').length === w.length && w.every(k => n.textContent.includes(k)) && x.every(k => !n.textContent.includes(k)), [want, not]).catch(() => false);
     await W.click('#wn-ok').catch(() => null); await W.waitForTimeout(300); return r;
   };
-  const WN6 = ['찌릿 아쿠아리움', '새 고기는 수족관으로', '찌릿 난투전', '찌릿 낚시 비서', '찌릿 듀얼', '물흐름 지도'];
+  const WN6 = ['오늘의 물고기 퀴즈', '날씨와 내 기록', '찌릿 아쿠아리움', '새 고기는 수족관으로', '찌릿 난투전', '찌릿 낚시 비서'];
   for (const seen of ['2026-11-07b', '2026-11-12a', '2026-11-13a', '2026-11-17a', '2026-11-18a', '2026-11-19a', '2026-11-20a', '2026-11-21a', '2026-11-22a', '2026-11-23a', '2026-11-24a'])
     ok(await wnSeen(seen, WN6, ['전설의 괴어 레이드', '나의 낚시 결산', '더 빨리 열려요', '잡은 고기 자랑 카드', '도감 세트와 칭호', '출조 플래너', '나의 낚시 여행', '합동 챔질 보너스', '바다 땅따먹기']), 'after ' + seen + ': the six newest (the brawl and the helper first)');
   ok(await wnSeen('2026-11-26a', WN6, ['출조 플래너', '괴어 레이드 원정대']), 'after 11-26: the newest six');
@@ -432,10 +432,18 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   ok(await wnSeen('2026-11-29a', WN6, ['바다 땅따먹기']), 'after 11-29: 11-30, 12-01 and today');
   ok(await wnSeen('2026-11-30a', WN6, ['친구와 출조 약속']), 'after 11-30: 12-01, 12-03 and today');
   ok(await wnSeen('2026-12-01a', WN6, ['순풍 캐스팅']), 'after 12-01: 12-03, 12-04 and today');
-  ok(await wnSeen('2026-12-03a', WN6.slice(0, 4), ['찌릿 듀얼', '물흐름 지도']), 'after 12-03: 12-04 and today');
-  ok(await wnSeen('2026-12-04a', WN6.slice(0, 2), ['찌릿 난투전', '찌릿 낚시 비서']), 'after 12-04: only today\'s two');
+  ok(await wnSeen('2026-12-03a', WN6, ['찌릿 듀얼', '물흐름 지도']), 'after 12-03: 12-04, 12-05 and today');
+  ok(await wnSeen('2026-12-04a', WN6.slice(0, 4), ['찌릿 난투전', '찌릿 낚시 비서']), 'after 12-04: 12-05 and today');
+  ok(await wnSeen('2026-12-05a', WN6.slice(0, 2), ['찌릿 아쿠아리움', '새 고기는 수족관으로']), 'after 12-05: only today\'s two');
+  // a server update that is not in yet: its line waits, the rest show now; once it is in, only that line comes
+  await W.evaluate(() => openWhatsNew('someid', '2026-12-03a', { off: ['wn_brawl'] })); await W.waitForTimeout(500);
+  ok(await W.$eval('.wn', n => !/찌릿 난투전/.test(n.textContent) && /오늘의 물고기 퀴즈/.test(n.textContent) && /찌릿 낚시 비서/.test(n.textContent)).catch(() => false), 'a line whose server update is missing waits');
+  await W.click('#wn-ok'); await W.waitForTimeout(300);
+  await W.evaluate(() => openWhatsNew('someid', '', { only: ['wn_brawl'] })); await W.waitForTimeout(500);
+  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 1 && /찌릿 난투전/.test(n.textContent)).catch(() => false), 'and shows alone once the server has it');
+  await W.click('#wn-ok'); await W.waitForTimeout(300);
   await W.evaluate(() => openWhatsNew('someid', '2026-11-25a')); await W.waitForTimeout(500);
-  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 6 && /찌릿 난투전/.test(n.textContent) && /찌릿 듀얼/.test(n.textContent) && !/바다 땅따먹기/.test(n.textContent) && !/나의 낚시 여행/.test(n.textContent) && !/친구와 출조 약속/.test(n.textContent) && /찌릿 아쿠아리움/.test(n.textContent) && /물흐름 지도/.test(n.textContent) && !/어탁/.test(n.textContent) && !/괴어 레이드 원정대/.test(n.textContent) && !/출조 플래너/.test(n.textContent) && !/2시간마다/.test(n.textContent)).catch(() => false), 'after 11-25: the newest six (the aquarium, the brawl, the helper, the duel, the current map)');
+  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 6 && /찌릿 난투전/.test(n.textContent) && /오늘의 물고기 퀴즈/.test(n.textContent) && !/찌릿 듀얼/.test(n.textContent) && !/바다 땅따먹기/.test(n.textContent) && !/나의 낚시 여행/.test(n.textContent) && !/친구와 출조 약속/.test(n.textContent) && /찌릿 아쿠아리움/.test(n.textContent) && !/물흐름 지도/.test(n.textContent) && !/어탁/.test(n.textContent) && !/괴어 레이드 원정대/.test(n.textContent) && !/출조 플래너/.test(n.textContent) && !/2시간마다/.test(n.textContent)).catch(() => false), 'after 11-25: the newest six (the quiz, the helper\'s weather, the aquarium, the brawl, the helper)');
   await shot(W, 'q05_whatsnew_raid');
   await W.click('#wn-ok'); await W.waitForTimeout(400);
   // photo cache: a second visit doesn't download the same photos again

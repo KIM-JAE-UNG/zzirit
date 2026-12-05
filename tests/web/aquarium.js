@@ -111,7 +111,11 @@ const CATCHES = [
     // tap the water: a ripple and the fish near it dart away
     at = await fishAt(A, 'mebaru');
     const before = await A.evaluate(() => AQ.sw.filter(s => s.boost > 0).length);
-    await A.mouse.click(Math.min(1300, at.x + 120), at.y);
+    // a spot in open water near it (a tap on another fish would pick that fish instead)
+    const spot = await A.evaluate(() => { const f = AQ.sw.find(s => s.id === 'mebaru' && !s.shadow && !s.drop);
+      for (const [dx, dy] of [[120, 0], [-120, 0], [0, 90], [0, -90], [150, 60], [-150, -60], [90, -90], [-90, 90], [60, 0], [-60, 0]]) { const x = f.x + dx, y = f.y + dy; if (x > 10 && x < AQ.W - 10 && y > 130 && y < AQ.H - 130 && !aqHit(x, y) && !aqHit(x + 8, y) && !aqHit(x - 8, y)) return { x, y }; }
+      return { x: Math.min(1300, f.x + 120), y: f.y }; });
+    await A.mouse.click(spot.x, spot.y);
     const tap = await A.evaluate(() => ({ rip: AQ.rip.length, boost: AQ.sw.filter(s => s.boost > 0).length }));
     ok(tap.rip >= 1 && tap.boost > before, 'tap the water: a ripple, the fish nearby dart away ' + JSON.stringify(tap));
     // feed: pellets fall, the fish eat them, the streak counts

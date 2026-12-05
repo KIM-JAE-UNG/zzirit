@@ -1190,7 +1190,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-05a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-06a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -1220,34 +1220,45 @@ const WN_ITEMS = [
   ['2026-12-01a', 'wind', 'wn_wm'], ['2026-12-01a', 'live', 'wn_tail'],
   ['2026-12-03a', 'swords', 'wn_duel'], ['2026-12-03a', 'wave', 'wn_flow'],
   ['2026-12-04a', 'medal', 'wn_brawl'], ['2026-12-04a', 'sparkle', 'wn_ad'],
-  ['2026-12-05a', 'fish', 'wn_aq'], ['2026-12-05a', 'live', 'wn_aqlv']
+  ['2026-12-05a', 'fish', 'wn_aq'], ['2026-12-05a', 'live', 'wn_aqlv'],
+  ['2026-12-06a', 'target', 'wn_qz'], ['2026-12-06a', 'sparkle', 'wn_adwx']
 ];
+// lines that need a server update: while it is not in, they are left out (and shown on a later visit once it is)
+const WN_NEED = { wn_tf: 'TF', wn_club: 'TF', wn_trip: 'TP', wn_duel: 'DL', wn_brawl: 'BW' };
+const wnOff = () => { const o = { TF: typeof TF !== 'undefined' && TF.off, TP: typeof TP !== 'undefined' && TP.off, DL: typeof DL !== 'undefined' && DL.off, BW: typeof BW !== 'undefined' && BW.off }; return Object.keys(WN_NEED).filter(k => o[WN_NEED[k]]); };
 // the new look already says the fish were redrawn
 const WN_PART = { wn_fish: 'wn_look' };
 function maybeWhatsNew(tries = 0) {
-  if (window.APP_RT !== 'web' || lsGet('wn', '') === WHATS_NEW || tries > 6) return;
+  if (window.APP_RT !== 'web' || tries > 6) return;
+  const held = (lsGet('wnHold', []) || []).filter(k => WN_NEED[k]);
+  if (lsGet('wn', '') === WHATS_NEW && !held.length) return;
   if (!S.ready || $('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
   // a first visit gets the welcome dialog instead, and someone who joined after the update has nothing to catch up on
-  if (!S.me || !S.me.nick || (S.me.joined && S.me.joined >= Math.min(WN_TS, BOOT_AT))) { lsSet('wn', WHATS_NEW); return; }
-  // the notes need the sea turf (0030), the fishing trips (0031), the duels (0032) and the brawls (0033) on the server: until they are there, wait for a later visit
-  const srv = Promise.all([typeof tfOn === 'function' && tfOn() ? tfLoad(true).then(() => !TF.off) : true,
-    typeof tpOn === 'function' && tpOn() ? tpLoad(true).then(() => !TP.off) : true,
-    typeof dlOn === 'function' && dlOn() ? dlLoad(true).then(() => !DL.off) : true,
-    typeof bwOn === 'function' && bwOn() ? bwLoad(true).then(() => !BW.off) : true]).then(a => a.every(Boolean));
-  Promise.all([myLoginId(), srv]).then(([id, ready]) => {
-    if (S.idOff || !ready || TF.off || TP.off || DL.off || BW.off || lsGet('wn', '') === WHATS_NEW) return; // the server update isn't in yet: try again next visit
+  if (!S.me || !S.me.nick || (S.me.joined && S.me.joined >= Math.min(WN_TS, BOOT_AT))) { lsSet('wn', WHATS_NEW); lsSet('wnHold', null); return; }
+  // ask the server which updates are in (the sea turf 0030, the trips 0031, the duels 0032, the brawls 0033)
+  const srv = Promise.all([typeof tfOn === 'function' && tfOn() ? tfLoad(true) : null, typeof tpOn === 'function' && tpOn() ? tpLoad(true) : null,
+    typeof dlOn === 'function' && dlOn() ? dlLoad(true) : null, typeof bwOn === 'function' && bwOn() ? bwLoad(true) : null]).catch(() => null);
+  Promise.all([myLoginId(), srv]).then(([id]) => {
+    if (S.idOff) return;
     if ($('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
-    const seen = lsGet('wn', '') || ''; lsSet('wn', WHATS_NEW); openWhatsNew(id, seen);
+    const off = wnOff();
+    if (lsGet('wn', '') === WHATS_NEW) { // seen already: only the lines that were waiting for the server, once it has them
+      const now = held.filter(k => !off.includes(k)); if (!now.length) return;
+      lsSet('wnHold', held.filter(k => off.includes(k))); openWhatsNew(id, '', { only: now }); return;
+    }
+    const seen = lsGet('wn', '') || ''; lsSet('wn', WHATS_NEW);
+    lsSet('wnHold', WN_ITEMS.filter(x => x[0] > seen && off.includes(x[2])).map(x => x[2]).concat(held.filter(k => off.includes(k))));
+    openWhatsNew(id, seen, { off });
   });
 }
-function openWhatsNew(id, seen = '') {
+function openWhatsNew(id, seen = '', o = {}) {
   // the newest update first (in the listed order); the login-ID line leads for people who still have no ID
   // a line that only adds to an earlier one is left out when that earlier one (now saying it all) is in the list too
-  const pick0 = WN_ITEMS.filter(x => x[0] > seen && x[2] !== 'wn_id'), keys = new Set(pick0.map(x => x[2]));
+  const pick0 = WN_ITEMS.filter(x => (o.only ? o.only.includes(x[2]) : x[0] > seen && !(o.off || []).includes(x[2])) && x[2] !== 'wn_id'), keys = new Set(pick0.map(x => x[2]));
   const pick = pick0.filter(x => !(WN_PART[x[2]] && keys.has(WN_PART[x[2]])));
   const vers = [...new Set(pick.map(x => x[0]))].sort().reverse();
   const all = vers.flatMap(v => pick.filter(x => x[0] === v));
-  if (!id && idSupported()) all.unshift(WN_ITEMS.find(x => x[2] === 'wn_id'));
+  if (!id && idSupported() && !o.only) all.unshift(WN_ITEMS.find(x => x[2] === 'wn_id'));
   const items = all.slice(0, 6).map(x => [x[1], x[2]]);
   if (!items.length) return;
   const w = openModal(`<div class="wn">
