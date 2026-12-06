@@ -949,6 +949,7 @@ function openSpecies(id) {
         <div class="chips">${sp.lu.map(b => `<span class="chip chip-lure">${esc(dict(LURE[b]))}</span>`).join('') || `<span class="muted">—</span>`}</div>
         <h3 class="mt">${t('rec_methods')}</h3>
         <div class="chips">${sp.me.map(b => `<span class="chip">${esc(dict(METHOD[b]))}</span>`).join('')}</div>
+        ${typeof knRecHTML === 'function' ? knRecHTML(sp) : ''}
       </section>
       <div class="sps-grid">
         <section><h3>${t('id_tips')}</h3><p>${esc(dict(sp.idt))}</p>${(sp.lk || []).filter(x => SPI[x]).length ? `<p class="lk">${t('lookalikes')} ${(sp.lk || []).filter(x => SPI[x]).map(x => `<button class="link" data-sp="${x}">${esc(nameOf(x))}</button>`).join(' · ')}</p>` : ''}</section>
@@ -1190,7 +1191,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-06a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-07a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -1221,7 +1222,8 @@ const WN_ITEMS = [
   ['2026-12-03a', 'swords', 'wn_duel'], ['2026-12-03a', 'wave', 'wn_flow'],
   ['2026-12-04a', 'medal', 'wn_brawl'], ['2026-12-04a', 'sparkle', 'wn_ad'],
   ['2026-12-05a', 'fish', 'wn_aq'], ['2026-12-05a', 'live', 'wn_aqlv'],
-  ['2026-12-06a', 'target', 'wn_qz'], ['2026-12-06a', 'sparkle', 'wn_adwx']
+  ['2026-12-06a', 'target', 'wn_qz'], ['2026-12-06a', 'sparkle', 'wn_adwx'],
+  ['2026-12-07a', 'knot', 'wn_kn'], ['2026-12-07a', 'sparkle', 'wn_knad']
 ];
 // lines that need a server update: while it is not in, they are left out (and shown on a later visit once it is)
 const WN_NEED = { wn_tf: 'TF', wn_club: 'TF', wn_trip: 'TP', wn_duel: 'DL', wn_brawl: 'BW' };

@@ -89,6 +89,7 @@ VIEWS.home = {
       ${liveTeaserHTML()}
       ${msCardHTML()}
       ${qzCardHTML()}
+      ${knCardHTML()}
       ${aqCardHTML()}
       ${recapCardHTML()}
       ${wxCardHTML()}
@@ -973,6 +974,7 @@ VIEWS.tackle = {
           <h3 class="h4">${t('rec_lures')}</h3>${sp.lu.length ? `<ol class="rank-list">${sp.lu.map((l, i) => `<li><span class="num">${i + 1}</span>${esc(dict(LURE[l]))}</li>`).join('')}</ol>
           <div class="colors"><span class="muted small">${t('tk_colors')}</span>${colors.map(c => `<span class="swatch" style="--c:${c[0]}"></span><span class="small">${esc(dict(c[1]))}</span>`).join('')}</div>` : `<p class="muted">${t('tk_no_lure')}</p>`}
           <h3 class="h4">${t('rec_methods')}</h3><div class="chips">${methods.map(x => `<span class="chip">${esc(dict(METHOD[x]))}</span>`).join('')}</div>
+          ${typeof knRecHTML === 'function' ? knRecHTML(sp) : ''}
           <div class="tip-box">${icon('sparkle')}<p>${esc(dict(sp.t))}</p></div>
           ${sp.lg && (sp.lg.min || sp.lg.cl) ? `<p class="small">${icon('lock')} ${sp.lg.min ? t('lg_min_short', { n: sp.lg.min }) : ''} ${sp.lg.cl ? t('lg_closed', { d: closedText(sp) }) : ''}</p>` : ''}
         </section>

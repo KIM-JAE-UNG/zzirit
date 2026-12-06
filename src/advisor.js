@@ -24,6 +24,7 @@ const AD_KW = {
   mine: ['내 ', '내가', '나의', '제가', '저의', '잡았', '낚았', 'did i', 'have i', '釣った', '钓了', ' my ', ' i ', "i've", '私の', '自分', '僕', '俺', '我的', '我钓', '我'],
   big: ['최고', '제일 큰', '가장 큰', '젤 큰', '기록', '대물', 'biggest', ' best', 'record', 'largest', '一番大き', '最大', '記録', '最大', '纪录', '记录', '最好'],
   cnt: ['몇 마리', '몇마리', '잘 잡은', '많이 잡은', '많이 낚', ' most', '一番釣れ', '最多', '몇 종', '얼마나', '통계', 'how many', 'count', 'stats', '何匹', '何種', '何回', '几条', '多少', '统计'],
+  knot: ['매듭', '묶는 법', '묶는법', '묶어', '묶지', '묶나', 'knot', ' tie ', ' tie?', 'ノット', '結び', '結ぶ', '结法', '打结', '怎么绑', '绑钩', '绑'],
   season: { 4: ['봄', 'spring', '春'], 7: ['여름', 'summer', '夏'], 9: ['가을', 'autumn', 'fall', '秋'], 0: ['겨울', 'winter', '冬'] },
   region: { KW: ['서해', 'west sea', 'yellow sea', '西海', '黄海'], KS: ['남해', 'south sea', '南海'], KE: ['동해', 'east sea', '東海', '东海'], KJ: ['제주', 'jeju', '済州', '济州'],
     JP: ['일본', 'japan', '日本'], CN: ['중국', 'china', '中国'], TW: ['대만', 'taiwan', '台湾'] }
@@ -57,7 +58,10 @@ function adParse(raw) {
     const key = k === 's' ? 'sp' : k; if (!P[key].includes(id)) P[key].push(id);
     q = q.split(w).join(' · ');
   }
-  for (const k of ['when', 'how', 'bait', 'legal', 'tox', 'id', 'now', 'night', 'fresh', 'sea', 'wx', 'tmr', 'wkd', 'mine', 'big', 'cnt']) P[k] = has(AD_KW[k]);
+  // a knot named by name ("팔로마", "uni knot", "8の字")
+  const KNW = { clinch: ['클린치', 'clinch', 'クリンチ', '克林奇'], palomar: ['팔로마', 'palomar', 'パロマー', '帕洛马'], uni: ['유니', ' uni ', 'uni knot', 'ユニ', '万能结'], eight: ['8자', 'figure 8', 'figure-8', 'figure eight', '8の字', '8字'] };
+  for (const k in KNW) if (KNW[k].some(w => q.includes(w))) P.kn = k;
+  for (const k of ['when', 'how', 'bait', 'legal', 'tox', 'id', 'now', 'night', 'fresh', 'sea', 'wx', 'tmr', 'wkd', 'mine', 'big', 'cnt', 'knot']) P[k] = has(AD_KW[k]);
   // a month: "3월", "3月", "march"; a season; "지금" is this month
   const mm = /(\d{1,2})\s*(월|月|がつ)/.exec(q); let mo = mm && +mm[1] >= 1 && +mm[1] <= 12 ? +mm[1] - 1 : null;
   if (mo == null) AD_MON.forEach((n, i) => { if (mo == null && new RegExp('(^|[^a-z])(' + n + '|' + n.slice(0, 3) + ')([^a-z]|$)').test(q)) mo = i; });
@@ -114,6 +118,8 @@ function adAnswer(raw) {
   if (P.mine && (P.big || P.cnt) && !P.tox && !P.legal && !P.how) return adMine(sp[0]);
   // the weather: "내일 아침 나가도 돼?", "이번 주말 어때?", "오늘 바람 세?"
   if (P.wx || ((P.tmr || P.wkd) && !P.now && !sp.length && !P.b.length && !P.l.length && !P.m.length && !P.tox && !P.legal)) return adWx(P);
+  // knots: "감성돔 매듭은?", "팔로마 매듭 알려줘", "매듭 묶는 법"
+  if ((P.knot || P.kn) && typeof knMini === 'function' && !P.tox && !P.legal) return adKnot(P, sp[0]);
   const chipsFor = s => [t('ad_c_when', { n: spName(s) }), t('ad_c_how', { n: spName(s) }), t('ad_c_legal', { n: spName(s) }), t('ad_c_id', { n: spName(s) })];
   // two fish and a "difference": side by side
   if (sp.length >= 2 && (P.id || P.when || !(P.how || P.legal || P.tox))) {
@@ -143,7 +149,7 @@ function adAnswer(raw) {
         ${s.lu.length ? `<dt>${icon('lure')}${t('rec_lures')}</dt><dd>${adList(LURE, s.lu)}</dd>` : ''}
         <dt>${icon('target')}${t('rec_methods')}</dt><dd>${adList(METHOD, s.me)}</dd>
         <dt>${icon('clock')}${t('ad_season')}</dt><dd>${t('ad_peak', { p: adPeak(s) })}${night ? ' · ' + t('ad_night') : ''}</dd>
-        <dt>${icon('lock')}${t('legal_kr')}</dt><dd>${adLegal(s)}</dd></dl>
+        <dt>${icon('lock')}${t('legal_kr')}</dt><dd>${adLegal(s)}</dd>${typeof knFor === 'function' ? `<dt>${icon('knot')}${t('ad_kn_rec')}</dt><dd><button type="button" class="ad-knlink" data-knopen="${knFor(s)}">${esc(knName(knFor(s)))}${icon('play')}</button></dd>` : ''}</dl>
         ${s.t ? `<p class="ad-tip">${icon('sparkle')}<span>${esc(dict(s.t))}</span></p>` : ''}${s.tox ? `<p class="ad-note">${icon('warn')}<span>${adTox(s)}</span></p>` : ''}`,
       chips: chips.filter((_, i) => i !== 1).concat(t('ad_c_tackle', { n: spName(s) })), tackle: s.id };
   }
@@ -168,6 +174,14 @@ function adAnswer(raw) {
     return { text: t(P.night ? 'ad_now_night' : W.now ? 'ad_now' : 'ad_month', { r: esc(regionName(rg)), m: adM(m) }) + tide, html: adFishList(ids.slice(0, 6), m, rg, id => esc(adList(BAIT, SPI[id].b, 2) || adList(LURE, SPI[id].lu, 2))), chips: ids.slice(0, 2).map(id => t('ad_c_how', { n: nameOf(id) })).concat(t('ad_c_night')) };
   }
   return { text: t('ad_dunno'), chips: adStarters() };
+}
+/* --- knots: one by name, the one that fits a fish, or all four --- */
+function adKnot(P, sp) {
+  const card = k => `<button type="button" class="ad-knot" data-knopen="${k}">${knMini(k)}<b>${esc(knName(k))}</b><small>${esc(t('kn_' + k + '_use'))} · ${KN_DEF[k].str}</small></button>`;
+  const chips = [t('ad_c_now'), t('ad_c_wx')];
+  if (P.kn) return { text: t('ad_kn_one', { k: esc(knName(P.kn)), u: esc(t('kn_' + P.kn + '_use')), s: KN_DEF[P.kn].str }), html: `<div class="ad-knots one">${card(P.kn)}</div><p class="ad-tip">${icon('sparkle')}<span>${t('kn_' + P.kn + '_tip')}</span></p>`, chips: KN_IDS.filter(k => k !== P.kn).slice(0, 2).map(k => knName(k)).concat(chips) };
+  if (sp) { const k = knFor(sp); return { text: t('ad_kn_for', { f: esc(spName(sp)), k: esc(knName(k)) }), html: `<div class="ad-knots one">${card(k)}</div>`, chips: [t('ad_c_how', { n: spName(sp) }), t('ad_c_knot')].concat(chips) }; }
+  return { text: t('ad_kn'), html: `<div class="ad-knots">${KN_IDS.map(card).join('')}</div>`, chips };
 }
 /* --- the weather where I fish (the website): today, tomorrow or the weekend, with a 7-day strip --- */
 const AD_VERD = { great: 'go', good: 'go', ok: 'meh', low: 'meh', bad: 'stay' };
@@ -222,7 +236,7 @@ function adRank(rg, m, ok, any) {
 }
 function adStarters() {
   const rg = homeRegion(), top = inSeasonTop(rg, new Date().getMonth(), 2).map(x => nameOf(x.id));
-  return [t('ad_c_now'), wxOn() ? t('ad_c_wx') : t('ad_c_krill'), top[0] ? t('ad_c_when', { n: top[0] }) : t('ad_c_krill'), t('ad_c_mine'), top[1] ? t('ad_c_how', { n: top[1] }) : t('ad_c_night'), t('ad_c_tox')];
+  return [t('ad_c_now'), wxOn() ? t('ad_c_wx') : t('ad_c_krill'), top[0] ? t('ad_c_when', { n: top[0] }) : t('ad_c_krill'), t('ad_c_mine'), top[1] ? t('ad_c_how', { n: top[1] }) : t('ad_c_night'), top[0] ? t('ad_c_knot_sp', { n: top[0] }) : t('ad_c_knot')];
 }
 
 /* --- the chat --- */
