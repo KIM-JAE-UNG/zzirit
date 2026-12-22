@@ -1194,7 +1194,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-22a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-22b', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -1227,7 +1227,8 @@ const WN_ITEMS = [
   ['2026-12-05a', 'fish', 'wn_aq'], ['2026-12-05a', 'live', 'wn_aqlv'],
   ['2026-12-06a', 'target', 'wn_qz'], ['2026-12-06a', 'sparkle', 'wn_adwx'],
   ['2026-12-07a', 'knot', 'wn_kn'], ['2026-12-07a', 'sparkle', 'wn_knad'],
-  ['2026-12-22a', 'bolt', 'wn_game'], ['2026-12-22a', 'camera', 'wn_card'], ['2026-12-22a', 'swords', 'wn_gduel'], ['2026-12-22a', 'moon', 'wn_neon']
+  ['2026-12-22a', 'bolt', 'wn_game'], ['2026-12-22a', 'camera', 'wn_card'], ['2026-12-22a', 'swords', 'wn_gduel'], ['2026-12-22a', 'moon', 'wn_neon'],
+  ['2026-12-22b', 'camera', 'wn_photo'], ['2026-12-22b', 'fish', 'wn_fam']
 ];
 // updates that changed so much that nothing older is told next to them
 const WN_ALONE = new Set(['2026-12-22a']);
@@ -1235,7 +1236,7 @@ const WN_ALONE = new Set(['2026-12-22a']);
 const WN_NEED = { wn_tf: 'TF', wn_club: 'TF', wn_trip: 'TP', wn_duel: 'DL', wn_brawl: 'BW' };
 const wnOff = () => { const o = { TF: typeof TF !== 'undefined' && TF.off, TP: typeof TP !== 'undefined' && TP.off, DL: typeof DL !== 'undefined' && DL.off, BW: typeof BW !== 'undefined' && BW.off }; return Object.keys(WN_NEED).filter(k => o[WN_NEED[k]]); };
 // the new look already says the fish were redrawn
-const WN_PART = { wn_fish: 'wn_look' };
+const WN_PART = { wn_fish: 'wn_look', wn_card: 'wn_photo' };
 function maybeWhatsNew(tries = 0) {
   if (window.APP_RT !== 'web' || tries > 6) return;
   const held = (lsGet('wnHold', []) || []).filter(k => WN_NEED[k]);
@@ -1265,7 +1266,7 @@ function openWhatsNew(id, seen = '', o = {}) {
   // a line that only adds to an earlier one is left out when that earlier one (now saying it all) is in the list too
   const pick0 = WN_ITEMS.filter(x => (o.only ? o.only.includes(x[2]) : x[0] > seen && !(o.off || []).includes(x[2])) && x[2] !== 'wn_id'), keys = new Set(pick0.map(x => x[2]));
   const pick = pick0.filter(x => !(WN_PART[x[2]] && keys.has(WN_PART[x[2]])));
-  let vers = [...new Set(pick.map(x => x[0]))].sort().reverse(); if (WN_ALONE.has(vers[0])) vers = vers.slice(0, 1);
+  let vers = [...new Set(pick.map(x => x[0]))].sort().reverse(); const iA = vers.findIndex(v => WN_ALONE.has(v)); if (iA >= 0) vers = [vers[iA], ...vers.slice(0, iA)]; // the big one first, what came after it, nothing older
   const all = vers.flatMap(v => pick.filter(x => x[0] === v));
   if (!id && idSupported() && !o.only) all.unshift(WN_ITEMS.find(x => x[2] === 'wn_id'));
   const items = all.slice(0, 6).map(x => [x[1], x[2]]);

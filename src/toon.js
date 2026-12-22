@@ -51,7 +51,7 @@ const TOON = (() => {
     for (let i = 0; i < n; i++) { const A = i / n * TAU, B = (i + 1) / n * TAU, mid = [0, 1, 2].map(j => a[j] * Math.cos((A + B) / 2) + b[j] * Math.sin((A + B) / 2)), N = nz([0, 1, 2].map(j => mid[j] + d[j] * r / len)); for (const [f0, f1, k] of [[0, cut, 0], [cut, 1, 1]]) { const uv = col(k)(), base = m.n; for (const [f, t] of [[f0, A], [f0, B], [f1, B], [f1, A]]) { const w = at(f, t); m.p(w[0], w[1], w[2], N[0], N[1], N[2], uv[0], uv[1], part, o.s || 0, f, len); } m.quad(base, base + 1, base + 2, base + 3); } }
   }
   // an eye: half a ball; the shader paints the angry look on it (extra = 1)
-  function eyes(m, x, y, z, r, P, s = .2, flat = .7) { for (const d of [1, -1]) m.ball(x, y, d * z, r, r, r * flat, () => P.T(x, y), { half: true, dir: d, n: 7, s, extra: 1 }); }
+  function eyes(m, x, y, z, r, P, s = .2, flat = .7) { for (const d of [1, -1]) m.ball(x, y, d * z, r, r, r * flat, () => P.T(x, y), { half: true, dir: d, n: 10, s, extra: 1 }); }
   const zig = (x0, x1, y, h, n, k = 0) => { const p = []; for (let i = 0; i <= n; i++) { const t = i / n; p.push([lerp(x0, x1, t), (typeof y === 'function' ? y(lerp(x0, x1, t)) : y) + (i % 2 ? h : -h) * (1 - k * t)]); } return p; };
 
   /* ===== heroes ===== */
@@ -265,7 +265,7 @@ void main() {
     try {
       if (!SH || SH.gl.isContextLost()) { const c = document.createElement('canvas'), gl = GLX.get(c, { alpha: true, preserveDrawingBuffer: true }); if (!gl) return ''; SH = { c, gl, P: GLX.M.id(), V: GLX.M.id(), VP: GLX.M.id() }; }
       const { c, gl } = SH, d = Math.min(2, window.devicePixelRatio || 1), k = on(gl); c.width = Math.round(w * d); c.height = Math.round(h * d); gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); const r = k.model(id, o.q).r, b = r.box, yaw = o.yaw == null ? -.42 : o.yaw, need = Math.max((b[2] - b[0]) * (Math.abs(Math.cos(yaw)) + .06) / (w / h), (b[3] - b[1]) * 1.05) / (o.zoom || 1), D = need / 2 / Math.tan(.2) + .2; GLX.M.persp(SH.P, .4, w / h, .1, 30); GLX.M.view(SH.V, 0, 0, D); GLX.M.mul(SH.VP, SH.P, SH.V);
-      const cx = o.at ? o.at[0] : (b[0] + b[2]) / 2, cy = o.at ? o.at[1] : (b[1] + b[3]) / 2, m = o.mood || CITY.MOOD.night; k.begin(SH.VP, { cam: [0, 0, D], t: 1.1, line: .012 * need, rimA: m.rimA, rimB: m.rimB, shade: m.shade, key: m.key }); k.put(id, { x: -cx * Math.cos(yaw), y: -cy, z: cx * Math.sin(yaw), s: 1, yaw, pitch: o.pitch || 0, amp: .03, ph: 1.2, pose: o.pose == null ? 1 : o.pose, puff: o.puff || 0 }, o.q); k.flush(); const u = c.toDataURL('image/png'); stills.set(key, u); if (stills.size > 240) stills.delete(stills.keys().next().value); return u;
+      const cx = o.at ? o.at[0] : (b[0] + b[2]) / 2, cy = o.at ? o.at[1] : (b[1] + b[3]) / 2, m = o.mood || CITY.MOOD.night; k.begin(SH.VP, { cam: [0, 0, D], t: 1.1, line: .012 * need, rimA: m.rimA, rimB: m.rimB, shade: m.shade, key: m.key }); k.put(id, { x: -cx * Math.cos(yaw), y: -cy, z: cx * Math.sin(yaw), s: 1, yaw, pitch: o.pitch || 0, amp: .03, ph: 1.2, pose: o.pose == null ? 1 : o.pose, puff: o.puff || 0 }, o.q); k.flush(); const u = c.toDataURL('image/png'); if (w * h < 3e5) stills.set(key, u); if (stills.size > 240) stills.delete(stills.keys().next().value); return u;
     } catch (e) { console.warn('still', e); return ''; }
   }
   return { on, model, still, setForm(f) { form = f; }, HERO, BOSS, paper, body, blade, sail, cone, eyes, zig, spline };

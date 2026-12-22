@@ -5,9 +5,9 @@ const ZNet = (C, M) => {
   const { Z, later } = C, { I, IC, KS } = ZK, key = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3), LENT = ['sailfish', 'torafugu', 'mizudako', 'kuromaguro', 'ishidai'], fine = L => Array.isArray(L) && L.length && L.every(q => Array.isArray(q) && ZD.get(q[0]) && [1, 2, 3, 4].includes(q[1]));
   let R = null;
   // three fish each: mine, and lent ones where I have fewer (they look as grown as my best)
-  const three = () => { const f = Math.max(2, ...Z.team.map(id => (Z.c[id] || {}).f || 1)), L = Z.team.map(id => [id, (Z.c[id] || {}).f || 1]); for (const id of LENT) if (L.length < 3 && !L.some(q => ZD.kit(q[0]) === ZD.kit(id))) L.push([id, f]); return L.slice(0, 3); };
+  const three = () => { const f = Math.max(2, ...Z.team.map(id => (Z.c[id] || {}).f || 1)), L = Z.team.map(id => { const c = Z.c[id] || {}, q = [id, c.f || 1], nm = C.T.tidy(c.nm); if (nm) q.push(nm); return q; }); for (const id of LENT) if (L.length < 3 && !L.some(q => ZD.kit(q[0]) === ZD.kit(id))) L.push([id, f]); return L.slice(0, 3); };
   // the same strength for everybody
-  const fight = L => L.slice(0, 3).map(([id, f]) => { const k = ZD.kit(id), b = RU_HERO[k]; return { id: k, sp: id, look: ZG.look(id, f), f, form: f, size: [0, .86, .97, 1.06, 1.2][f], atk: .1 * b.atk, hp: .11 * b.hp, can: { q: 1, w: 1, r: 1 }, nm: C.T.nick(id, f) }; });
+  const fight = L => L.slice(0, 3).map(([id, f, own]) => { const k = ZD.kit(id), b = RU_HERO[k]; return { id: k, sp: id, look: ZG.look(id, f), f, form: f, size: [0, .86, .97, 1.06, 1.2][f], atk: .1 * b.atk, hp: .11 * b.hp, can: { q: 1, w: 1, r: 1 }, nm: C.T.theirs({ nm: own, f }, id) }; });
   const card = () => ({ n: String((C.opt.me && C.opt.me()) || '').slice(0, 16), p: C.power, t: three(), j: R ? R.j : 0 }), nameOf = o => String((o && o.n) || '').slice(0, 16) || t('zv_anon');
 
   function menu() { C.sheet('znt', `<div class="zbox"><h3>${esc(t('zp_live'))}<button type="button" data-z="close" aria-label="${esc(t('zg_close'))}">${I(IC.x)}</button></h3><p>${esc(t('zp_s'))}</p><button type="button" class="zzbtn c" data-z="pvpnew">${esc(t('zp_new'))}</button><div class="or"><input type="tel" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="${esc(t('zp_enter'))}"><button type="button" class="zzbtn g" data-z="pvpin">${esc(t('zp_enter'))}</button></div></div>`); }
