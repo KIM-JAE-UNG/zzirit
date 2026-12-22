@@ -413,7 +413,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await W.waitForTimeout(600); await W.reload(); await W.waitForTimeout(5500);
   ok(!!(await W.$('.wn')), 'an earlier member sees what changed');
   ok(!!(await W.$('#wn-id')), 'update notes offer to create a login ID');
-  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 6 && /찌릿이 게임이 됐어요/.test(n.textContent) && /내 사진이 물고기로 변신/.test(n.textContent) && /식구 모으기/.test(n.textContent) && /3 대 3 결투/.test(n.textContent) && /바다가 여덟 곳으로/.test(n.textContent) && !/찌릿 매듭 교실/.test(n.textContent) && !/찌릿 아쿠아리움/.test(n.textContent)), 'the notes tell of the game, the real cards, the duels and the new look, and of nothing older');
+  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 6 && /찌릿이 게임이 됐어요/.test(n.textContent) && /찌 강화: 번개를 맞혀라/.test(n.textContent) && /고래 만들기/.test(n.textContent) && /3 대 3 결투/.test(n.textContent) && /바다가 여덟 곳으로/.test(n.textContent) && !/찌릿 매듭 교실/.test(n.textContent) && !/찌릿 아쿠아리움/.test(n.textContent)), 'the notes tell of the game, the real cards, the duels and the new look, and of nothing older');
   ok(await W.$eval('.wn', n => !/초기화/.test(n.textContent)), 'update notes do not claim a reset that the server has not done');
   await shot(W, 'q04_whatsnew');
   await W.click('#wn-ok'); await W.waitForTimeout(400); await W.reload(); await W.waitForTimeout(5000);
@@ -427,7 +427,8 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   const WN4 = ['찌릿이 게임이 됐어요', '3 대 3 결투와 새 랭킹', '찌 강화: 번개를 맞혀라', '고래 만들기', '바다가 여덟 곳으로', '내 사진이 물고기로 변신'];
   for (const seen of ['2026-11-07b', '2026-11-12a', '2026-11-20a', '2026-11-24a', '2026-11-26a', '2026-11-29a', '2026-12-01a', '2026-12-04a', '2026-12-06a', '2026-12-07a'])
     ok(await wnSeen(seen, WN4, ['전설의 괴어 레이드', '나의 낚시 결산', '도감 세트와 칭호', '바다 땅따먹기', '찌릿 듀얼', '찌릿 난투전', '찌릿 아쿠아리움', '오늘의 물고기 퀴즈', '찌릿 매듭 교실']), 'after ' + seen + ': the game and what came with it');
-  ok(await wnSeen('2026-12-23a', ['찌 강화: 번개를 맞혀라', '고래 만들기'], ['찌릿이 게임이 됐어요', '바다가 여덟 곳으로']), 'who has seen the third one: only the fourth');
+  ok(await wnSeen('2026-12-23b', ['찌 박치기와 번개 주의보', '고래 만들기: 오늘의 판'], ['찌릿이 게임이 됐어요', '찌 강화: 번개를 맞혀라']), 'who has seen the fourth one: only the fifth');
+  ok(await wnSeen('2026-12-23a', ['찌 강화: 번개를 맞혀라', '고래 만들기'], ['찌릿이 게임이 됐어요', '바다가 여덟 곳으로', '찌 박치기와 번개 주의보']), 'who has seen the third one: only the fourth, which tells it all');
   ok(await wnSeen('2026-12-22b', ['찌 강화: 번개를 맞혀라', '고래 만들기', '바다가 여덟 곳으로', '물고기가 말을 해요'], ['찌릿이 게임이 됐어요', '내 사진이 물고기로 변신']), 'who has seen the second one: the third and the fourth');
   ok(await wnSeen('2026-12-22a', ['찌 강화: 번개를 맞혀라', '고래 만들기', '바다가 여덟 곳으로', '물고기가 말을 해요', '내 사진이 물고기로 변신', '식구 모으기와 성장 기록'], ['찌릿이 게임이 됐어요', '찌릿 매듭 교실']), 'who has seen the big one: only what came after it');
   // a server update that is not in yet: its line waits, the rest show now; once it is in, only that line comes
@@ -438,7 +439,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 1 && /찌릿 난투전/.test(n.textContent)).catch(() => false), 'and shows alone once the server has it');
   await W.click('#wn-ok'); await W.waitForTimeout(300);
   await W.evaluate(() => openWhatsNew('someid', '2026-11-25a')); await W.waitForTimeout(500);
-  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 5 && !/찌릿 난투전/.test(n.textContent) && /찌릿이 게임이 됐어요/.test(n.textContent) && !/찌릿 매듭 교실/.test(n.textContent)), 'the note stands alone: only what is new');
+  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 6 && !/찌릿 난투전/.test(n.textContent) && /찌릿이 게임이 됐어요/.test(n.textContent) && !/찌릿 매듭 교실/.test(n.textContent)), 'the note stands alone: only what is new');
   await shot(W, 'q05_whatsnew_raid');
   await W.click('#wn-ok'); await W.waitForTimeout(400);
   // photo cache: a second visit doesn't download the same photos again

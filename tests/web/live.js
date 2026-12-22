@@ -231,7 +231,7 @@ async function until(fn, ms = 6000, step = 150) { const t0 = Date.now(); let v; 
     // a friend's catch: B claps, A hears it
     ok(await B.$eval('.lv-tick.fr .lv-clap', n => /박수/.test(n.textContent) && n.dataset.clap.length > 0).catch(() => false), 'live: a friend\'s catch in the ticker has a clap button');
     await B.waitForTimeout(400); await shot(B, 'l06c_live_clap_btn');
-    await B.click('.lv-tick.fr .lv-clap');
+    await until(() => B.evaluate(() => { const b = document.querySelector('.lv-tick.fr .lv-clap:not([disabled])'); if (!b) return false; b.click(); return true; }), 8000); // the line slides by: no waiting until it stands still
     ok(await B.$eval('.lv-clap.done', n => n.disabled && /박수 보냄/.test(n.textContent)).catch(() => false), 'live: one clap per catch (the button says it was sent)');
     ok(!!(await until(() => A.$$eval('.lv-tick.clapgot', ns => ns.some(n => /감성돔러버님이 박수를 보냈어요/.test(n.textContent))), 6000)), 'live: A sees B\'s clap');
     await A.waitForTimeout(300); await shot(A, 'l06d_live_clap_got');
