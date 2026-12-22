@@ -124,8 +124,13 @@ const TOON = (() => {
       turn(m, 0, -.62, .0, .20, 1);
       // the shoulders: a soft ring from which the arms come
       m.ball(.10, -.045, 0, .19, .13, .18, (x, y) => y < -.35 ? lil() : vio(), { n: 12, extra: 0, s: .2 });
-      return { m, cv: P.cv, em: P.em, box: [-.70, -.4, .6, .78], glow: [.72, 1, .2], eye: [.86, 1, .45], len: 1.1, arms: 8, hip: [.10, -.06], armC: { c: [.42, .17, 1], d: [.20, .06, .55], l: [.80, .62, 1], g: [.72, 1, .2] }, face: [.18, .1] };
+      return { m, pp: { vio, lil, lime }, cv: P.cv, em: P.em, box: [-.70, -.4, .6, .78], glow: [.72, 1, .2], eye: [.86, 1, .45], len: 1.1, arms: 8, hip: [.10, -.06], armC: { c: [.42, .17, 1], d: [.20, .06, .55], l: [.80, .62, 1], g: [.72, 1, .2] }, face: [.18, .1] };
     }
+  };
+
+  HERO.fists2 = () => {
+    const r = HERO.fists(), m = r.m, P = r.pp, vio = P.vio, lil = P.lil, lime = P.lime; for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU, ca = Math.cos(a), sa = Math.sin(a), pts = []; for (let j = 0; j <= 16; j++) { const t = j / 16, R = .10 + .42 * Math.pow(t, .8), w = Math.sin(t * 4.4 + i * 1.9) * .05 * t; pts.push([.10 + ca * R + w, -.08 - .34 * Math.sin(t * 1.7) + .16 * t * t * (i % 2 ? 1.5 : .6), sa * R * .8, lerp(.064, .030, t) + (t > .84 ? .036 * Math.sin((t - .84) / .16 * Math.PI * .72) : 0)]); } m.tube(pts, 10, (u, v) => (v > .32 && v < .62 && u < .8 ? lil : vio)(), { part: 3, ph: i * 1.7, fl: .5, s: .4 }); const e = pts[16]; m.ball(e[0], e[1], e[2], .062, .058, .062, () => vio(), { n: 7, part: 3, s: .5, ph: i * 1.7, extra: .5 }); }
+    r.box = [-.70, -.52, .72, .78]; return r;
   };
 
   /* ===== big ones ===== */
