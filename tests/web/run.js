@@ -26,7 +26,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   const mk = async (name, opts = {}) => {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 1440, height: 900 }, locale: 'ko-KR' }, opts.ctx || {}));
     // the first-visit sign-up dialog is tested on its own; everywhere else it would get in the way
-    if (!opts.welcome) await ctx.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); } catch (e) { } });
+    if (!opts.welcome) await ctx.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); } catch (e) { } });
     await ctx.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await ctx.route('https://cdn.jsdelivr.net/npm/qrcode-generator**', r => r.fulfill({ contentType: 'text/javascript', body: QRLIB }));
     await ctx.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF }));
@@ -615,7 +615,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   // (while "offline", the other sites fail too: only what the service worker kept can be used)
   const SWc = await b.newContext({ viewport: { width: 1280, height: 800 } });
   let SWoff = false, SWlib = 0;
-  await SWc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.lang', '"ko"'); } catch (e) { } });
+  await SWc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.lang', '"ko"'); } catch (e) { } });
   await SWc.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => { if (SWoff) return r.abort('internetdisconnected'); SWlib++; r.fulfill({ contentType: 'text/javascript', body: FAKE, headers: { 'access-control-allow-origin': '*' } }); });
   await SWc.route('https://cdn.jsdelivr.net/npm/qrcode-generator**', r => SWoff ? r.abort('internetdisconnected') : r.fulfill({ contentType: 'text/javascript', body: QRLIB }));
   await SWc.route('https://cdnjs.cloudflare.com/**', r => SWoff ? r.abort('internetdisconnected') : r.fulfill({ contentType: 'text/javascript', body: LEAF, headers: { 'access-control-allow-origin': '*' } }));
@@ -758,7 +758,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
     const langReq = ctx => { const seen = []; ctx.on('request', r => { if (/\/lang\//.test(r.url())) seen.push(r.url().replace(/^.*\/lang\//, '')); }); return seen; };
     // a Korean visitor brings no language file at all
     const Kc = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ko-KR' }); const kSeen = langReq(Kc);
-    await Kc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); } catch (e) { } });
+    await Kc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); } catch (e) { } });
     await Kc.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await Kc.route(/fonts\.(googleapis|gstatic)\.com|open-meteo\.com|cdnjs\.cloudflare\.com|qrcode-generator/, r => r.abort());
     const Kp = await Kc.newPage(); const kErr = []; Kp.on('pageerror', e => kErr.push(e.message));
@@ -773,7 +773,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
     await Kc.close();
     // a Japanese visitor: the page starts in Japanese right away (no Korean flash), with the Japanese file only
     const Jc = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ja-JP' }); const jSeen = langReq(Jc);
-    await Jc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); document.addEventListener('DOMContentLoaded', () => { window.__firstT = typeof t === 'function' ? t('nav_home') : null; }); } catch (e) { } });
+    await Jc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); document.addEventListener('DOMContentLoaded', () => { window.__firstT = typeof t === 'function' ? t('nav_home') : null; }); } catch (e) { } });
     await Jc.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await Jc.route(/fonts\.(googleapis|gstatic)\.com|open-meteo\.com|cdnjs\.cloudflare\.com|qrcode-generator/, r => r.abort());
     const Jp = await Jc.newPage(); const jErr = []; Jp.on('pageerror', e => jErr.push(e.message));
@@ -784,7 +784,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
     await Jc.close();
     // with no connection, a language that was never downloaded says it will come later, and the screen keeps working in Korean
     const Oc = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ko-KR' });
-    await Oc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); } catch (e) { } });
+    await Oc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); } catch (e) { } });
     await Oc.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await Oc.route(/fonts\.(googleapis|gstatic)\.com|open-meteo\.com|cdnjs\.cloudflare\.com|qrcode-generator/, r => r.abort());
     await Oc.route(/\/lang\//, r => r.abort('internetdisconnected'));
@@ -806,7 +806,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   const cOld = { id: 'oldcatch01', sp: 'kurodai', len: 30, ts: RESET - 7200e3, at: RESET - 7200e3, st: 'ok' }, cNew = { id: 'newcatch01', sp: 'kurodai', len: 31, ts: RESET + 60e3, at: RESET + 60e3, st: 'review' };
   // a phone that only ever kept its profile on itself: uploaded, but without what was registered before the reset
   const R1c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ko-KR' });
-  await R1c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.me', JSON.stringify(me)); } }, [oldMe([cOld, cNew])]);
+  await R1c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.me', JSON.stringify(me)); } }, [oldMe([cOld, cNew])]);
   for (const [pat, fn] of [['https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE })], ['https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF })]]) await R1c.route(pat, fn);
   await R1c.route(/fonts\.(googleapis|gstatic)\.com|open-meteo|functions\/v1/, r => r.abort());
   const R1 = await R1c.newPage(); await R1.goto(BASE + '#home'); await R1.waitForTimeout(4200);
@@ -815,7 +815,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   ok(await R1.evaluate(() => localStorage.getItem('eosin.meOf')) === JSON.stringify(r1Id), 'the phone remembers which account its copy belongs to');
   // a phone whose account is gone (the operator deleted it): its copy is set aside, nothing comes back by itself
   const R2c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ko-KR' });
-  await R2c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.me', JSON.stringify(me)); localStorage.setItem('eosin.meOf', JSON.stringify('00000000-dead-4000-8000-000000000001')); } }, [oldMe([cNew], { nick: '지워진계정' })]);
+  await R2c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.me', JSON.stringify(me)); localStorage.setItem('eosin.meOf', JSON.stringify('00000000-dead-4000-8000-000000000001')); } }, [oldMe([cNew], { nick: '지워진계정' })]);
   for (const [pat, fn] of [['https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE })], ['https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF })]]) await R2c.route(pat, fn);
   await R2c.route(/fonts\.(googleapis|gstatic)\.com|open-meteo|functions\/v1/, r => r.abort());
   const R2 = await R2c.newPage(); await R2.goto(BASE + '#home'); await R2.waitForTimeout(4200);

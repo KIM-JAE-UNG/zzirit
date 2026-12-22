@@ -23,7 +23,7 @@ function marine() { return { current: { wave_height: WX === 'bad' ? 2.8 : WX ===
   const b = await chromium.launch(); const fails = [];
   const mk = async (opts = {}) => {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 1360, height: 900 }, locale: 'ko-KR' }, opts));
-    await ctx.addInitScript(wn => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.wn', JSON.stringify(wn)); } catch (e) { } }, WN);
+    await ctx.addInitScript(wn => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.wn', JSON.stringify(wn)); } catch (e) { } }, WN);
     await ctx.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await ctx.route('https://cdn.jsdelivr.net/npm/qrcode-generator**', r => r.fulfill({ contentType: 'text/javascript', body: QRLIB }));
     await ctx.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF }));

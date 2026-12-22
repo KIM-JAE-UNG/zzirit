@@ -1,7 +1,7 @@
 /* ===== Router, global events, boot ===== */
 const QR_PATH = '__QR_PATH__';
-const ROUTES = ['home', 'scan', 'past', 'map', 'live', 'lures', 'chat', 'rank', 'friends', 'board', 'teams', 'points', 'sea', 'char', 'dex', 'tackle', 'log', 'help', 'about', 'prefs', 'admin'];
-const LIVE_VIEWS = new Set(['home', 'lures', 'chat', 'rank', 'friends', 'board', 'teams', 'points', 'sea', 'dex', 'log', 'admin']);
+const ROUTES = ['play', 'home', 'scan', 'past', 'map', 'live', 'lures', 'chat', 'rank', 'friends', 'board', 'teams', 'points', 'sea', 'char', 'dex', 'tackle', 'log', 'help', 'about', 'prefs', 'admin'];
+const LIVE_VIEWS = new Set(['play', 'home', 'lures', 'chat', 'rank', 'friends', 'board', 'teams', 'points', 'sea', 'dex', 'log', 'admin']);
 const viewOf = r => (r === 'past' ? 'scan' : r);
 
 function updateStatic() {
@@ -37,7 +37,7 @@ function updateShell() {
    on screen is open; others stay as the person left them (remembered on this device). A closed group with something
    new inside (a friend request) shows a dot. ===== */
 const NAV_GROUPS = [
-  ['fish', 'fish', ['scan', 'map', 'points', 'dex', 'tackle']],
+  ['fish', 'fish', ['live', 'scan', 'map', 'points', 'dex', 'tackle']],
   ['mine', 'chart', ['log', 'sea', 'char', 'lures']],
   ['social', 'users', ['chat', 'rank', 'friends', 'board', 'teams']],
   ['help', 'info', ['help', 'about', 'prefs', 'admin']]
@@ -112,7 +112,7 @@ function onHash() {
       h = 'live'; try { history.replaceState(null, '', '#live'); } catch (e) { } } }
   if (h === 'park' || h === 'games') { h = 'live'; try { history.replaceState(null, '', '#live'); } catch (e) { } } // the old park and mini games became the live sea
   if (h === 'live' && window.APP_RT !== 'web') h = 'map';
-  if (!ROUTES.includes(h)) h = 'home';
+  if (!ROUTES.includes(h)) h = 'play'; // the first page is the game; 'home' is today's sea
   if (h === 'admin' && !S.isOwner && S.ready) h = 'home';
   if (h !== 'sea' && S.route === 'sea') { S.preview = null; }
   if (h !== 'sea') S.viewUid = null;
@@ -215,6 +215,8 @@ document.addEventListener('click', e => {
   const hr = tgt.closest('[data-homerg]'); if (hr) { S.homeView = hr.dataset.homerg; rerender(); return; }
   const sm = tgt.closest('[data-scanmode]'); if (sm) { const m = sm.dataset.scanmode; S.scan = S.scan || {}; S.scan.mode = m; S.scan.phase = 'idle'; location.hash = m === 'past' ? 'past' : 'scan'; if ((location.hash || '').replace('#', '') === (m === 'past' ? 'past' : 'scan')) show(m === 'past' ? 'past' : 'scan'); return; }
   const pa = tgt.closest('[data-pickalt]'); if (pa) { acceptSpecies(pa.dataset.pickalt, true); return; }
+  const rm = tgt.closest('[data-rkmode]'); if (rm) { S.rkMode = rm.dataset.rkmode; lsSet('rkMode', S.rkMode); rerender(); return; }
+  const rg = tgt.closest('[data-rkg]'); if (rg) { S.rkG = rg.dataset.rkg; rerender(); return; }
   const sc = tgt.closest('[data-scope]'); if (sc) { S.rk.scope = sc.dataset.scope; rerender(); return; }
   const ca = tgt.closest('[data-cat]'); if (ca) { S.rk.cat = ca.dataset.cat; rerender(); return; }
   const su = tgt.closest('[data-seauid]'); if (su) { openSeaOf(su.dataset.seauid); return; }
@@ -268,6 +270,9 @@ document.addEventListener('paste', e => {
   if (viewOf(S.route) !== 'scan' || !S.scan || S.scan.phase !== 'idle') return;
   const f = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type)); if (f) startScan(f);
 });
+/* the plumb line at the right edge: one screen down is ten metres */
+{ let raf = 0, off = 0; const go = () => { raf = 0; const p = $('.plumb'); if (!p) return; const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight; if (y < 60 || max < 200) { p.classList.remove('on'); return; } p.style.setProperty('--y', `${(70 + (innerHeight - 180) * Math.min(1, y / max)).toFixed(0)}px`); p.lastElementChild.textContent = Math.round(y / innerHeight * 10) + ' m'; p.classList.add('on'); clearTimeout(off); off = setTimeout(() => p.classList.remove('on'), 1100); };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(go); }, { passive: true }); }
 window.addEventListener('hashchange', onHash);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.route === 'sea' && S.scene) S.scene.frame(0, true); });
 
@@ -275,7 +280,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { 
   const saved = lsGet('lang', null);
   const nav = (navigator.language || 'ko').slice(0, 2);
   setLang(saved || (['ko', 'en', 'ja', 'zh'].includes(nav) ? nav : 'en'));
-  setTheme(lsGet('theme', 'system'));
+  setTheme(lsGet('theme', 'dark')); // the look of the house is the night sea; day sea or the device's own choice in the settings
   S.unit = lsGet('unit', 'cm');
   S.me = lsGet('me', null);
   onHash();

@@ -30,14 +30,14 @@ vec3 water(float y) { float d = max(-y, 0.); vec3 c = uPal[0]; for (int i = 1; i
 vec3 sky(vec3 r) {
   float h = max(r.y, 0.), k = pow(clamp(h * 2.5, 0., 1.), .62); vec3 c = mix(uSkyH, uSkyT, k);
   vec3 S = normalize(uSun); float sd = max(dot(normalize(r), S), 0.);
-  float sw = (pow(sd, 900.) * 3. * (1. - uNight) + pow(sd, 90.) * .32 + pow(sd, 9.) * .13); c = mix(c, mix(vec3(1.), uSunC, .35), clamp(sw, 0., 1.));
+  float disc = smoothstep(.99952, .99968, sd) * (1. - uNight), sw = pow(sd, 700.) * .5 + pow(sd, 90.) * .24 + pow(sd, 9.) * .11; c = mix(c, mix(vec3(1.), uSunC, .35), clamp(sw, 0., 1.));
   if (uNight > .02) { // the moon and the stars
     float md = length(r.xy / max(-r.z, .1) - S.xy / max(-S.z, .1)); c += vec3(.85, .92, 1.) * uNight * (smoothstep(.034, .031, md) * (.75 + .25 * Nb(r.xy * 6.)) + .10 / (1. + md * md * 260.));
     vec2 q = r.xy * 88.; vec2 i = floor(q), f = fract(q) - .5; vec4 z = texture(uN, (i + .5) / 256.); f += (z.rg - .5) * .7; float tw = .6 + .4 * sin(uT * (1. + z.a * 3.) + z.a * 90.); c += mix(vec3(.75, .86, 1.), vec3(1., .93, .86), z.b) * uNight * step(.90, z.a) * smoothstep(.17, .0, length(f)) * tw * smoothstep(.0, .12, h) * (.25 + (z.a - .9) * 9.);
   }
   // clouds: soft heaps, lit from the sun's side
   vec2 q = vec2(r.x * .42 / (h + .34), 1. / (h + .34) * .42) + vec2(uT * .0016, 0.); float d = N(q) * .62 + Nb(q * 2.3 + .3) * .3 + N(q * 5.1) * .1, e = smoothstep(.72 - uCloud * .42, .95 - uCloud * .34, d), l = clamp((d - (N(q + vec2(.012, -.02)) * .62 + Nb(q * 2.3 + .3 + vec2(.02, -.03)) * .3 + N(q * 5.1) * .1)) * 5. + .55, 0., 1.);
-  vec3 cc = mix(mix(uSkyH, uSkyT, .45) * .82, uSkyH * .55 + uSunC * .52 + .1 * (1. - uNight), l); c = mix(c, cc, e * smoothstep(.0, .05, h) * .85);
+  vec3 cc = mix(mix(uSkyH, uSkyT, .45) * .82, uSkyH * .55 + uSunC * .52 + .1 * (1. - uNight), l); c = mix(c, cc, e * smoothstep(.0, .05, h) * .85); c = mix(c, mix(vec3(1.25), uSunC * 1.2, .22), disc * (1. - e * .55));
   // islands on the horizon, two rows
   float x = r.x / max(-r.z, .1), a1 = (N(vec2(x * .16 + .11, .31)) - .46) * .16, a2 = (Nb(vec2(x * .23 + .57, .72)) - .5) * .11;
   vec3 hz = mix(uSkyH, uSkyT, .1); c = mix(c, mix(hz, uPal[3] * .6 + uSkyT * .25, .38), smoothstep(a1, a1 - .0035, r.y) * step(.0, a1)); c = mix(c, mix(hz, uPal[4] * .5 + uSkyT * .12, .62), smoothstep(a2, a2 - .003, r.y) * step(.0, a2));

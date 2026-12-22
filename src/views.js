@@ -674,7 +674,7 @@ VIEWS.map = {
 VIEWS.rank = {
   render(el) {
     S.rk = S.rk || { scope: (S.me && S.me.cc && S.me.cc !== 'KR') ? (EA_CC.includes(S.me.cc) ? 'EA' : 'W') : 'KR', period: 'month', cat: 'points', sp: featuredSpecies()[0] };
-    const rk = S.rk;
+    const rk = S.rk, gm = (S.rkMode || (S.rkMode = lsGet('rkMode', 'game'))) === 'game';
     const rows = leaderboard(rk.scope, rk.period, rk.cat, rk.cat === 'biggest' ? rk.sp : null);
     const ranked = rows.filter(r => r.rank);
     const me = rows.find(r => r.uid === (S.uid || 'local'));
@@ -685,8 +685,9 @@ VIEWS.rank = {
     const podium = ranked.slice(0, 3);
     el.innerHTML = `
     <div class="page rank">
-      <header class="page-head"><h1>${t('rank_title')}</h1><p class="lede">${t('rank_sub')}</p></header>
-      <div class="rank-tabs" role="tablist">${['KR', 'EA', 'W', 'FR', 'TEAM'].map(s => `<button role="tab" aria-selected="${rk.scope === s}" data-scope="${s}"><span class="rt-flag">${s === 'KR' ? flag('KR') : s === 'EA' ? flag('KR') + flag('JP') + flag('CN') : s === 'W' ? icon('globe') : s === 'FR' ? icon('users') : icon('flag')}</span><span>${t('scope_' + s)}</span>${s === 'FR' && frLists().inc.length ? `<i class="dot" aria-hidden="true"></i>` : ''}</button>`).join('')}</div>
+      <header class="page-head"><h1>${t('rank_title')}</h1><p class="lede">${t(gm ? 'rk_g_hint' : 'rank_sub')}</p></header>
+      <div class="seg rk-mode" role="tablist">${[['game', 'hook'], ['real', 'camera']].map(([k, i]) => `<button type="button" role="tab" aria-selected="${(k === 'game') === gm}" data-rkmode="${k}">${icon(i)}${t('rk_' + k)}</button>`).join('')}</div>
+      ${gm ? rkGameHTML() : `<div class="rank-tabs" role="tablist">${['KR', 'EA', 'W', 'FR', 'TEAM'].map(s => `<button role="tab" aria-selected="${rk.scope === s}" data-scope="${s}"><span class="rt-flag">${s === 'KR' ? flag('KR') : s === 'EA' ? flag('KR') + flag('JP') + flag('CN') : s === 'W' ? icon('globe') : s === 'FR' ? icon('users') : icon('flag')}</span><span>${t('scope_' + s)}</span>${s === 'FR' && frLists().inc.length ? `<i class="dot" aria-hidden="true"></i>` : ''}</button>`).join('')}</div>
       ${rk.scope === 'FR' ? `<p class="hint">${icon('users')} ${t('fr_rank_hint')} <a href="#friends">${t('fr_manage')}</a></p>` : ''}
       ${rk.scope === 'TEAM' ? VIEWS.rank.teamHTML() : `<div class="rank-filters">
         <div class="seg seg-sm" role="group">${['points', 'biggest', 'count', 'species'].map(c => `<button aria-pressed="${rk.cat === c}" data-cat="${c}">${t('cat_' + c)}</button>`).join('')}</div>
@@ -712,7 +713,7 @@ VIEWS.rank = {
         <ul>
           <li>${t('rule_score')}</li><li>${t('rule_bonus')}</li><li>${t('rule_feat', { list: feat.map(nameOf).join(', ') })}</li><li>${t('rule_verify')}</li><li>${t('rule_ea')}</li>
         </ul>
-      </section>
+      </section>`}
     </div>`;
   },
   teamHTML() {
@@ -1336,7 +1337,7 @@ async function openRelink(uid) {
 }
 
 /* ---------- More (mobile) ---------- */
-const NAV_ICON = { home: 'home', park: 'wave', games: 'star', lures: 'lure', chat: 'chat', scan: 'scan', map: 'map', points: 'pin', dex: 'book', tackle: 'lure', log: 'log', sea: 'sea', char: 'user', rank: 'trophy', friends: 'users', board: 'board', teams: 'flag', help: 'chat', about: 'sparkle', prefs: 'gear', admin: 'shield' };
+const NAV_ICON = { play: 'hook', live: 'live', home: 'today', park: 'wave', games: 'star', lures: 'lure', chat: 'chat', scan: 'scan', map: 'map', points: 'pin', dex: 'book', tackle: 'lure', log: 'log', sea: 'sea', char: 'user', rank: 'trophy', friends: 'users', board: 'board', teams: 'flag', help: 'chat', about: 'sparkle', prefs: 'gear', admin: 'shield' };
 function openMore() {
   const nIn = S.me && S.me.nick ? frLists().inc.length : 0;
   // the account first: who is signed in, with a way to sign out (only when there is a way back in: a login ID or a linked device)

@@ -24,7 +24,12 @@ WEB = {
     'supabase_js': 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js',
 }
 
-APP_JS = ['i18n.js', 'i18n-more.js', 'i18n-live.js', 'fishdb.js', 'fishdraw.js', 'scene.js', 'geo.js', 'map.js', 'core.js', 'flows.js', 'views.js', 'lures.js', 'char.js', 'community.js', 'news.js', 'points.js', 'notify.js', 'weather.js', 'badges.js', 'stats.js', 'contest.js', 'push.js', 'chat.js', 'shop.js', 'livemap.js', 'angler.js', 'live.js', 'livewx.js', 'emote.js', 'daily.js', 'sets.js', 'raid.js', 'raidcrowd.js', 'raidrec.js', 'turf.js', 'planner.js', 'windmap.js', 'trip.js', 'duel.js', 'brawl.js', 'advisor.js', 'recap.js', 'journey.js', 'aquarium.js', 'quiz.js', 'knot.js', 'gyotaku.js', 'measure.js', 'net.js', 'boot.js']
+APP_JS = ['i18n.js', 'i18n-more.js', 'i18n-live.js', 'i18n-game.js', 'fishdb.js', 'fishdraw.js', 'scene.js', 'geo.js', 'map.js', 'core.js', 'flows.js', 'views.js', 'lures.js', 'char.js', 'community.js', 'news.js', 'points.js', 'notify.js', 'weather.js', 'badges.js', 'stats.js', 'contest.js', 'push.js', 'chat.js', 'shop.js', 'livemap.js', 'angler.js', 'live.js', 'livewx.js', 'emote.js', 'daily.js', 'sets.js', 'raid.js', 'raidcrowd.js', 'raidrec.js', 'turf.js', 'planner.js', 'windmap.js', 'trip.js', 'duel.js', 'brawl.js', 'advisor.js', 'recap.js', 'journey.js', 'aquarium.js', 'quiz.js', 'knot.js', 'gyotaku.js', 'measure.js',
+          # the game: 3D tools, fish, creatures of the deep, rules, sums, the sea, pictures, sound, the screen, the first page
+          'gl.js', 'fish3d.js', 'deepfish.js', 'deep.js', 'deepmeta.js', 'deepgl.js', 'deep2d.js', 'deepart.js', 'deepsnd.js', 'deepui.js', 'play.js',
+          'net.js', 'boot.js']
+TEXT_JS = 4  # how many of them are texts
+CSS = ['styles.css', 'styles-v2.css', 'styles-game.css']
 
 
 def read(name):
@@ -43,7 +48,7 @@ LEAFLET_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4
 LOGO = {'__LOGO_MARK__': ('logo-mark.webp', 'image/webp'), '__LOGO_FULL__': ('logo-full.webp', 'image/webp')}
 
 
-I18N_WEB = ['i18n.js', 'i18n-more.js', 'web-texts.js', 'i18n-live.js']
+I18N_WEB = ['i18n.js', 'i18n-more.js', 'web-texts.js', 'i18n-live.js', 'i18n-game.js']
 LANGS = ['ko', 'en', 'ja', 'zh']
 
 
@@ -79,7 +84,7 @@ def build(target):
     files = list(APP_JS)
     packs = None
     if target == 'web':
-        files = ['rt-supabase.js', '__TEXTS__'] + APP_JS[3:]
+        files = ['rt-supabase.js', '__TEXTS__'] + APP_JS[TEXT_JS:]
         texts, packs = split_texts()
     js = '\n'.join(texts if f == '__TEXTS__' else read(f) for f in files)
     qr = read('qr.txt').strip().split('|', 1)[1]
@@ -116,7 +121,7 @@ def build(target):
         html = html.replace(LEAFLET_TAG + '\n', '')
     else:
         html = html.replace('<!--__WEB_META__-->\n', '').replace('<!--__WEB_HEAD__-->\n', '')
-    html = html.replace('/*__CSS__*/', read('styles.css')).replace('/*__JS__*/', js)
+    html = html.replace('/*__CSS__*/', '\n'.join(read(f) for f in CSS)).replace('/*__JS__*/', js)
     html = html.replace('__APP_KO__', BRAND['ko']).replace('__APP_EN__', BRAND['en']).replace('__SITE__', WEB['site'])
     js = js.replace('__APP_KO__', BRAND['ko']).replace('__APP_EN__', BRAND['en']).replace('__SITE__', WEB['site'])
     for key, (fname, mime) in LOGO.items():
