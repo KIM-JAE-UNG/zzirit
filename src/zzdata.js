@@ -38,6 +38,8 @@ const ZD = (() => {
   }
   /* --- daily tasks: three a day, the same for everybody --- */
   const DAY = [['kill', 150, 1], ['kill', 300, 2], ['combo', 150, 1], ['combo', 300, 2], ['perf', 4, 1], ['relay', 8, 1], ['win', 3, 2], ['net', 2, 1], ['up', 2, 1], ['great', 8, 1], ['duel', 2, 2]], dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5), hash = n => { let t = (n * 2654435761) >>> 0; t ^= t >>> 15; t = Math.imul(t, 2246822519) >>> 0; return (t ^ (t >>> 13)) >>> 0; };
+  // today's sea: three fish that are really in season now (around Korea) are stronger in the game today. Everybody has the same three
+  let seaD = -1, seaL = []; const SEA = .2; function sea(d = new Date()) { const n = dayNo(d); if (n === seaD) return seaL; const m = d.getMonth(), near = s => ['KS', 'KW', 'KE', 'KJ'].some(k => (s.ab && s.ab[k]) >= 2), P = SP.filter(s => s.w !== 'F' && s.mo && +s.mo[m] >= 3 && near(s)), Q = P.length >= 6 ? P : SP.filter(s => s.w !== 'F' && s.mo && +s.mo[m] >= 2 && near(s)), L = []; for (let i = 0; L.length < 3 && i < 99; i++) { const q = Q[hash(n * 53 + i) % Q.length]; if (q && !L.includes(q.id)) L.push(q.id); } seaD = n; return (seaL = L); }
   function daily(Z, now) { const d = dayNo(now); if (!Z.day || Z.day.d !== d) { const L = []; let i = 0; while (L.length < 3) { const q = hash(d * 31 + i++) % DAY.length; if (!L.includes(q) && !L.some(x => DAY[x][0] === DAY[q][0])) L.push(q); } Z.day = { d, q: L, v: [0, 0, 0], got: [0, 0, 0], free: 1 }; } return Z.day; }
   const quests = Z => daily(Z).q.map((q, i) => ({ k: DAY[q][0], n: DAY[q][1], v: Math.min(DAY[q][1], Z.day.v[i]), got: Z.day.got[i], pay: DAY[q][2] === 2 ? { net: 1 } : { p: 200 } }));
   function count(Z, k, v, max) { const D = daily(Z); D.q.forEach((q, i) => { if (DAY[q][0] === k) D.v[i] = max ? Math.max(D.v[i], v) : D.v[i] + v; }); }
@@ -54,5 +56,5 @@ const ZD = (() => {
   const teamPower = Z => Z.team.reduce((a, id) => a + power(id, Z.c[id], Z), 0), team = Z => Z.team.map(id => fighter(id, Z.c[id], Z));
   // a team that belongs together: three of one water, or three different ways to fight
   function bond(Z) { const k = new Set(Z.team.map(kit)), z = Z.team.map(id => { const s = get(id); return id.startsWith('d_') ? 'deep' : s.z && /fresh|river|lake|민물/.test(JSON.stringify(s.z)) ? 'fresh' : 'sea'; }); if (k.size === 1) return { k: 'same', atk: .10 }; if (z.every(x => x === 'deep')) return { k: 'deep', atk: .08, hp: .08 }; if (z.every(x => x === 'fresh')) return { k: 'fresh', hp: .15 }; if (k.size === 3) return { k: 'mix', atk: .05, hp: .05 }; return null; }
-  return { TM, LEG, KITS, COL, TC, NEED, NET, NETN, RATE, NST, CH, all, get, kit, look, tier, mult, ovr, stats, power, fighter, net, add, upCost, upRate, up, stage, daily, quests, count, claim, rank, RANK, RP, fresh, fix, merge, teamPower, team, bond, dayNo, pool, sizeOf };
+  return { TM, LEG, KITS, COL, TC, NEED, NET, NETN, RATE, NST, CH, all, get, kit, look, tier, mult, ovr, stats, power, fighter, net, add, upCost, upRate, up, stage, daily, sea, SEA, quests, count, claim, rank, RANK, RP, fresh, fix, merge, teamPower, team, bond, dayNo, pool, sizeOf };
 })();
