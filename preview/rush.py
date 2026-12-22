@@ -2,7 +2,7 @@
 import sys, base64, os
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(os.path.dirname(HERE),'src','')
 SC=os.environ.get('FONTS',''); rd=lambda f: open(R+f,encoding='utf8').read()
-js=[open(HERE+'/shim.js',encoding='utf8').read(), rd('i18n-rush.js'), rd('fishdb.js'), rd('fishdraw.js'), rd('gl.js'), rd('fish3d.js'), rd('toon.js'), rd('city.js'), rd('rushgl.js'), rd('rush.js'), rd('rushview.js'), rd('rushsnd.js'), rd('rushui.js'), 'window.PG = ZZ.mount(document.getElementById("app"), window.ZZ_OPT || {});']
+js=[open(HERE+'/shim.js',encoding='utf8').read()]+[rd(f) for f in ['i18n-rush.js','i18n-zz.js','fishdb.js','fishdraw.js','gl.js','fish3d.js','deepfish.js','toon.js','city.js','rushgl.js','rush.js','rushkits.js','rushboss.js','zzdata.js','zzgrow.js','heroes.js','forms.js','rushview.js','bossview.js','rushsnd.js','zzkit.js','zzhud.js','zztabs.js','zzscene.js','zzmode.js','zzmain.js']]+['window.PG = ZZ.mount(document.getElementById("app"), window.ZZ_OPT || {});']
 lab=len(sys.argv)>2; font=''
 if lab:
   F=SC+'/fonts/node_modules/@fontsource/'
@@ -14,7 +14,7 @@ link='' if lab else '<link rel="preconnect" href="https://fonts.googleapis.com">
 html=f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>찌릿</title><meta name="theme-color" content="#050815"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">{link}
 <style>{font}
 html,body{{margin:0;height:100%;overflow:hidden;background:#050815;overscroll-behavior:none;position:fixed;inset:0;width:100%}} #app{{position:fixed;inset:0}} :root{{--f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--f-disp:"Chakra Petch","IBM Plex Sans KR",system-ui,sans-serif}}
-{rd('styles-rush.css')}</style></head><body><div id="app"></div><script>
+{rd('styles-rush.css')}{rd('styles-zz.css')}</style></head><body><div id="app"></div><script>
 {chr(10).join(js).replace('</script','<\\/script')}
 </script></body></html>'''
 open(sys.argv[1],'w',encoding='utf8').write(html); print(len(html)//1024,'KB')

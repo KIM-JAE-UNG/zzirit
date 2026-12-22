@@ -186,9 +186,10 @@ void main() {
 }`;
   const FS = `
 in vec3 vN, vW, vO, vL; in vec2 vUV; in vec4 vA; flat in vec4 vI4, vI5; out vec4 o;
-uniform sampler2D uTex, uEm; uniform vec3 uCam, uKey, uKeyC, uShade, uRimA, uRimB, uFog, uEye, uGlow, uInk; uniform vec4 uFogD; uniform float uT, uOut, uBoost, uAuto, uDot, uK;
+uniform sampler2D uTex, uEm; uniform vec3 uCam, uKey, uKeyC, uShade, uRimA, uRimB, uFog, uEye, uGlow, uInk; uniform vec4 uFogD; uniform float uT, uOut, uBoost, uAuto, uDot, uK, uCute, uAw, uGold;
 float h1(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+float crack(vec2 p) { vec2 n = floor(p), f = fract(p), mg, mr; float md = 8.; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), r = g + vec2(h1(n + g), h1(n + g + 17.3)) - f; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } } md = 8.; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { vec2 g = mg + vec2(float(i), float(j)), r = g + vec2(h1(n + g), h1(n + g + 17.3)) - f; if (dot(mr - r, mr - r) > .00001) md = min(md, dot(.5 * (mr + r), normalize(r - mr))); } return md; }
 void main() {
   float part = vA.x, seed = vI5.w, fade = vI5.x, dis = vI5.y; vec3 N = normalize(vN), V = normalize(uCam - vW), em = vec3(0.); float edge = 0.;
   if (dis > 0.) { float q = ns(vO.xy * 15. + seed * 7.) * .75 + ns(vO.xy * 40.) * .25; if (q < dis) discard; edge = smoothstep(.11, .0, q - dis); }
@@ -196,7 +197,7 @@ void main() {
     if (part > .5 && part < 1.5 || part > 6.5 || dot(N, V) > 0.) discard; vec3 c = mix(uInk, vI4.rgb * .9, vI5.z > 1.5 ? 1. : 0.); o = vec4(c * fade * uK, fade); return;
   }
   vec4 tx = texture(uTex, vUV); float a = tx.a, sheet = step(.5, part) * step(part, 1.5), line = 0.;
-  if (sheet > .5 || (part > 1.5 && part < 2.5)) { vec2 d = fwidth(vUV) * 1.7; float m = min(min(texture(uTex, vUV + vec2(d.x, 0.)).a, texture(uTex, vUV - vec2(d.x, 0.)).a), min(texture(uTex, vUV + vec2(0., d.y)).a, texture(uTex, vUV - vec2(0., d.y)).a)); if (a < .2) discard; line = 1. - smoothstep(.12, .3, m); }
+  if (sheet > .5 || (part > 1.5 && part < 2.5)) { vec2 d = fwidth(vUV) * 1.7; float m = min(min(texture(uTex, vUV + vec2(d.x, 0.)).a, texture(uTex, vUV - vec2(d.x, 0.)).a), min(texture(uTex, vUV + vec2(0., d.y)).a, texture(uTex, vUV - vec2(0., d.y)).a)); if (a < .2) discard; line = (1. - smoothstep(.12, .3, m)) * sheet; }
   vec3 alb = tx.rgb / max(a, .05); if (dot(N, V) < 0.) N = -N; float ndv = max(dot(N, V), 0.), lum = dot(alb, vec3(.3, .59, .11));
   alb = mix(alb, clamp((alb - lum) * 1.7 + lum * 1.18 + .03, 0., 1.), uBoost); // the guide's soft paint → clear film colours
   bool eye = part < .5 && vA.z > .5;
@@ -209,7 +210,12 @@ void main() {
   em += texture(uEm, vUV).rgb * 2.3 * (.82 + .18 * sin(uT * 9. + vO.x * 14.)) * (1. + vI5.z * .8);
   if (uAuto > .5 && part < .5 && !eye) { // a line of lightning for every fish of the guide
     float x = vO.x * 13., y = (abs(fract(x * .5) * 2. - 1.) - .5) * .034, w = abs(vO.y - .004 - y), on = smoothstep(.30, .20, vO.x) * smoothstep(-.42, -.34, vO.x) * step(abs(vN.y), .94); c = mix(c, uInk, smoothstep(.017, .012, w) * on * .75); em += uGlow * smoothstep(.008, .004, w) * on * (1.1 + 1.4 * smoothstep(.75, 1., sin(vO.x * 6. + uT * 7. + seed))); }
-  if (eye) { // an angry eye: a slanted lid, light inside, a slit
+  if (uGold > .5) { float l2 = dot(c, vec3(.3, .59, .11)); vec3 gd = l2 < .22 ? mix(vec3(.10, .08, .10), vec3(.62, .50, .08), l2 / .22) : mix(vec3(.62, .50, .08), vec3(1.25, 1.15, .42), min(1., (l2 - .22) / .55)); c = mix(c, gd, .92) + step(.93, sin(vO.x * 9. - vO.y * 6. - uT * 3.2)) * vec3(.9, .85, .5) * .6; em = vec3(1., .95, .4) * dot(em, vec3(.6)); }
+  if (uAw > .5 && !eye) { // awakened: a black body, veins of lightning, burning edges
+    float w1 = smoothstep(.060, .014, crack(vO.xy * 6.5 + seed)), w2 = smoothstep(.045, .012, crack(vO.xy * 13. - seed + 3.7)) * .5; float run = .45 + .75 * smoothstep(.55, 1., sin(vO.x * 7. + vO.y * 5. - uT * 5. + seed)); vec3 bk = vec3(.012, .014, .045) + lum * vec3(.055, .065, .17); c = mix(c, bk * (.6 + .7 * lit) + uRimA * ra * .6 + uRimB * rb * .6, sheet > .5 ? .50 : .90); em = em * 1.3 + uGlow * max(w1, w2) * run * (sheet > .5 ? .30 : 1.5) + uGlow * smoothstep(.50, .12, ndv) * .8 * (1. - sheet); }
+  if (eye && uCute > .5) { // a young eye: round, dark and wet
+    vec2 q = vL.xy; float r2 = length(q), wh = smoothstep(1., .94, r2), ir = smoothstep(.80, .76, length(q - vec2(.10, 0.))), hl = smoothstep(.27, .22, length(q - vec2(.02, .38))) + smoothstep(.13, .09, length(q - vec2(.36, -.18))); c = mix(vec3(.93, .97, 1.) * (lit > .5 ? 1.05 : .82), mix(uEye, vec3(.16, .34, .72), smoothstep(-.1, -.7, q.y) * .8), ir); c = mix(uInk, c, wh); c += hl * wh * 1.2; em = vec3(0.); }
+  else if (eye) { // an angry eye: a slanted lid, light inside, a slit
     vec2 q = vL.xy; float lid = .34 - .62 * q.x, in1 = smoothstep(.05, -.02, q.y - lid) * smoothstep(1., .93, length(q)) * smoothstep(-.62, -.55, q.y + .12 * q.x), pu = smoothstep(.2, .14, length((q - vec2(.16, -.08)) * vec2(1.25, .72))); c = mix(uInk, uEye * .95, in1); em = uEye * in1 * (1. - pu) * (.75 + .25 * sin(uT * 5. + seed)); c = mix(c, uInk, pu * in1); }
   c = mix(c, uInk, line); em *= 1. - line; em += vI4.rgb * max(vI5.z - 1., 0.) * ra;
   c += em; float hit = vI4.a; c = mix(c, vec3(1.7), hit);
@@ -219,10 +225,11 @@ void main() {
   o = vec4(c * fade * uK, fade);
 }`;
 
-  const kits = new WeakMap(), cache = new Map();
+  const kits = new WeakMap(), cache = new Map(); let form = null;
   // the model of a kind: a hero, a boss, or any fish of the guide (as { sp })
   function model(id, q = 512) {
-    const key = id + ':' + q; if (cache.has(key)) return cache.get(key); let r;
+    const key = id + ':' + q; if (cache.has(key)) { const r = cache.get(key); cache.delete(key); cache.set(key, r); return r; } let r; const at = id.indexOf('@');
+    if (at > 0 && form) { r = form(id.slice(0, at), +id.slice(at + 1), q); cache.set(key, r); if (cache.size > 90) cache.delete(cache.keys().next().value); return r; }
     if (HERO[id] || BOSS[id]) { const h = (HERO[id] || BOSS[id])(), g = h.m.pack(); r = Object.assign(h, { v: g.v, i: g.i, own: 1 }); }
     else { const sp = SPI[id] || (typeof DSPI !== 'undefined' && DSPI[id]), f = F3.model(sp, q), v = new Float32Array(f.v); // bigger eyes: they carry the anger
       for (const sd of [1, -1]) { let n = 0, x = 0, y = 0, z = 0; for (let i = 0; i < v.length; i += 12) if (v[i + 8] < .5 && v[i + 10] > .5 && v[i + 2] * sd > 0) { x += v[i]; y += v[i + 1]; z += v[i + 2]; n++; } if (n) { x /= n; y /= n; z /= n; for (let i = 0; i < v.length; i += 12) if (v[i + 8] < .5 && v[i + 10] > .5 && v[i + 2] * sd > 0) { v[i] = x + (v[i] - x) * 1.75; v[i + 1] = y + (v[i + 1] - y) * 1.75; v[i + 2] = z + (v[i + 2] - z) * 1.3; } } }
@@ -245,7 +252,7 @@ void main() {
       flush() {
         const L = look; gl.useProgram(P.p); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform1f(u.uT, L.t); gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uEm, 1); gl.uniform3fv(u.uCam, L.cam); const kk = nz(L.key || [-.35, .8, .55]); gl.uniform3fv(u.uKey, kk); gl.uniform3fv(u.uKeyC, L.keyC || [1.06, 1.05, 1.1]); gl.uniform3fv(u.uShade, L.shade || [.36, .34, .66]); gl.uniform3fv(u.uRimA, L.rimA || [.25, 1.3, 1.6]); gl.uniform3fv(u.uRimB, L.rimB || [1.6, .3, .8]); gl.uniform3fv(u.uFog, L.fog || [.02, .05, .12]); gl.uniform4f(u.uFogD, (L.fogD || [-3, 0])[0], (L.fogD || [-3, 0])[1], 0, 0); gl.uniform3fv(u.uInk, L.ink || [.018, .02, .05]); gl.uniform1f(u.uDot, L.dot || 0); gl.uniform1f(u.uK, L.k || 1);
         if (L.ghost) { gl.disable(gl.DEPTH_TEST); gl.depthMask(false); } else { gl.enable(gl.DEPTH_TEST); gl.depthMask(true); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); const E = [...sets.values()].filter(e => e.n).sort((a, b) => a.ord - b.ord);
-        for (const e of E) { const r = e.r; gl.bindVertexArray(e.M.v); gl.bindBuffer(gl.ARRAY_BUFFER, e.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, e.a, 0, e.n * IN); gl.uniform1f(u.uSwell, r.swell || 0); gl.uniform1f(u.uSoft, 1); gl.uniform2fv(u.uHinge, r.hinge || [0, 0]); gl.uniform3fv(u.uEye, r.eye); gl.uniform3fv(u.uGlow, r.glow); gl.uniform1f(u.uBoost, r.own ? 0 : 1); gl.uniform1f(u.uAuto, r.auto ? 1 : 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, e.em); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.tex);
+        for (const e of E) { const r = e.r; gl.bindVertexArray(e.M.v); gl.bindBuffer(gl.ARRAY_BUFFER, e.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, e.a, 0, e.n * IN); gl.uniform1f(u.uSwell, r.swell || 0); gl.uniform1f(u.uSoft, 1); gl.uniform2fv(u.uHinge, r.hinge || [0, 0]); gl.uniform3fv(u.uEye, r.eye); gl.uniform3fv(u.uGlow, r.glow); gl.uniform1f(u.uBoost, r.own ? 0 : 1); gl.uniform1f(u.uAuto, r.auto ? 1 : 0); gl.uniform1f(u.uCute, r.cute ? 1 : 0); gl.uniform1f(u.uAw, r.aw ? 1 : 0); gl.uniform1f(u.uGold, r.gold ? 1 : 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, e.em); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.tex);
           if (!L.ghost) { gl.uniform1f(u.uOut, L.line || .03); gl.drawElementsInstanced(gl.TRIANGLES, r.i.length, e.type, 0, e.n); } gl.uniform1f(u.uOut, 0); gl.drawElementsInstanced(gl.TRIANGLES, r.i.length, e.type, 0, e.n); }
         gl.bindVertexArray(null);
       }
@@ -261,5 +268,5 @@ void main() {
       const cx = o.at ? o.at[0] : (b[0] + b[2]) / 2, cy = o.at ? o.at[1] : (b[1] + b[3]) / 2, m = o.mood || CITY.MOOD.night; k.begin(SH.VP, { cam: [0, 0, D], t: 1.1, line: .012 * need, rimA: m.rimA, rimB: m.rimB, shade: m.shade, key: m.key }); k.put(id, { x: -cx * Math.cos(yaw), y: -cy, z: cx * Math.sin(yaw), s: 1, yaw, pitch: o.pitch || 0, amp: .03, ph: 1.2, pose: o.pose == null ? 1 : o.pose, puff: o.puff || 0 }, o.q); k.flush(); const u = c.toDataURL('image/png'); stills.set(key, u); if (stills.size > 240) stills.delete(stills.keys().next().value); return u;
     } catch (e) { console.warn('still', e); return ''; }
   }
-  return { on, model, still, HERO, BOSS, paper, body, blade, sail, cone, eyes, zig, spline };
+  return { on, model, still, setForm(f) { form = f; }, HERO, BOSS, paper, body, blade, sail, cone, eyes, zig, spline };
 })();
