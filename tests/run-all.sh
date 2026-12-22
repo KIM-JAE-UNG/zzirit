@@ -4,6 +4,8 @@
 # Screenshots land in tests/out/ (not committed). Exit code is non-zero if anything fails.
 set -u
 cd "$(dirname "$0")"
+# a server left over from another run would answer with its old data
+for p in 8768 8766; do if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$p/"; then echo "SOMETHING IS ALREADY RUNNING ON PORT $p: stop it first"; exit 1; fi; done
 [ -d node_modules/@electric-sql/pglite ] && [ -d node_modules/leaflet ] && [ -d node_modules/qrcode-generator ] || npm install --no-audit --no-fund --silent
 (cd .. && python3 build.py) || exit 1
 # both pages must at least parse (a stray quote in a translation once broke the whole website)

@@ -2,7 +2,7 @@
    guide, friends …) and every other page has the way back. This file ties the game to the app: my save lies with my profile
    (S.me.g.z), fish I really caught come into the game as cards, friends' teams wait for a duel, and the ranking page shows
    who is how strong. The game lives in a shadow tree of its own, so that its looks and the app's never touch each other. ===== */
-const PLAY = { C: null, vs: null, li: -1, uid: null, met: false, at: 0, dirty: false, t: 0 };
+const PLAY = { C: null, vs: null, pvp: null, li: -1, uid: null, met: false, at: 0, dirty: false, t: 0 };
 const plZ = a => (a && a.g && a.g.z && a.g.z.v >= 3 && a.g.z.c && Array.isArray(a.g.z.team) ? a.g.z : null), plSigned = () => !!(S.me && S.me.nick);
 /* --- saving: on the device at once, with the profile at most once a minute and when the page is left --- */
 function plSave(Z) { if (!plSigned()) return; Z.uid = myId(); S.me.g = { z: Z }; PLAY.dirty = true; if (nowMs() - PLAY.at > 6e4) plFlush(); else if (!PLAY.t) PLAY.t = setTimeout(plFlush, 6e4 - (nowMs() - PLAY.at)); }
@@ -39,11 +39,11 @@ function rkGameHTML() {
 }
 VIEWS.play = {
   render(el) {
-    document.body.classList.add('playing'); const C = PLAY.C; if (C && PLAY.li === S.li && el.firstChild) { C.wake(); this.meet(el); } else this.build(el); if (PLAY.vs && PLAY.C) { const v = PLAY.vs; PLAY.vs = null; if (!PLAY.C.M.challenge(v)) toast(t('zv_bad'), 'warn'); }
+    document.body.classList.add('playing'); const C = PLAY.C; if (C && PLAY.li === S.li && el.firstChild) { C.wake(); this.meet(el); } else this.build(el); if (PLAY.vs && PLAY.C) { const v = PLAY.vs; PLAY.vs = null; if (!PLAY.C.M.challenge(v)) toast(t('zv_bad'), 'warn'); } if (PLAY.pvp && PLAY.C) { const v = PLAY.pvp; PLAY.pvp = null; PLAY.C.M.pvp(v); }
   },
   build(el) {
     if (PLAY.C) { try { PLAY.C.free(); } catch (e) { /* gone already */ } PLAY.C = null; } el.innerHTML = ''; const host = document.createElement('div'); host.className = 'zz-host'; el.appendChild(host); const sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host, st = document.createElement('style'), root = document.createElement('div'); st.textContent = ZZ_CSS; sh.appendChild(st); sh.appendChild(root); const save = plLoad(); PLAY.li = S.li; PLAY.uid = plSigned() ? myId() : null; PLAY.met = plSigned();
-    const C = ZZ.mount(root, Object.assign({ save, onSave: plSave, friends: plFriends, others: () => plOthers().map(o => ({ name: String(o.a.nick).slice(0, 16), pw: o.pw, wb: o.z.wb, t: +o.z.t || 0 })), me: () => (plSigned() ? S.me.nick : ''), site: SITE_URL || (location.origin + location.pathname), scan: '#scan', tide: () => { const q = tideInfo(homeRegion()); return q.kr ? q.label : ''; }, home: `<a class="zhome" href="#home">${ZK.I(ZK.IC.fish)}<span>${esc(t('zg_home'))}</span></a>`, links: `<a class="zlk" href="#home">${esc(t('nav_today'))}</a><a class="zlk" href="#rank">${esc(t('nav_rank'))}</a>${plSigned() ? '' : `<button type="button" class="zlk" data-z="join">${esc(t('pl_join'))}</button>`}`, signed: plSigned, join: () => { if (window.APP_RT === 'web' && idSupported() && !S.idOff) openAuth('join'); else openOnboarding(); } }, window.ZZ_OPT || {}));
+    const C = ZZ.mount(root, Object.assign({ save, onSave: plSave, friends: plFriends, rt: () => (window.APP_AUTH && APP_AUTH.rt) || null, others: () => plOthers().map(o => ({ name: String(o.a.nick).slice(0, 16), pw: o.pw, wb: o.z.wb, t: +o.z.t || 0 })), me: () => (plSigned() ? S.me.nick : ''), site: SITE_URL || (location.origin + location.pathname), scan: '#scan', tide: () => { const q = tideInfo(homeRegion()); return q.kr ? q.label : ''; }, home: `<a class="zhome" href="#home">${ZK.I(ZK.IC.fish)}<span>${esc(t('zg_home'))}</span></a>`, links: `<a class="zlk" href="#home">${esc(t('nav_today'))}</a><a class="zlk" href="#rank">${esc(t('nav_rank'))}</a>${plSigned() ? '' : `<button type="button" class="zlk" data-z="join">${esc(t('pl_join'))}</button>`}`, signed: plSigned, join: () => { if (window.APP_RT === 'web' && idSupported() && !S.idOff) openAuth('join'); else openOnboarding(); } }, window.ZZ_OPT || {}));
     if (!C) { document.body.classList.remove('playing'); el.innerHTML = `<div class="page"><div class="empty card big"><h2>${t('z_no3d')}</h2><a class="btn btn-primary" href="#home">${t('nav_today')}</a></div></div>`; return; } PLAY.C = C; window.PG = C; plReal();
   },
   // I signed in after the game had begun: both saves become one; and fish that were caught meanwhile

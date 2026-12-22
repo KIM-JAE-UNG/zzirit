@@ -21,4 +21,13 @@ function fight(Z, room, opt = {}) {
   const { Rush, RushBot } = L, R = rng(opt.seed || 5), [t, m] = team(Z), G = new Rush(Object.assign({ team: t, rooms: [room], seed: opt.seed || 5, once: 1 }, m, opt.o)), bot = new RushBot(G, opt.skill == null ? .6 : opt.skill, R), ev = {}; let T = 0; while (T < (opt.max || 130)) { bot.step(DT); G.step(DT); T += DT; for (const e of G.ev) { ev[e.k] = (ev[e.k] || 0) + 1; if (e.k === 'fail') return { win: 0, T, ev, G, why: e.why }; if (e.k === 'block' && !(opt.o && opt.o.after)) return { win: 1, T, ev, G }; } G.ev.length = 0; } return { win: 0, T, ev, G, why: 'long' };
 }
 const duel = (A, B, skill, wit, seed) => { const { ZG } = L, b = ZG.sum(B); return fight(A, { n: 1, waves: [[['rival', 1, 'r']]], boss: true, u: { hp: 1, dmg: 1, exp: 0, pearl: 0, fury: .5 }, time: 120 }, { seed, skill, o: { rival: B.team.map(i => ZG.fighter(B, i, b)), wit } }); };
-module.exports = { life, fight, duel, person, team };
+/* --- a duel in real time: two devices, a line between them that is slow and loses a word now and then --- */
+function netDuel(ta, tb, o = {}) {
+  const { ZG, Rush, RushBot, RNet } = L, R = rng(o.seed || 3), lag = o.lag == null ? .1 : o.lag, Q = [[], []], P = [], far = []; let T = 0;
+  const mk = (me, ot, i) => { const Z = person(20, 3, me), Y = person(20, 3, ot), a = ZG.sum(Z), b = ZG.sum(Y), N = RNet.link((k, p) => { if (o.loss && R() < o.loss && k === 's') return; Q[1 - i].push([T + lag * (.7 + .6 * R()), k, JSON.parse(JSON.stringify(p))]); }), all = { q: 1, w: 1, r: 1 }, G = new Rush({ team: me.map(q => Object.assign(ZG.fighter(Z, q, a), { can: all })), rival: ot.map(q => Object.assign(ZG.fighter(Y, q, b), { can: all, nm: q })), wit: 0, net: N, once: 1, seed: 5 + i, fx: {}, mod: { crit: .05 }, rooms: [{ n: 1, waves: [[['rival', 1, 'r']]], boss: true, u: { hp: 1, dmg: 1, exp: 0, pearl: 0, fury: 0 }, time: 90 }] }); N.G = G; return { G, N, bot: new RushBot(G, i ? o.sb : o.sa, rng((o.seed || 3) * 7 + i)), end: null }; };
+  P.push(mk(ta, tb, 0), mk(tb, ta, 1)); while (T < 130 && P.some(p => !p.end)) {
+    T += DT; for (const [i, p] of P.entries()) { for (const m of Q[i].filter(m2 => m2[0] <= T)) p.N.take(m[1], m[2]); Q[i] = Q[i].filter(m => m[0] > T); if (!p.end) p.bot.step(DT); p.G.step(DT); p.N.step(DT); for (const e of p.G.ev) { if (e.k === 'fail' && !p.end) p.end = { win: e.why === 'time' ? p.N.sum > p.N.rsum : false, T, why: e.why }; if (e.k === 'block' && !p.end) p.end = { win: true, T, why: 'ko' }; } p.G.ev.length = 0; }
+    const [a, b] = P; if (T > 4 && !a.end && !b.end && a.G.big && b.G.big) far.push(Math.hypot(a.G.room.x1 + a.G.room.x0 - a.G.big.x - b.G.h.x, a.G.big.y - b.G.h.y));
+  } far.sort((x, y) => x - y); return { T, a: P[0].end, b: P[1].end, far: far[far.length >> 1] || 0, rate: P.map(p => p.N.sent / T), lead: P[0].N.sum - P[1].N.sum };
+}
+module.exports = { life, fight, duel, netDuel, person, team };
