@@ -11,6 +11,8 @@ let photoN = 0;
 const logs = []; const fails = [];
 const ok = (c, m) => { logs.push((c ? '✓ ' : '✗ ') + m); if (!c) fails.push(m); };
 const until = async (fn, ms = 5000, step = 100) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await fn(); if (v) return v; await new Promise(r => setTimeout(r, step)); } return null; };
+// after a click that reloads the page: until it is really there again (a busy machine takes longer), then a breath
+const sure = async (p, fn, arg, ms = 14000) => { const r = await until(() => p.evaluate(fn, arg).catch(() => false), ms); await new Promise(q => setTimeout(q, 300)); return r; };
 let AIMODE = 'fish';
 const AI_FISH = { fish_visible: true, candidates: [{ id: 'kurodai', p: .81 }, { id: 'mejina', p: .1 }], other_en: '', other_sci: '', length_cm: 41, screening: { real_photo: .94, screenshot: 0, ai_generated: .02, stock_or_web: .03, market_or_aquarium: .03, edited: .04 }, verdict: 'pass', reasons: ['실제 촬영 사진'], features: '검은 배지느러미' };
 // Open-Meteo: calm weather near Busan (times in the area's local time, like the real service)
@@ -26,7 +28,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   const mk = async (name, opts = {}) => {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 1440, height: 900 }, locale: 'ko-KR' }, opts.ctx || {}));
     // the first-visit sign-up dialog is tested on its own; everywhere else it would get in the way
-    if (!opts.welcome) await ctx.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); } catch (e) { } });
+    if (!opts.welcome) await ctx.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); } catch (e) { } });
     await ctx.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await ctx.route('https://cdn.jsdelivr.net/npm/qrcode-generator**', r => r.fulfill({ contentType: 'text/javascript', body: QRLIB }));
     await ctx.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF }));
@@ -262,7 +264,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await G.fill('#idl-name', 'busan_ann'); await G.fill('#idl-pass', 'wrong1'); await G.click('#idl-go'); await G.waitForTimeout(800);
   ok(await G.$eval('#idl-err', n => !n.hidden && n.textContent.length > 3), 'wrong password refused');
   await shot(G, 'i02_login');
-  await G.fill('#idl-pass', 'pw1234'); await G.click('#idl-go'); await G.waitForTimeout(3500);
+  await G.fill('#idl-pass', 'pw1234'); await G.click('#idl-go'); await G.waitForTimeout(1500); await sure(G, id => S.ready && S.uid === id, aId);
   ok(await G.evaluate(id => S.uid === id, aId), 'new device signed in with the ID uses A account');
 
   /* ---------- device link: A makes a code, D redeems ---------- */
@@ -277,7 +279,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await D.goto(BASE + '#link=' + code); await D.waitForTimeout(1800);
   ok(!!(await D.$('#lk-code')), 'link prompt opens from QR url');
   await shot(D, 'l02_phone_prompt');
-  await D.click('#lk-go'); await D.waitForTimeout(3500);
+  await D.click('#lk-go'); await D.waitForTimeout(1500); await sure(D, id => S.ready && S.uid === id && S.me && (S.me.catches || []).length === 3, aId);
   ok(await D.evaluate(id => S.uid === id, aId), 'phone now uses A account');
   ok(await D.evaluate(() => (S.me && S.me.catches || []).length) === 3, 'phone sees A catches');
   await go(D, 'home', 1200); await shot(D, 'm01_home', true);
@@ -305,7 +307,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   ok((await A.$$('.news-card .news-item')).length > 0, 'world news shows headlines');
   await shot(A, 'n01_news');
   // admin view
-  await go(A, 'claim', 600); await A.fill('#cl-code', 'testcode1234abcd'); await A.click('#cl-go'); await A.waitForTimeout(2800);
+  await go(A, 'claim', 600); await A.fill('#cl-code', 'testcode1234abcd'); await A.click('#cl-go'); await A.waitForTimeout(1500); await sure(A, () => S.ready && S.isOwner);
   await go(A, 'admin', 1200); await shot(A, 'x01_admin', true);
   ok(await A.$$eval('.ad-reports li', ns => ns.length) >= 1, 'admin sees reported post');
   ok(await A.$$eval('.admin .catch-card', ns => ns.length) >= 1, 'admin sees the catch the reviewer put on hold');
@@ -411,7 +413,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await W.waitForTimeout(600); await W.reload(); await W.waitForTimeout(5500);
   ok(!!(await W.$('.wn')), 'an earlier member sees what changed');
   ok(!!(await W.$('#wn-id')), 'update notes offer to create a login ID');
-  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length <= 6 && /찌릿 매듭 교실/.test(n.textContent) && /매듭도 알려/.test(n.textContent) && /찌릿 아쿠아리움/.test(n.textContent) && !/새 고기는 수족관으로/.test(n.textContent) && !/찌릿 난투전/.test(n.textContent) && /오늘의 물고기 퀴즈/.test(n.textContent) && /날씨와 내 기록/.test(n.textContent) && !/찌릿 듀얼/.test(n.textContent) && !/순풍 캐스팅/.test(n.textContent) && !/친구와 출조 약속/.test(n.textContent) && !/원정대 응원/.test(n.textContent) && !/바다 땅따먹기/.test(n.textContent) && !/동호회 대항전/.test(n.textContent) && !/어탁 만들기/.test(n.textContent) && !/사진으로 길이 재기/.test(n.textContent) && !/배 위에서 감정 표현/.test(n.textContent) && !/괴어 레이드 원정대/.test(n.textContent) && !/나의 낚시 여행/.test(n.textContent) && !/합동 챔질 보너스/.test(n.textContent) && !/출조 플래너/.test(n.textContent) && !/레이드 기록과 괴어 칭호/.test(n.textContent) && !/전설의 괴어 레이드/.test(n.textContent) && !/나의 낚시 결산/.test(n.textContent) && !/더 빨리 열려요/.test(n.textContent) && !/도감 세트와 칭호/.test(n.textContent) && !/잡은 고기 자랑 카드/.test(n.textContent) && !/캐릭터 감정 표현/.test(n.textContent) && !/오늘의 미션/.test(n.textContent) && !/실제처럼/.test(n.textContent) && !/미니게임:|갯바위 공원 개장/.test(n.textContent)), 'update notes list the newest features (at most 6 lines)');
+  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 5 && /찌릿이 게임이 됐어요/.test(n.textContent) && /진짜 잡은 물고기가 내 카드로/.test(n.textContent) && /3 대 3 결투/.test(n.textContent) && /모습이 싹 바뀌었어요/.test(n.textContent) && !/찌릿 매듭 교실/.test(n.textContent) && !/찌릿 아쿠아리움/.test(n.textContent)), 'the notes tell of the game, the real cards, the duels and the new look, and of nothing older');
   ok(await W.$eval('.wn', n => !/초기화/.test(n.textContent)), 'update notes do not claim a reset that the server has not done');
   await shot(W, 'q04_whatsnew');
   await W.click('#wn-ok'); await W.waitForTimeout(400); await W.reload(); await W.waitForTimeout(5000);
@@ -422,29 +424,18 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
     const r = await W.$eval('.wn', (n, [w, x]) => n.querySelectorAll('.wn-list li').length === w.length && w.every(k => n.textContent.includes(k)) && x.every(k => !n.textContent.includes(k)), [want, not]).catch(() => false);
     await W.click('#wn-ok').catch(() => null); await W.waitForTimeout(300); return r;
   };
-  const WN6 = ['찌릿 매듭 교실', '매듭도 알려', '오늘의 물고기 퀴즈', '날씨와 내 기록', '찌릿 아쿠아리움', '새 고기는 수족관으로'];
-  for (const seen of ['2026-11-07b', '2026-11-12a', '2026-11-13a', '2026-11-17a', '2026-11-18a', '2026-11-19a', '2026-11-20a', '2026-11-21a', '2026-11-22a', '2026-11-23a', '2026-11-24a'])
-    ok(await wnSeen(seen, WN6, ['전설의 괴어 레이드', '나의 낚시 결산', '더 빨리 열려요', '잡은 고기 자랑 카드', '도감 세트와 칭호', '출조 플래너', '나의 낚시 여행', '합동 챔질 보너스', '바다 땅따먹기']), 'after ' + seen + ': the six newest (the knot school first)');
-  ok(await wnSeen('2026-11-26a', WN6, ['출조 플래너', '괴어 레이드 원정대']), 'after 11-26: the newest six');
-  ok(await wnSeen('2026-11-26b', WN6, ['괴어 레이드 원정대', '배 위에서 감정 표현']), 'after 11-26b: the newest six of 11-27, 11-28 and today');
-  ok(await wnSeen('2026-11-27a', WN6, ['어탁 만들기']), 'after 11-27: 11-28, 11-29 and today');
-  ok(await wnSeen('2026-11-28a', WN6, ['나의 낚시 여행']), 'after 11-28: 11-29, 11-30 and today');
-  ok(await wnSeen('2026-11-29a', WN6, ['바다 땅따먹기']), 'after 11-29: 11-30, 12-01 and today');
-  ok(await wnSeen('2026-11-30a', WN6, ['친구와 출조 약속']), 'after 11-30: 12-01, 12-03 and today');
-  ok(await wnSeen('2026-12-01a', WN6, ['순풍 캐스팅']), 'after 12-01: 12-03, 12-04 and today');
-  ok(await wnSeen('2026-12-03a', WN6, ['찌릿 듀얼', '물흐름 지도']), 'after 12-03: 12-04, 12-05 and today');
-  ok(await wnSeen('2026-12-04a', WN6, ['찌릿 난투전', '찌릿 낚시 비서']), 'after 12-04: 12-05, 12-06 and today');
-  ok(await wnSeen('2026-12-05a', WN6.slice(0, 4), ['찌릿 아쿠아리움', '새 고기는 수족관으로']), 'after 12-05: 12-06 and today');
-  ok(await wnSeen('2026-12-06a', WN6.slice(0, 2), ['오늘의 물고기 퀴즈', '날씨와 내 기록']), 'after 12-06: only today\'s two');
+  const WN4 = ['찌릿이 게임이 됐어요', '진짜 잡은 물고기가 내 카드로', '3 대 3 결투와 새 랭킹', '모습이 싹 바뀌었어요'];
+  for (const seen of ['2026-11-07b', '2026-11-12a', '2026-11-20a', '2026-11-24a', '2026-11-26a', '2026-11-29a', '2026-12-01a', '2026-12-04a', '2026-12-06a', '2026-12-07a'])
+    ok(await wnSeen(seen, WN4, ['전설의 괴어 레이드', '나의 낚시 결산', '도감 세트와 칭호', '바다 땅따먹기', '찌릿 듀얼', '찌릿 난투전', '찌릿 아쿠아리움', '오늘의 물고기 퀴즈', '찌릿 매듭 교실']), 'after ' + seen + ': the game and what came with it');
   // a server update that is not in yet: its line waits, the rest show now; once it is in, only that line comes
   await W.evaluate(() => openWhatsNew('someid', '2026-12-03a', { off: ['wn_brawl'] })); await W.waitForTimeout(500);
-  ok(await W.$eval('.wn', n => !/찌릿 난투전/.test(n.textContent) && /오늘의 물고기 퀴즈/.test(n.textContent) && /찌릿 매듭 교실/.test(n.textContent)).catch(() => false), 'a line whose server update is missing waits');
+  ok(await W.$eval('.wn', n => !/찌릿 난투전/.test(n.textContent) && /찌릿이 게임이 됐어요/.test(n.textContent)).catch(() => false), 'a line whose server update is missing waits');
   await W.click('#wn-ok'); await W.waitForTimeout(300);
   await W.evaluate(() => openWhatsNew('someid', '', { only: ['wn_brawl'] })); await W.waitForTimeout(500);
   ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 1 && /찌릿 난투전/.test(n.textContent)).catch(() => false), 'and shows alone once the server has it');
   await W.click('#wn-ok'); await W.waitForTimeout(300);
   await W.evaluate(() => openWhatsNew('someid', '2026-11-25a')); await W.waitForTimeout(500);
-  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 6 && !/찌릿 난투전/.test(n.textContent) && /찌릿 매듭 교실/.test(n.textContent) && /오늘의 물고기 퀴즈/.test(n.textContent) && !/찌릿 듀얼/.test(n.textContent) && !/바다 땅따먹기/.test(n.textContent) && !/나의 낚시 여행/.test(n.textContent) && !/친구와 출조 약속/.test(n.textContent) && /찌릿 아쿠아리움/.test(n.textContent) && !/물흐름 지도/.test(n.textContent) && !/어탁/.test(n.textContent) && !/괴어 레이드 원정대/.test(n.textContent) && !/출조 플래너/.test(n.textContent) && !/2시간마다/.test(n.textContent)).catch(() => false), 'after 11-25: the newest six (the knots, the quiz, the aquarium)');
+  ok(await W.$eval('.wn', n => n.querySelectorAll('.wn-list li').length === 4 && !/찌릿 난투전/.test(n.textContent) && /찌릿이 게임이 됐어요/.test(n.textContent) && !/찌릿 매듭 교실/.test(n.textContent)), 'the note stands alone: only what is new');
   await shot(W, 'q05_whatsnew_raid');
   await W.click('#wn-ok'); await W.waitForTimeout(400);
   // photo cache: a second visit doesn't download the same photos again
@@ -459,7 +450,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   /* ---------- 2026-10-29: sign-up / login dialog, account card, lost sessions, operator help, fishing points ---------- */
   // first visit: the sign-up dialog opens by itself
   const N = await mk('N', { welcome: true });
-  await N.waitForTimeout(3800);
+  await sure(N, () => !!document.querySelector('.auth #au-id'));
   ok(!!(await N.$('.auth #au-id')) && !!(await N.$('.auth [data-atab="login"]')), 'first visit shows sign-up (with ID) and a login tab');
   await shot(N, 'r01_signup');
   const nId = await N.evaluate(() => S.uid);
@@ -488,11 +479,11 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await N2.click('#id-card [data-id="login"]'); await N2.waitForTimeout(500);
   ok(await N2.$eval('.auth [data-atab="login"]', n => n.getAttribute('aria-pressed') === 'true'), 'login tab opens from settings');
   ok(await N2.$eval('.auth [data-pane="login"] .note', n => /1/.test(n.textContent)).catch(() => false), 'login says this device\'s catch will join the account');
-  await N2.fill('#idl-name', 'new_member'); await N2.fill('#idl-pass', 'pw1234'); await N2.click('#idl-go'); await N2.waitForTimeout(3800);
+  await N2.fill('#idl-name', 'new_member'); await N2.fill('#idl-pass', 'pw1234'); await N2.click('#idl-go'); await N2.waitForTimeout(1500); await sure(N2, id => S.ready && S.uid === id, nId); await until(async () => (await dump()).T.anglers[nId].data.catches.some(c => c.id === 'n2c1'), 8000);
   ok(await N2.evaluate(id => S.uid === id, nId), 'logged in: the same account as the first device');
   d = await dump(); ok(d.T.anglers[nId].data.catches.some(c => c.id === 'n2c1'), 'the other device\'s catch joined the account');
   // a dropped sign-in (a server hiccup during a token refresh) comes back instead of a new empty account
-  await N.evaluate(() => { localStorage.removeItem('eosin.auth'); }); await N.reload(); await N.waitForTimeout(3200);
+  await N.evaluate(() => { localStorage.removeItem('eosin.auth'); }); await N.reload(); await N.waitForTimeout(1000); await sure(N, id => S.ready && S.uid === id && !!S.me && S.me.nick === '새회원', nId);
   ok(await N.evaluate(id => S.uid === id && !!S.me && S.me.nick === '새회원', nId), 'a dropped session is restored from the saved copy');
   // logging out: a button next to the name (and on the account card); afterwards the login dialog is waiting
   await go(N, 'prefs', 1200);
@@ -502,11 +493,11 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await closeModals(N);
   await N.click('#me-out'); await N.waitForTimeout(500);
   await shot(N, 'r02b_logout');
-  await N.click('#lo-go'); await N.waitForTimeout(5200);
+  await N.click('#lo-go'); await N.waitForTimeout(2500); await sure(N, () => { const n = document.querySelector('.auth [data-atab="login"]'); return !!n && n.getAttribute('aria-pressed') === 'true'; });
   ok(await N.evaluate(id => S.uid !== id && !(S.me && S.me.nick), nId), 'logout starts fresh (the saved copy is not reused)');
-  ok(await N.$eval('.auth [data-atab="login"]', n => n.getAttribute('aria-pressed') === 'true').catch(() => false), 'after logging out the login dialog is waiting');
+  ok(await N.$eval('.auth [data-atab="login"]', n => n.getAttribute('aria-pressed') === 'true').catch(() => false), 'after logging out the login dialog is waiting ' + await N.evaluate(() => JSON.stringify([S.route, document.querySelectorAll('.auth').length, [...document.querySelectorAll('.auth [data-atab]')].map(n => n.dataset.atab + n.getAttribute('aria-pressed')), localStorage.getItem('eosin.authTab')])));
   ok(await N.$eval('#me-out', n => n.hidden), 'no log-out button while signed out');
-  await N.fill('#idl-name', 'new_member'); await N.fill('#idl-pass', 'pw1234'); await N.click('#idl-go'); await N.waitForTimeout(3800);
+  await N.fill('#idl-name', 'new_member'); await N.fill('#idl-pass', 'pw1234'); await N.click('#idl-go'); await N.waitForTimeout(1500); await sure(N, id => S.ready && S.uid === id && !!S.me && S.me.nick === '새회원', nId);
   ok(await N.evaluate(id => S.uid === id && !!S.me && S.me.nick === '새회원', nId), 'logging back in with the ID brings the same account');
   // without an ID there would be no way back: stopped, with a way to make one
   ok(await B.$eval('#me-out', n => n.hidden), 'no log-out button for someone without an ID');
@@ -526,7 +517,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await closeModals(A);
   const R = await mk('R'); await R.evaluate(() => lsSet('wn', WHATS_NEW));
   await R.goto(BASE + '#link=' + rcode); await R.waitForTimeout(1800);
-  await R.click('#lk-go'); await R.waitForTimeout(3800);
+  await R.click('#lk-go'); await R.waitForTimeout(1500); await sure(R, id => S.ready && S.uid === id, nId);
   ok(await R.evaluate(id => S.uid === id, nId), 'the recovery code brought someone back to their account');
   // before the server update: a clear note instead of the old misleading "operator account" message
   await fetch('http://127.0.0.1:8768/__sb/feature?del=0');
@@ -538,7 +529,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   const tz = await toasts(A); ok(tz.some(x => /서버 업데이트/.test(x)) && !tz.some(x => /운영자 계정은 삭제할 수 없어요/.test(x)), 'a missing server function is explained as such');
   await fetch('http://127.0.0.1:8768/__sb/feature?del=1');
   // after the update: another operator account can be deleted (the one in use can't)
-  await go(W, 'claim', 600); await W.fill('#cl-code', 'testcode1234abcd'); await W.click('#cl-go'); await W.waitForTimeout(2600);
+  await go(W, 'claim', 600); await W.fill('#cl-code', 'testcode1234abcd'); await W.click('#cl-go'); await W.waitForTimeout(1500); await sure(W, () => S.ready && S.isOwner);
   const wId = await W.evaluate(() => S.uid);
   await A.evaluate(() => { S.adm.at = 0; S.adm.canDelete = undefined; }); await go(A, 'home', 400); await go(A, 'admin', 2000);
   ok(!!(await until(async () => { const x = await A.$(`[data-deluser="${wId}"]`); return x && !(await x.isDisabled()); }, 6000)), 'deleting is available after the update');
@@ -615,7 +606,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   // (while "offline", the other sites fail too: only what the service worker kept can be used)
   const SWc = await b.newContext({ viewport: { width: 1280, height: 800 } });
   let SWoff = false, SWlib = 0;
-  await SWc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.lang', '"ko"'); } catch (e) { } });
+  await SWc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.lang', '"ko"'); } catch (e) { } });
   await SWc.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => { if (SWoff) return r.abort('internetdisconnected'); SWlib++; r.fulfill({ contentType: 'text/javascript', body: FAKE, headers: { 'access-control-allow-origin': '*' } }); });
   await SWc.route('https://cdn.jsdelivr.net/npm/qrcode-generator**', r => SWoff ? r.abort('internetdisconnected') : r.fulfill({ contentType: 'text/javascript', body: QRLIB }));
   await SWc.route('https://cdnjs.cloudflare.com/**', r => SWoff ? r.abort('internetdisconnected') : r.fulfill({ contentType: 'text/javascript', body: LEAF, headers: { 'access-control-allow-origin': '*' } }));
@@ -758,7 +749,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
     const langReq = ctx => { const seen = []; ctx.on('request', r => { if (/\/lang\//.test(r.url())) seen.push(r.url().replace(/^.*\/lang\//, '')); }); return seen; };
     // a Korean visitor brings no language file at all
     const Kc = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ko-KR' }); const kSeen = langReq(Kc);
-    await Kc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); } catch (e) { } });
+    await Kc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); } catch (e) { } });
     await Kc.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await Kc.route(/fonts\.(googleapis|gstatic)\.com|open-meteo\.com|cdnjs\.cloudflare\.com|qrcode-generator/, r => r.abort());
     const Kp = await Kc.newPage(); const kErr = []; Kp.on('pageerror', e => kErr.push(e.message));
@@ -766,25 +757,25 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
     ok(!kSeen.length && await Kp.evaluate(() => S.lang === 'ko' && t('nav_home') === '홈' && $('#v-home').textContent.trim().length > 50), 'Korean: no language file is downloaded and the home screen is in Korean');
     // switching to Chinese brings just that file, and the screen changes once it is here
     await Kp.evaluate(() => { setLang('zh'); rerender(); }); await Kp.waitForTimeout(1200);
-    ok(kSeen.length === 1 && /^zh\.js\?v=[0-9a-f]{10}$/.test(kSeen[0]) && await Kp.evaluate(() => t('nav_home') === '首页' && [...document.querySelectorAll('[data-t="nav_home"]')].some(n => n.textContent === '首页')), 'switching to Chinese brings only zh.js and the screen turns Chinese: ' + JSON.stringify(kSeen));
+    ok(kSeen.length === 1 && /^zh\.js\?v=[0-9a-f]{10}$/.test(kSeen[0]) && await Kp.evaluate(() => t('nav_home') === '首页' && [...document.querySelectorAll('[data-t="nav_today"]')].some(n => n.textContent === '今日海况')), 'switching to Chinese brings only zh.js and the screen turns Chinese: ' + JSON.stringify(kSeen));
     await Kp.evaluate(() => { setLang('ko'); rerender(); }); await Kp.waitForTimeout(300);
     ok(await Kp.evaluate(() => t('nav_home') === '홈') && kSeen.length === 1, 'back to Korean without downloading anything');
     ok(!kErr.length, 'no page errors while switching languages: ' + kErr.join(' | '));
     await Kc.close();
     // a Japanese visitor: the page starts in Japanese right away (no Korean flash), with the Japanese file only
     const Jc = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ja-JP' }); const jSeen = langReq(Jc);
-    await Jc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); document.addEventListener('DOMContentLoaded', () => { window.__firstT = typeof t === 'function' ? t('nav_home') : null; }); } catch (e) { } });
+    await Jc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); document.addEventListener('DOMContentLoaded', () => { window.__firstT = typeof t === 'function' ? t('nav_home') : null; }); } catch (e) { } });
     await Jc.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await Jc.route(/fonts\.(googleapis|gstatic)\.com|open-meteo\.com|cdnjs\.cloudflare\.com|qrcode-generator/, r => r.abort());
     const Jp = await Jc.newPage(); const jErr = []; Jp.on('pageerror', e => jErr.push(e.message));
     await Jp.goto(BASE + '#home'); await Jp.waitForTimeout(1600);
-    ok(jSeen.length === 1 && /^ja\.js/.test(jSeen[0]) && await Jp.evaluate(() => S.lang === 'ja' && window.__firstT === 'ホーム' && [...document.querySelectorAll('[data-t="tab_home"],[data-t="nav_home"]')].some(n => n.textContent === 'ホーム')), 'Japanese: the texts are there from the first paint, only ja.js is downloaded: ' + JSON.stringify(jSeen));
+    ok(jSeen.length === 1 && /^ja\.js/.test(jSeen[0]) && await Jp.evaluate(() => S.lang === 'ja' && window.__firstT === 'ホーム' && [...document.querySelectorAll('[data-t="nav_today"]')].some(n => n.textContent === '今日の海')), 'Japanese: the texts are there from the first paint, only ja.js is downloaded: ' + JSON.stringify(jSeen));
     await shot(Jp, 'l01_japanese_phone');
     ok(!jErr.length, 'no page errors in Japanese: ' + jErr.join(' | '));
     await Jc.close();
     // with no connection, a language that was never downloaded says it will come later, and the screen keeps working in Korean
     const Oc = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ko-KR' });
-    await Oc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); } catch (e) { } });
+    await Oc.addInitScript(() => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); } catch (e) { } });
     await Oc.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
     await Oc.route(/fonts\.(googleapis|gstatic)\.com|open-meteo\.com|cdnjs\.cloudflare\.com|qrcode-generator/, r => r.abort());
     await Oc.route(/\/lang\//, r => r.abort('internetdisconnected'));
@@ -806,19 +797,19 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   const cOld = { id: 'oldcatch01', sp: 'kurodai', len: 30, ts: RESET - 7200e3, at: RESET - 7200e3, st: 'ok' }, cNew = { id: 'newcatch01', sp: 'kurodai', len: 31, ts: RESET + 60e3, at: RESET + 60e3, st: 'review' };
   // a phone that only ever kept its profile on itself: uploaded, but without what was registered before the reset
   const R1c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ko-KR' });
-  await R1c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.me', JSON.stringify(me)); } }, [oldMe([cOld, cNew])]);
+  await R1c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.me', JSON.stringify(me)); } }, [oldMe([cOld, cNew])]);
   for (const [pat, fn] of [['https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE })], ['https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF })]]) await R1c.route(pat, fn);
   await R1c.route(/fonts\.(googleapis|gstatic)\.com|open-meteo|functions\/v1/, r => r.abort());
-  const R1 = await R1c.newPage(); await R1.goto(BASE + '#home'); await R1.waitForTimeout(4200);
+  const R1 = await R1c.newPage(); await R1.goto(BASE + '#home'); await sure(R1, () => S.ready); await R1.waitForTimeout(3400);
   const r1Id = await R1.evaluate(() => S.uid); d = await dump();
   ok(d.T.anglers[r1Id] && d.T.anglers[r1Id].data.nick === '옛기록' && d.T.anglers[r1Id].data.catches.map(c => c.id).join() === 'newcatch01', 'a profile kept only on the phone goes up, minus records from before the reset: ' + JSON.stringify(d.T.anglers[r1Id] && d.T.anglers[r1Id].data.catches.map(c => c.id)));
   ok(await R1.evaluate(() => localStorage.getItem('eosin.meOf')) === JSON.stringify(r1Id), 'the phone remembers which account its copy belongs to');
   // a phone whose account is gone (the operator deleted it): its copy is set aside, nothing comes back by itself
   const R2c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ko-KR' });
-  await R2c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.me', JSON.stringify(me)); localStorage.setItem('eosin.meOf', JSON.stringify('00000000-dead-4000-8000-000000000001')); } }, [oldMe([cNew], { nick: '지워진계정' })]);
+  await R2c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.me', JSON.stringify(me)); localStorage.setItem('eosin.meOf', JSON.stringify('00000000-dead-4000-8000-000000000001')); } }, [oldMe([cNew], { nick: '지워진계정' })]);
   for (const [pat, fn] of [['https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE })], ['https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF })]]) await R2c.route(pat, fn);
   await R2c.route(/fonts\.(googleapis|gstatic)\.com|open-meteo|functions\/v1/, r => r.abort());
-  const R2 = await R2c.newPage(); await R2.goto(BASE + '#home'); await R2.waitForTimeout(4200);
+  const R2 = await R2c.newPage(); await R2.goto(BASE + '#home'); await sure(R2, () => S.ready); await R2.waitForTimeout(3400);
   const r2Id = await R2.evaluate(() => S.uid); d = await dump();
   ok(!d.T.anglers[r2Id] && await R2.evaluate(() => !S.me && !localStorage.getItem('eosin.me') && !!localStorage.getItem('eosin.meOld')), 'a copy of an account that is gone is set aside, not uploaded');
   await R1c.close(); await R2c.close();
@@ -835,7 +826,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   /* ---------- 2026-10-29d: the menu in four groups ---------- */
   const navOpen = p => p.$$eval('.nav-grp.open', ns => ns.map(n => n.dataset.grp).join(','));
   await A.evaluate(() => { localStorage.removeItem('eosin.navOpen'); }); await go(A, 'board', 900);
-  ok(await A.$$eval('.nav > .nav-grp', ns => ns.length) === 4 && await A.$$eval('.nav > a', ns => ns.map(n => n.dataset.route).join()) === 'home,live', 'side menu: home, the live sea and four groups');
+  ok(await A.$$eval('.nav > .nav-grp', ns => ns.length) === 4 && await A.$$eval('.nav > a', ns => ns.map(n => n.dataset.route).join()) === 'play,home,live', 'side menu: the game, today, the live sea and four groups');
   ok(await navOpen(A) === 'social' && await A.$eval('.nav-grp[data-grp="social"] .nav-gh', n => n.getAttribute('aria-expanded')) === 'true', 'the group of the page on screen is open, the rest closed');
   ok(!(await A.$('.nav-grp[data-grp="fish"] a[data-route="dex"]').then(n => n.isVisible())), 'links in a closed group are hidden');
   await A.click('[data-navgrp="fish"]'); await A.waitForTimeout(350);

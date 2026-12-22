@@ -23,7 +23,7 @@ async function until(fn, ms = 6000, step = 80) { const t0 = Date.now(); let v; w
       const ctx = await b.newContext(Object.assign({ viewport: { width: 1360, height: 860 }, locale: 'ko-KR' }, opts));
       // headless Chromium keeps reporting a mouse; a phone has none (the payment window shows phone links then)
       if (touch) await ctx.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = q => /hover: hover|pointer: fine/.test(q) ? { matches: false, media: q, onchange: null, addEventListener() { }, removeEventListener() { }, addListener() { }, removeListener() { }, dispatchEvent() { return false; } } : mm(q); });
-      await ctx.addInitScript(wn => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.wn', JSON.stringify(wn)); } catch (e) { } }, WN);
+      await ctx.addInitScript(wn => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.wn', JSON.stringify(wn)); } catch (e) { } }, WN);
       await ctx.addInitScript(() => { window.LIVE_TILES = { tiles: '/tests/fixtures/tiles/{z}/{x}/{y}.pbf', glyphs: '', minzoom: 10 }; });
       await ctx.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
       await ctx.route('https://cdn.jsdelivr.net/npm/qrcode-generator**', r => r.fulfill({ contentType: 'text/javascript', body: QRLIB }));
@@ -190,7 +190,7 @@ async function until(fn, ms = 6000, step = 80) { const t0 = Date.now(); let v; w
     });
     await go(A, 'home', 1200);
     ok(await A.$eval('.rc-card', n => new RegExp(new Date().getFullYear() + ' 나의 낚시 결산').test(n.textContent) && /\d+마리/.test(n.textContent)).catch(() => false), 'home: the year-in-review card');
-    await A.click('.rc-card [data-rcopen]'); await A.waitForTimeout(1500);
+    await A.click('.rc-card [data-rcopen]'); await until(() => A.evaluate(() => !!RC.el && !!RC.d)); await A.waitForTimeout(900);
     const dd = await A.evaluate(() => RC.d);
     ok(dd.n === 4 && dd.big.len === 62 && dd.fav[0] === 'kurodai' && dd.fav[1] === 2, 'counts only this year and not the refused one: 4 fish, the biggest 62 cm, kurodai twice');
     const lst = await A.evaluate(async () => (await APP_AUTH.live.state()).dex);
@@ -211,7 +211,7 @@ async function until(fn, ms = 6000, step = 80) { const t0 = Date.now(); let v; w
     await A.evaluate(() => rcGo(RC.slides.length - 1)); await A.waitForTimeout(800);
     ok(await A.$eval('.rc-sum', n => /전설 사냥꾼|대물 헌터/.test(n.textContent) && /괴어사냥꾼/.test(n.textContent) && /4/.test(n.textContent)).catch(() => false), 'the last slide sums it up');
     await shot(A, 'r12_recap_end');
-    await A.click('[data-rcshare]'); await A.waitForTimeout(1600);
+    await A.click('[data-rcshare]'); for (let i = 0; i < 60 && !(await A.$eval('.share-card img', n => n.naturalWidth > 0).catch(() => false)); i++) await A.waitForTimeout(150); // drawing takes longer on a busy machine
     ok(await A.$eval('.share-card img', n => n.naturalWidth === 1080 && n.naturalHeight === 1920).catch(() => false), 'the recap picture is story-sized');
     await A.evaluate(() => { document.querySelectorAll('.modal-wrap').forEach(m => m.remove()); });
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);

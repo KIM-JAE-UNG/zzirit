@@ -192,7 +192,7 @@ Object.assign(T, {
   id_login_ok: ['{name} 아이디로 로그인했어요', 'Signed in as {name}', '{name}でログインしました', '已用{name}登录'],
   pay_step1_both: ['토스나 카카오페이로 보내기', 'Send with Toss or KakaoPay', 'Tossかカカオペイで送る', '用Toss或KakaoPay转账'],
   pay_qr_hint_toss: ['PC라면 휴대폰 카메라로 이 QR을 찍으세요. 토스 송금 화면이 금액까지 채워져 열려요.', 'On a computer, scan this QR with your phone camera: Toss opens with the amount filled in.', 'PCならスマホのカメラでこのQRを読み取ってください。金額入りでTossの送金画面が開きます。', '在电脑上请用手机相机扫描此二维码，Toss转账页面会带着金额打开。'],
-  ng_fish: ['낚시하기', 'Fishing', '釣り', '钓鱼'], ng_mine: ['내 기록', 'My records', 'マイ記録', '我的记录'],
+  ng_fish: ['진짜 낚시', 'Real fishing', '本物の釣り', '真实钓鱼'], ng_mine: ['내 기록', 'My records', 'マイ記録', '我的记录'],
   ng_social: ['커뮤니티', 'Community', 'コミュニティ', '社区'], ng_help: ['도움·설정', 'Help & settings', 'ヘルプ・設定', '帮助与设置'],
   scan_resumed: ['로그인 전에 하던 조과 등록을 이어서 해요', 'Picking up the catch you were registering', 'ログイン前の釣果登録を続けます', '继续登录前未完成的渔获登记'],
   id_have: ['이미 아이디가 있어요', 'I already have an ID', 'IDを持っています', '我已有ID'],

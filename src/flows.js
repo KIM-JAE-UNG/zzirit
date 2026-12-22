@@ -436,6 +436,7 @@ function scanRestore() {
 /* First visit on the website: show sign-up / login once (people can still close it and look around) */
 function maybeWelcome(tries = 0) {
   if (window.APP_RT !== 'web' || lsGet('welcomed', 0) || tries > 6) return;
+  if (S.route === 'play') { S.afterPlay.add(maybeWelcome); return; } // nothing lies over the game: it waits for the next page
   if (!S.ready || $('.modal-wrap.in') || S.route === 'admin' || /^#(claim|link=)/.test(location.hash)) { setTimeout(() => maybeWelcome(tries + 1), 3000); return; }
   if (S.me && S.me.nick) { lsSet('welcomed', 1); return; }
   myLoginId().then(() => {
@@ -752,6 +753,7 @@ async function openLogout() {
   $('#lo-go', w).onclick = async () => {
     $('#lo-go', w).disabled = true;
     try { await pushOff(); } catch (e) { } // this device stops getting the account's notices
+    try { await plOut(); } catch (e) { } // the game: what I have goes to my account, then it leaves this device
     try { await window.APP_AUTH.ids.logout(); } catch (e) { }
     for (const k of ['me', 'meOf', 'labels', 'orders', 'suggest', 'photos', 'payok', 'welcomed', 'noti', 'notiSeen', 'notiInit', 'notiState', 'badges']) lsSet(k, null);
     lsSet('authTab', 'login'); // after reloading, the login dialog opens (to sign in again or with another ID)
@@ -772,7 +774,8 @@ function wdCardHTML() {
 function wipeDevice() {
   // language, theme and units stay (they say nothing about the person); everything else of the app goes
   const keep = new Set(['lang', 'theme', 'unit']);
-  try { for (const k of Object.keys(localStorage)) if (k.startsWith('eosin.') && !keep.has(k.slice(6))) localStorage.removeItem(k); } catch (e) { }
+  if (PLAY.C) { try { PLAY.C.free(true); } catch (e) { } PLAY.C = null; } clearTimeout(PLAY.t); PLAY.dirty = false; // a running game must not write its save again
+  try { for (const k of Object.keys(localStorage)) if (k === 'zzgame.z3' || (k.startsWith('eosin.') && !keep.has(k.slice(6)))) localStorage.removeItem(k); } catch (e) { }
   try { sessionStorage.clear(); } catch (e) { }
   return Promise.resolve(PHDB.clear()).catch(() => { });
 }
@@ -1191,7 +1194,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-07a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-22a', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -1223,8 +1226,11 @@ const WN_ITEMS = [
   ['2026-12-04a', 'medal', 'wn_brawl'], ['2026-12-04a', 'sparkle', 'wn_ad'],
   ['2026-12-05a', 'fish', 'wn_aq'], ['2026-12-05a', 'live', 'wn_aqlv'],
   ['2026-12-06a', 'target', 'wn_qz'], ['2026-12-06a', 'sparkle', 'wn_adwx'],
-  ['2026-12-07a', 'knot', 'wn_kn'], ['2026-12-07a', 'sparkle', 'wn_knad']
+  ['2026-12-07a', 'knot', 'wn_kn'], ['2026-12-07a', 'sparkle', 'wn_knad'],
+  ['2026-12-22a', 'bolt', 'wn_game'], ['2026-12-22a', 'camera', 'wn_card'], ['2026-12-22a', 'swords', 'wn_gduel'], ['2026-12-22a', 'moon', 'wn_neon']
 ];
+// updates that changed so much that nothing older is told next to them
+const WN_ALONE = new Set(['2026-12-22a']);
 // lines that need a server update: while it is not in, they are left out (and shown on a later visit once it is)
 const WN_NEED = { wn_tf: 'TF', wn_club: 'TF', wn_trip: 'TP', wn_duel: 'DL', wn_brawl: 'BW' };
 const wnOff = () => { const o = { TF: typeof TF !== 'undefined' && TF.off, TP: typeof TP !== 'undefined' && TP.off, DL: typeof DL !== 'undefined' && DL.off, BW: typeof BW !== 'undefined' && BW.off }; return Object.keys(WN_NEED).filter(k => o[WN_NEED[k]]); };
@@ -1234,6 +1240,7 @@ function maybeWhatsNew(tries = 0) {
   if (window.APP_RT !== 'web' || tries > 6) return;
   const held = (lsGet('wnHold', []) || []).filter(k => WN_NEED[k]);
   if (lsGet('wn', '') === WHATS_NEW && !held.length) return;
+  if (S.route === 'play') { S.afterPlay.add(maybeWhatsNew); return; }
   if (!S.ready || $('.modal-wrap.in')) { setTimeout(() => maybeWhatsNew(tries + 1), 4000); return; }
   // a first visit gets the welcome dialog instead, and someone who joined after the update has nothing to catch up on
   if (!S.me || !S.me.nick || (S.me.joined && S.me.joined >= Math.min(WN_TS, BOOT_AT))) { lsSet('wn', WHATS_NEW); lsSet('wnHold', null); return; }
@@ -1258,7 +1265,7 @@ function openWhatsNew(id, seen = '', o = {}) {
   // a line that only adds to an earlier one is left out when that earlier one (now saying it all) is in the list too
   const pick0 = WN_ITEMS.filter(x => (o.only ? o.only.includes(x[2]) : x[0] > seen && !(o.off || []).includes(x[2])) && x[2] !== 'wn_id'), keys = new Set(pick0.map(x => x[2]));
   const pick = pick0.filter(x => !(WN_PART[x[2]] && keys.has(WN_PART[x[2]])));
-  const vers = [...new Set(pick.map(x => x[0]))].sort().reverse();
+  let vers = [...new Set(pick.map(x => x[0]))].sort().reverse(); if (WN_ALONE.has(vers[0])) vers = vers.slice(0, 1);
   const all = vers.flatMap(v => pick.filter(x => x[0] === v));
   if (!id && idSupported() && !o.only) all.unshift(WN_ITEMS.find(x => x[2] === 'wn_id'));
   const items = all.slice(0, 6).map(x => [x[1], x[2]]);

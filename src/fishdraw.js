@@ -29,6 +29,7 @@ const FD = (() => {
     sail:     {d:.20, um:.58, arch:.05, ped:.035, tf:.23, tail:'lunate', snoutH:.06, dors:'sail', eye:.032, eyeU:.86, mouth:'small', head:.20, bill:1, sc:0, pv:.62, sickle:1}
   };
   const TAU = Math.PI * 2;
+  let bare = false; // true while the 3D engine asks for a skin: colours and markings only, the light and the breast fins are real there
 
   function hex2rgb(h) { h = String(h).replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function rgb2(c) { if (c[0] === '#') return hex2rgb(c); const m = c.match(/[\d.]+/g) || [0, 0, 0]; return [+m[0], +m[1], +m[2]]; }
@@ -351,25 +352,25 @@ const FD = (() => {
       // the cheek plate in front of it, and the sheen of the cheek
       const uq = ug + (1 - ug) * .36, qt = at(g.top, uq), qb = at(g.bot, uq), qh = qb[1] - qt[1];
       ctx.strokeStyle = rgba(ink, .2); ctx.lineWidth = lw(L, .0024, .4); ctx.beginPath(); ctx.moveTo(qt[0] - L * .004, qt[1] + qh * .46); ctx.quadraticCurveTo(qt[0] - L * .02, qt[1] + qh * .78, qb[0] + L * .03, qb[1] - qh * .08); ctx.stroke();
-      blot(ctx, (gt[0] + g.xs) / 2 - L * .01, gt[1] + gh * .62, (g.xs - gt[0]) * .3, gh * .16, 0, '#ffffff', .16);
+      if (!bare) blot(ctx, (gt[0] + g.xs) / 2 - L * .01, gt[1] + gh * .62, (g.xs - gt[0]) * .3, gh * .16, 0, '#ffffff', .16);
     }
     // lateral line: a row of fine dashes following the back
     ctx.strokeStyle = rgba(ink, .34); ctx.lineWidth = lw(L, .0022, .4); ctx.setLineDash([L * .008, L * .006]); ctx.beginPath();
     for (let k = 0; k <= 24; k++) { const u = .01 + k * (ug - .02) / 24, [x, yt, yb] = H(u), f = .5 - .16 * Math.sin(Math.PI * Math.min(1, u / ug)) * (p.arch > .08 ? 1.3 : .8); k ? ctx.lineTo(x, yt + (yb - yt) * f) : ctx.moveTo(x, yt + (yb - yt) * f); }
     ctx.stroke(); ctx.setLineDash([]);
     // light: a soft band along the upper side, a rim of shadow all round
-    for (const [w, a] of [[.2, .07], [.12, .09], [.055, .12]]) {
+    if (!bare) for (const [w, a] of [[.2, .07], [.12, .09], [.055, .12]]) {
       ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = D * w; ctx.lineCap = 'round'; ctx.beginPath();
       for (let k = 0; k <= 20; k++) { const u = .08 + k * .041, [x, yt, yb] = H(u), y = yt + (yb - yt) * .3; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.stroke();
     }
-    bodyPath(ctx, g); ctx.strokeStyle = rgba(ink, .2); ctx.lineWidth = D * .1; ctx.stroke(); ctx.strokeStyle = rgba(ink, .22); ctx.lineWidth = D * .035; ctx.stroke();
+    if (!bare) { bodyPath(ctx, g); ctx.strokeStyle = rgba(ink, .2); ctx.lineWidth = D * .1; ctx.stroke(); ctx.strokeStyle = rgba(ink, .22); ctx.lineWidth = D * .035; ctx.stroke(); }
     ctx.restore();
-    bodyPath(ctx, g); ctx.strokeStyle = rgba(ink, .38); ctx.lineWidth = lw(L, .0022, .45); ctx.stroke();
+    if (!bare) { bodyPath(ctx, g); ctx.strokeStyle = rgba(ink, .38); ctx.lineWidth = lw(L, .0022, .45); ctx.stroke(); }
 
     /* what lies on top of the body */
     // pectoral fin: a clear, pointed fan behind the gill cover
-    {
+    if (!bare) {
       const px = gM[0] + L * .012, py = gt[1] + gh * .62, pl2 = L * (sp.sh === 'scorpion' ? .17 : p.sickle ? .17 : .12), wd = D * (sp.sh === 'scorpion' ? .22 : p.sickle ? .05 : .085);
       ctx.save(); ctx.translate(px, py); ctx.rotate(p.sickle ? .16 : .3);
       ctx.beginPath(); ctx.moveTo(0, -wd * .5); ctx.quadraticCurveTo(-pl2 * .55, -wd * .95, -pl2, wd * .12); ctx.quadraticCurveTo(-pl2 * .55, wd * .8, 0, wd * .5); ctx.closePath();
@@ -700,5 +701,9 @@ const FD = (() => {
     watch(); return `src="${BLANK}" data-fd="${sp.id}|${w}|${h}"`;
   }
 
-  return { draw, thumb, lazy, SH, rgba, shade, mix, seeded, hashStr };
+  // for the 3D engine (fish3d.js): the painter's own tools, and a skin without baked light
+  const kit = { geom, bodyPath, at, edge, fin, tail, eye, blot, circle, lw, box, mkCanvas, paint,
+    skin(ctx, sp, L) { bare = true; try { paint(ctx, sp, L); } finally { bare = false; } } };
+
+  return { draw, thumb, lazy, SH, rgba, shade, mix, seeded, hashStr, kit };
 })();

@@ -1,0 +1,25 @@
+/* ===== Texts of the action game (ko, en, ja, zh) ===== */
+Object.assign(T, {
+  z_blade: ['번개칼', 'Thunderblade', '雷刀', '雷刃'], z_bomb: ['가시폭탄', 'Spikebomb', 'トゲ爆弾', '刺弹'], z_fists: ['팔방주먹', 'Eightfist', '八方拳', '八方拳'],
+  z_blade_s: ['돛새치', 'Sailfish', 'バショウカジキ', '旗鱼'], z_bomb_s: ['복어', 'Puffer', 'フグ', '河豚'], z_fists_s: ['문어', 'Octopus', 'タコ', '章鱼'],
+  z_blade_q: ['일섬', 'One Flash', '一閃', '一闪'], z_blade_w: ['돛 회오리', 'Sail Storm', '帆の竜巻', '帆旋风'], z_blade_r: ['천 번 베기', 'Thousand Cuts', '千の斬撃', '千刃斩'],
+  z_bomb_q: ['핀볼', 'Pinball', 'ピンボール', '弹珠'], z_bomb_w: ['빵!', 'Bang!', 'バン!', '砰!'], z_bomb_r: ['메가톤', 'Megaton', 'メガトン', '百万吨'],
+  z_fists_q: ['먹물 늪', 'Ink Swamp', '墨の沼', '墨沼'], z_fists_w: ['빨판 잡기', 'Sucker Grab', '吸盤キャッチ', '吸盘抓'], z_fists_r: ['심해의 손', 'Hands of the Deep', '深海の手', '深海之手'],
+  z_train: ['은빛 열차', 'Silver Express', '銀の列車', '银色列车'], z_guard: ['철갑 기사', 'Iron Knight', '鉄甲騎士', '铁甲骑士'], z_volt: ['번개왕', 'Thunder King', '雷王', '雷王'], z_jaws: ['심야 등불', 'Midnight Lantern', '深夜の灯', '深夜明灯'],
+  z_train_q: ['밀어붙이기', 'Full Push', '突き押し', '全力冲撞'], z_train_w: ['제트 선회', 'Jet Loop', 'ジェット旋回', '喷射回旋'], z_train_r: ['떼 특급', 'Shoal Express', '群れ特急', '鱼群特快'],
+  z_guard_q: ['받아치기', 'Counter Wall', '受け流し', '反击之盾'], z_guard_w: ['지진', 'Earthquake', '地震', '地震'], z_guard_r: ['바다의 성', 'Sea Fortress', '海の城', '海之城'],
+  z_volt_q: ['번개 구슬', 'Thunder Orb', '雷玉', '雷球'], z_volt_w: ['순간 이동', 'Blink', '瞬間移動', '瞬移'], z_volt_r: ['천둥의 왕', 'King of Thunder', '雷神', '雷霆之王'],
+  z_jaws_q: ['사냥', 'Hunt', '狩り', '狩猎'], z_jaws_w: ['큰 입', 'Big Mouth', '大口', '大嘴'], z_jaws_r: ['심해의 입', 'Maw of the Deep', '深海の口', '深海之口'], z_parry: ['받아쳤다!', 'Countered!', '返し!', '反击!'],
+  z_atk: ['공격', 'Attack', '攻撃', '攻击'], z_dash: ['대시', 'Dash', 'ダッシュ', '冲刺'],
+  z_hint_l: ['끌어서 헤엄쳐요', 'Drag to swim', 'ドラッグで泳ぐ', '拖动游泳'], z_hint_r: ['누르고 있으면 계속 때려요', 'Hold to keep hitting', '長押しで連続攻撃', '按住连续攻击'],
+  z_hint_dash: ['빨간 곳이 차면 대시로 피해요', 'Dash when the red fills up', '赤が満ちたらダッシュ', '红色填满时冲刺躲开'], z_hint_ult: ['꽉 찼어요! 필살기를 눌러 봐요', 'Full! Try your ultimate', '満タン!必殺技を押そう', '满了!按必杀技'], z_hint_tag: ['친구로 바꾸면 바로 공격해요', 'Swap in a friend: they strike at once', '交代するとすぐ攻撃', '换上伙伴会立刻攻击'],
+  z_keys: ['마우스를 따라 헤엄 · 왼쪽 클릭 공격 · 오른쪽 클릭 대시 · Q W 스킬 · R 필살기 · 1 2 3 교대 (화살표·스페이스도 돼요)', 'Swims to your mouse · left click attack · right click dash · Q W skills · R ultimate · 1 2 3 swap (arrows and space work too)', 'マウスを追って泳ぐ · 左クリック攻撃 · 右クリックでダッシュ · Q W スキル · R 必殺技 · 1 2 3 交代(矢印とSpaceもOK)', '跟随鼠标游泳 · 左键攻击 · 右键冲刺 · Q W 技能 · R 必杀 · 1 2 3 换人(方向键和空格也可以)'],
+  z_h1: ['입질!', 'Bite!', 'アタリ!', '咬钩!'], z_h2: ['손맛!', 'Strike!', '手ごたえ!', '手感!'], z_h3: ['대물!', 'Big one!', '大物!', '大家伙!'], z_h4: ['만선!', 'Full boat!', '大漁!', '满舱!'], z_h5: ['전설!', 'Legend!', '伝説!', '传说!'], z_h6: ['용왕!', 'Sea king!', '竜王!', '龙王!'],
+  z_m5: ['싹쓸이', 'Sweep', '一掃', '横扫'], z_m10: ['그물질', 'Net haul', '一網打尽', '一网打尽'], z_m15: ['풍어', 'Great catch', '豊漁', '丰收'], z_m20: ['바다 청소', 'Sea cleaner', '海の掃除', '清空大海'],
+  z_total: ['총 피해', 'Total damage', '合計ダメージ', '总伤害'], z_combo: ['콤보', 'combo', 'コンボ', '连击'], z_zz: ['찌릿!', 'ZZIRIT!', 'ビリッ!', '麻了!'], z_relay: ['이어치기', 'Relay', 'リレー', '接力'], z_crack: ['깨짐', 'Cracked', '粉砕', '击破'], z_break: ['약점!', 'Broken!', '弱点!', '破绽!'], z_allout: ['총공격', 'All out', '総攻撃', '总攻击'], z_allbtn: ['총공격!', 'ALL OUT!', '総攻撃!', '总攻击!'], z_rage: ['화났다', 'Enraged', '激怒', '暴怒'], z_again: ['오뚝이', 'Back up', '復活', '复活'], z_elite: ['두목이 나타났다', 'A chief appears', '親分出現', '头目出现'], z_warn: ['경고', 'WARNING', '警告', '警告'], z_shark: ['네온 이빨', 'Neon Fang', 'ネオンの牙', '霓虹獠牙'], z_shark_s: ['광안리를 삼킨 백상아리', 'The great white that ate Gwangalli', '広安里をのんだホホジロザメ', '吞下广安里的大白鲨'],
+  z_horde: ['떼로 온다!', 'A horde!', '大群だ!', '成群来袭!'],
+  z_lose: ['오늘은 여기까지', 'That is it for today', '今日はここまで', '今天就到这里'], 
+  z_more: ['한 판 더', 'Again', 'もう一回', '再来一局'], z_harder: ['더 세게', 'Harder', 'もっと強く', '更难'], z_home: ['나가기', 'Leave', '出る', '离开'], z_cont: ['계속하기', 'Continue', '続ける', '继续'], z_mus: ['음악', 'Music', '音楽', '音乐'], z_tap: ['화면을 눌러 시작', 'Tap to start', 'タップでスタート', '点击开始'],
+  z_pow: ['전투력', 'Power', '戦闘力', '战斗力'],
+  z_no3d: ['이 기기에서는 3D 그림을 그릴 수 없어요', 'This device cannot draw in 3D', 'この端末では3Dを表示できません', '此设备无法显示3D画面']
+});

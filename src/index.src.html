@@ -1,6 +1,6 @@
 <title>__APP_KO__ __APP_EN__</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="__APP_KO__ __APP_EN__ — 사진 한 장으로 어종을 찾고, 전 세계 낚시꾼과 겨루는 낚시 리그">
+<meta name="description" content="__APP_KO__ __APP_EN__ — 물고기를 키워 싸우는 게임, 사진으로 어종 찾기, 전 세계 낚시꾼과 겨루는 낚시 리그">
 <!--__WEB_META__-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,12 +10,13 @@
 </style>
 <div class="app">
   <aside class="rail">
-    <a class="brand" href="#home" aria-label="__APP_KO__ __APP_EN__">
+    <a class="brand" href="#play" aria-label="__APP_KO__ __APP_EN__">
       <img class="logo" src="__LOGO_MARK__" alt="" width="34" height="34">
       <span><span class="wm">__APP_KO__</span><span class="beta" data-t="beta"></span><br><span class="wm-en">__APP_EN__</span></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#home" data-route="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span data-t="nav_home"></span></a>
+      <a href="#play" data-route="play" class="nav-play"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span data-t="nav_play"></span></a>
+      <a href="#home" data-route="home"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg><span data-t="nav_today"></span></a>
       <a href="#live" data-route="live" class="nav-web"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg><span data-t="nav_live"></span><i class="live-tag" aria-hidden="true">LIVE</i></a>
       <div class="nav-grp" data-grp="fish">
         <button type="button" class="nav-gh" data-navgrp="fish" aria-expanded="false" aria-controls="ng-fish"><svg class="ic" aria-hidden="true"><use href="#i-fish"/></svg><span data-t="ng_fish"></span><i class="nav-dot" aria-hidden="true" hidden></i><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -68,7 +69,7 @@
     </div>
   </aside>
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="__APP_KO__ __APP_EN__">
+    <a class="brand" href="#play" aria-label="__APP_KO__ __APP_EN__">
       <img class="logo" src="__LOGO_MARK__" alt="" width="34" height="34">
       <span class="wm">__APP_KO__</span><span class="wm-en">__APP_EN__</span>
     </a>
@@ -80,6 +81,7 @@
     <button class="icon-btn" data-act="more" data-tt="more"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
   </header>
   <main id="main">
+    <section class="view" id="v-play" hidden></section>
     <section class="view" id="v-home" hidden></section>
     <section class="view" id="v-scan" hidden></section>
     <section class="view" id="v-map" hidden></section>
@@ -102,18 +104,19 @@
     <section class="view" id="v-admin" hidden></section>
   </main>
   <nav class="tabbar" aria-label="Tabs">
-    <a href="#home" data-route="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span data-t="tab_home"></span></a>
-    <a href="#live" data-route="live" class="nav-web"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg><span data-t="tab_live"></span></a>
-    <a href="#map" data-route="map" class="nav-art"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg><span data-t="tab_map"></span></a>
-    <a href="#scan" data-route="scan" class="tab-fab"><span class="fab"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></span><span data-t="tab_scan"></span></a>
+    <a href="#home" data-route="home"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg><span data-t="tab_today"></span></a>
+    <a href="#scan" data-route="scan"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span data-t="tab_scan"></span></a>
+    <a href="#play" data-route="play" class="tab-fab"><span class="fab"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span><span data-t="tab_play"></span></a>
     <a href="#rank" data-route="rank"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span data-t="tab_rank"></span></a>
     <a href="#sea" data-route="sea"><svg class="ic" aria-hidden="true"><use href="#i-sea"/></svg><span data-t="tab_sea"></span></a>
   </nav>
 </div>
+<div id="splash" aria-hidden="true"><b>__APP_KO__</b><i></i></div>
 <div id="modal-root"></div>
 <div id="toast-root" aria-live="polite"></div>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-knot" viewBox="0 0 24 24"><path d="M2.5 12h5.5c2.5 0 3-4 5.5-4s3 2.2 1.5 4-4 2.5-5.5 1 0-5 3-5"/><path d="M14.5 12c1.5 2 3.5 0 7 0"/></symbol>
+  <symbol id="i-hook" viewBox="0 0 24 24"><path d="M14.5 4.8v9.7a4.8 4.8 0 0 1-9.6 0l3.4-2.6"/><circle cx="14.5" cy="3.1" r="1.6"/><path d="M19.5 9.5v3M18 11h3"/></symbol><symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M12 1.5v1.3M5 8.5H3.7M20.3 8.5H19M7 3.5l.9.9M17 3.5l-.9.9M2.5 16.5c1.6 0 1.6 1.4 3.2 1.4s1.6-1.4 3.1-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.2-1.4 1.6 1.4 3.1 1.4 1.6-1.4 3.2-1.4M5.7 21.3c1.6 0 1.6-1.2 3.1-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.1 1.2"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 19.5z"/></symbol>
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7 12c2.2-2.6 5.2-3 8-1l2.2-1.6v5.2L15 13c-2.8 2-5.8 1.6-8-1z"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>

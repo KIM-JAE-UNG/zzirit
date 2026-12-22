@@ -60,6 +60,7 @@ VIEWS.home = {
     <div class="page home">
       ${noticeBarHTML()}
       ${FL.inc.length ?`<a class="fr-banner" href="#friends">${icon('users')}<span>${t('fr_home_banner', { n: FL.inc.length })}</span><span class="fr-banner-who">${FL.inc.slice(0, 3).map(r => avatar(r.a, 26)).join('')}</span><b>${t('fr_home_banner_cta')}</b></a>` : ''}
+      ${gameCardHTML()}
       <section class="hero">
         <div class="hero-main">
           <p class="eyebrow">${fmtDate(now.getTime(), { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' })} · ${t('lunar_day', { d: ti.Lr.day })}</p>
@@ -165,6 +166,7 @@ VIEWS.home = {
     </div>`;
     hydratePhotos(el);
     wxHydrate(el);
+    plDraw(el);
   }
 };
 /* Catch photos in lists load when they come near the screen (the drawn fish shows until then) */
@@ -311,9 +313,11 @@ function renderScanWork() {
       <p class="lede">${t(c.st === 'ok' ? 'done_sub' : 'done_review_sub', { name: esc(nameOf(c.sp)), len: lenFmt(c.len) })}</p>
       <div class="done-score"><span class="num">+${fmtN(c.sc || 0)}</span><span>pt</span>${statusChip(c.st, c.tr)}${c.st === 'ok' ? `<span class="lv-chip">+${fmtN(sc.xpGain || 0)} XP</span>` : `<span class="lv-chip lv-wait">${t('xp_after_review')}</span>`}</div>
       ${sc.lvUp ? `<div class="lvup">${icon('star')}<div><b>${t('lv_up', { n: sc.lvUp })}</b>${sc.unlocks && sc.unlocks.length ? `<p class="small">${t('unlock_line', { name: esc(sc.unlocks.map(id => dict(SHOPI[id].n)).slice(0, 4).join(', ')) })}</p>` : ''}</div><a class="btn btn-light btn-sm" href="#sea">${t('go_decorate')}</a></div>` : ''}
+      ${gameGotHTML(c)}
       ${trustHTML(sc.trust)}
       <div class="actions"><button class="btn btn-primary" data-act="scan-reset">${icon('camera')}${t('scan_another')}</button><button class="btn btn-line" data-share="${esc(myId())}|${esc(c.id)}">${icon('share')}${t('share_btn')}</button>${sp ? `<button class="btn btn-line" data-gycatch="${esc(myId())}|${esc(c.id)}">${icon('fish')}${t('gy_btn')}</button>` : ''}<a class="btn btn-line" href="#rank">${icon('trophy')}${t('see_rank')}</a><a class="btn btn-line" href="#sea">${icon('sea')}${t('go_my_sea')}</a></div>
     </div>`;
+    plDraw(box);
   }
 }
 function trustHTML(tr) {
@@ -674,7 +678,7 @@ VIEWS.map = {
 VIEWS.rank = {
   render(el) {
     S.rk = S.rk || { scope: (S.me && S.me.cc && S.me.cc !== 'KR') ? (EA_CC.includes(S.me.cc) ? 'EA' : 'W') : 'KR', period: 'month', cat: 'points', sp: featuredSpecies()[0] };
-    const rk = S.rk;
+    const rk = S.rk, gm = (S.rkMode || (S.rkMode = lsGet('rkMode', 'game'))) === 'game';
     const rows = leaderboard(rk.scope, rk.period, rk.cat, rk.cat === 'biggest' ? rk.sp : null);
     const ranked = rows.filter(r => r.rank);
     const me = rows.find(r => r.uid === (S.uid || 'local'));
@@ -685,8 +689,9 @@ VIEWS.rank = {
     const podium = ranked.slice(0, 3);
     el.innerHTML = `
     <div class="page rank">
-      <header class="page-head"><h1>${t('rank_title')}</h1><p class="lede">${t('rank_sub')}</p></header>
-      <div class="rank-tabs" role="tablist">${['KR', 'EA', 'W', 'FR', 'TEAM'].map(s => `<button role="tab" aria-selected="${rk.scope === s}" data-scope="${s}"><span class="rt-flag">${s === 'KR' ? flag('KR') : s === 'EA' ? flag('KR') + flag('JP') + flag('CN') : s === 'W' ? icon('globe') : s === 'FR' ? icon('users') : icon('flag')}</span><span>${t('scope_' + s)}</span>${s === 'FR' && frLists().inc.length ? `<i class="dot" aria-hidden="true"></i>` : ''}</button>`).join('')}</div>
+      <header class="page-head"><h1>${t('rank_title')}</h1><p class="lede">${t(gm ? 'rk_g_hint' : 'rank_sub')}</p></header>
+      <div class="seg rk-mode" role="tablist">${[['game', 'hook'], ['real', 'camera']].map(([k, i]) => `<button type="button" role="tab" aria-selected="${(k === 'game') === gm}" data-rkmode="${k}">${icon(i)}${t('rk_' + k)}</button>`).join('')}</div>
+      ${gm ? rkGameHTML() : `<div class="rank-tabs" role="tablist">${['KR', 'EA', 'W', 'FR', 'TEAM'].map(s => `<button role="tab" aria-selected="${rk.scope === s}" data-scope="${s}"><span class="rt-flag">${s === 'KR' ? flag('KR') : s === 'EA' ? flag('KR') + flag('JP') + flag('CN') : s === 'W' ? icon('globe') : s === 'FR' ? icon('users') : icon('flag')}</span><span>${t('scope_' + s)}</span>${s === 'FR' && frLists().inc.length ? `<i class="dot" aria-hidden="true"></i>` : ''}</button>`).join('')}</div>
       ${rk.scope === 'FR' ? `<p class="hint">${icon('users')} ${t('fr_rank_hint')} <a href="#friends">${t('fr_manage')}</a></p>` : ''}
       ${rk.scope === 'TEAM' ? VIEWS.rank.teamHTML() : `<div class="rank-filters">
         <div class="seg seg-sm" role="group">${['points', 'biggest', 'count', 'species'].map(c => `<button aria-pressed="${rk.cat === c}" data-cat="${c}">${t('cat_' + c)}</button>`).join('')}</div>
@@ -712,7 +717,7 @@ VIEWS.rank = {
         <ul>
           <li>${t('rule_score')}</li><li>${t('rule_bonus')}</li><li>${t('rule_feat', { list: feat.map(nameOf).join(', ') })}</li><li>${t('rule_verify')}</li><li>${t('rule_ea')}</li>
         </ul>
-      </section>
+      </section>`}
     </div>`;
   },
   teamHTML() {
@@ -727,13 +732,13 @@ function frBtns(uid, rel, opt = {}) {
   const a = S.anglers.get(uid);
   if (rel === 'in' || rel === 'hidden') return `<button class="btn btn-primary btn-sm" data-fr="acc|${esc(uid)}">${icon('check')}${t('fr_acc')}</button>${rel === 'in' ? `<button class="btn btn-line btn-sm" data-fr="dec|${esc(uid)}">${t('fr_dec')}</button>` : ''}`;
   if (rel === 'out') return `<span class="chip chip-review">${icon('clock')}${t('fr_pending')}</span><button class="btn btn-ghost btn-sm" data-fr="cancel|${esc(uid)}">${t('fr_cancel')}</button>`;
-  if (rel === 'friend') return `${opt.inSea ? `<span class="chip chip-ok">${icon('user-check')}${t('fr_is_friend')}</span>` : `<button class="btn btn-line btn-sm" data-seauid="${esc(uid)}">${icon('sea')}${t('fr_visit')}</button>`}<button class="btn btn-ghost btn-sm" data-fr="un|${esc(uid)}">${t('fr_un')}</button>`;
+  if (rel === 'friend') return `${plDuelBtn(uid)}${opt.inSea ? `<span class="chip chip-ok">${icon('user-check')}${t('fr_is_friend')}</span>` : `<button class="btn btn-line btn-sm" data-seauid="${esc(uid)}">${icon('sea')}${t('fr_visit')}</button>`}<button class="btn btn-ghost btn-sm" data-fr="un|${esc(uid)}">${t('fr_un')}</button>`;
   if (rel === 'none') return a && a.frOff ? `<span class="chip chip-local">${t('fr_off')}</span>` : `<button class="btn btn-primary btn-sm" data-fr="req|${esc(uid)}">${icon('user-plus')}${t('fr_req')}</button>`;
   return '';
 }
 function frRow(row, rel, sub) {
   const { uid, a } = row;
-  return `<li class="fr-row"><button class="fr-who" data-seauid="${esc(uid)}">${avatar(a, 44)}<span class="fr-txt"><span class="fr-name">${nickHTML(a)}${lvMini(a, uid)} <span class="fr-flag">${flag(a.cc)}</span></span><span class="muted small">${sub}</span></span></button><span class="fr-acts">${frBtns(uid, rel)}</span></li>`;
+  return `<li class="fr-row"><button class="fr-who" data-seauid="${esc(uid)}">${avatar(a, 44)}<span class="fr-txt"><span class="fr-name">${nickHTML(a)}${lvMini(a, uid)} <span class="fr-flag">${flag(a.cc)}</span>${plPow(a)}</span><span class="muted small">${sub}</span></span></button><span class="fr-acts">${frBtns(uid, rel)}</span></li>`;
 }
 function frLastLine(uid, a) { const c = lastCatch(uid, a); return c ? `${esc(nameOf(c.sp))} ${lenFmt(c.len)} · ${ago(c.at || c.ts)}` : t('fr_no_catch'); }
 VIEWS.friends = {
@@ -871,7 +876,7 @@ VIEWS.sea = {
     const ch = S.me && S.me.char ? S.me.char : CH.DEF;
     sc.setState({ theme, decor, fx: inc.filter(x => SHOPI[x].k === 'fx'), fish: it.k === 'flair' ? [] : [{ key: 'a', sp: 'madai', len: 45 }], char: Object.assign({}, ch, id === 'pr_gold' ? { rd: 'gold' } : {}), rod: id === 'pr_gold' ? 'gold' : ch.rd, hideChar: it.k === 'flair' });
     sc.t = 2.2; sc.frame(16, true);
-    if (it.k === 'flair') { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, c.width, c.height); x.font = '700 34px "Chakra Petch", sans-serif'; x.textAlign = 'center'; x.fillStyle = id === 'fl_gold' ? '#ffd54a' : '#fff'; x.fillText(APP_NAME[1], c.width / 2, c.height / 2 + 12); x.strokeStyle = id === 'fl_gold' ? '#ffd54a' : '#3fb6d8'; x.lineWidth = 6; x.beginPath(); x.arc(c.width / 2, c.height / 2, 54, 0, Math.PI * 2); x.stroke(); }
+    if (it.k === 'flair') { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, c.width, c.height); x.font = '700 34px "Chakra Petch", sans-serif'; x.textAlign = 'center'; x.fillStyle = id === 'fl_gold' ? '#fff04a' : '#fff'; x.fillText(APP_NAME[1], c.width / 2, c.height / 2 + 12); x.strokeStyle = id === 'fl_gold' ? '#fff04a' : '#3fb6d8'; x.lineWidth = 6; x.beginPath(); x.arc(c.width / 2, c.height / 2, 54, 0, Math.PI * 2); x.stroke(); }
     sc.stop(); if (sc._ro) sc._ro.disconnect();
     const url = c.toDataURL('image/jpeg', .82); c.remove(); FD._it[key] = url; return url;
   },
@@ -1336,7 +1341,7 @@ async function openRelink(uid) {
 }
 
 /* ---------- More (mobile) ---------- */
-const NAV_ICON = { home: 'home', park: 'wave', games: 'star', lures: 'lure', chat: 'chat', scan: 'scan', map: 'map', points: 'pin', dex: 'book', tackle: 'lure', log: 'log', sea: 'sea', char: 'user', rank: 'trophy', friends: 'users', board: 'board', teams: 'flag', help: 'chat', about: 'sparkle', prefs: 'gear', admin: 'shield' };
+const NAV_ICON = { play: 'hook', live: 'live', home: 'today', park: 'wave', games: 'star', lures: 'lure', chat: 'chat', scan: 'scan', map: 'map', points: 'pin', dex: 'book', tackle: 'lure', log: 'log', sea: 'sea', char: 'user', rank: 'trophy', friends: 'users', board: 'board', teams: 'flag', help: 'chat', about: 'sparkle', prefs: 'gear', admin: 'shield' };
 function openMore() {
   const nIn = S.me && S.me.nick ? frLists().inc.length : 0;
   // the account first: who is signed in, with a way to sign out (only when there is a way back in: a login ID or a linked device)

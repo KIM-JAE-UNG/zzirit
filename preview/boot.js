@@ -1,0 +1,1 @@
+const PG = DP.mount(document.getElementById('app'), window.ZZ_OPT || {}); if (!PG) document.getElementById('app').innerHTML = '<p style="color:#fff;font:16px sans-serif;padding:30vh 24px;text-align:center">이 기기에서는 3D 그림을 그릴 수 없어요.</p>';

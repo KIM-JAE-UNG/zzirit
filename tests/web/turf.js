@@ -29,7 +29,7 @@ const SQ_A = { gx: 854, gy: 4736 }, SQ_B = { gx: 864, gy: 4736 }, SQ_H = { gx: 8
   try {
     const mk = async (name, opts = {}) => {
       const ctx = await b.newContext(Object.assign({ viewport: { width: 1360, height: 860 }, locale: 'ko-KR' }, opts));
-      await ctx.addInitScript(wn => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.wn', JSON.stringify(wn)); localStorage.setItem('eosin.liveOk', 'true'); localStorage.setItem('eosin.liveGeo', 'false'); localStorage.setItem('eosin.liveSnd', 'false'); localStorage.setItem('eosin.liveAt', JSON.stringify({ lng: 8.54, lat: 47.366 })); } catch (e) { } }, WN);
+      await ctx.addInitScript(wn => { try { localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.wn', JSON.stringify(wn)); localStorage.setItem('eosin.liveOk', 'true'); localStorage.setItem('eosin.liveGeo', 'false'); localStorage.setItem('eosin.liveSnd', 'false'); localStorage.setItem('eosin.liveAt', JSON.stringify({ lng: 8.54, lat: 47.366 })); } catch (e) { } }, WN);
       await ctx.addInitScript(() => { window.LIVE_TILES = { tiles: '/tests/fixtures/tiles/{z}/{x}/{y}.pbf', glyphs: '', minzoom: 10 }; });
       await ctx.route('https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
       await ctx.route('https://cdn.jsdelivr.net/npm/qrcode-generator**', r => r.fulfill({ contentType: 'text/javascript', body: QRLIB }));

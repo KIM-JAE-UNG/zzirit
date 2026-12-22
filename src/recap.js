@@ -34,8 +34,9 @@ function rcData(year = rcYear()) {
 // the live fish book (website): asked once when the story opens
 function rcLive() {
   if (!(typeof lvOn === 'function' && lvOn() && S.me && S.me.nick)) return Promise.resolve(null);
-  if (typeof LV !== 'undefined' && LV.st && LV.st.dex) return Promise.resolve(RC.live = LV.st);
-  return Promise.race([APP_AUTH.live.state().then(s => (RC.live = s)), new Promise(r => setTimeout(() => r(null), 2500))]).catch(() => null);
+  // fresh from the server (a monster beaten a minute ago counts too); what the live sea knows already only when the server does not answer
+  const old = typeof LV !== 'undefined' && LV.st && LV.st.dex ? LV.st : null;
+  return Promise.race([APP_AUTH.live.state(), new Promise(r => setTimeout(() => r(old), 2500))]).catch(() => old).then(s => (RC.live = s || old));
 }
 
 /* --- the home card --- */
