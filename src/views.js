@@ -732,13 +732,13 @@ function frBtns(uid, rel, opt = {}) {
   const a = S.anglers.get(uid);
   if (rel === 'in' || rel === 'hidden') return `<button class="btn btn-primary btn-sm" data-fr="acc|${esc(uid)}">${icon('check')}${t('fr_acc')}</button>${rel === 'in' ? `<button class="btn btn-line btn-sm" data-fr="dec|${esc(uid)}">${t('fr_dec')}</button>` : ''}`;
   if (rel === 'out') return `<span class="chip chip-review">${icon('clock')}${t('fr_pending')}</span><button class="btn btn-ghost btn-sm" data-fr="cancel|${esc(uid)}">${t('fr_cancel')}</button>`;
-  if (rel === 'friend') return `${opt.inSea ? `<span class="chip chip-ok">${icon('user-check')}${t('fr_is_friend')}</span>` : `<button class="btn btn-line btn-sm" data-seauid="${esc(uid)}">${icon('sea')}${t('fr_visit')}</button>`}<button class="btn btn-ghost btn-sm" data-fr="un|${esc(uid)}">${t('fr_un')}</button>`;
+  if (rel === 'friend') return `${plDuelBtn(uid)}${opt.inSea ? `<span class="chip chip-ok">${icon('user-check')}${t('fr_is_friend')}</span>` : `<button class="btn btn-line btn-sm" data-seauid="${esc(uid)}">${icon('sea')}${t('fr_visit')}</button>`}<button class="btn btn-ghost btn-sm" data-fr="un|${esc(uid)}">${t('fr_un')}</button>`;
   if (rel === 'none') return a && a.frOff ? `<span class="chip chip-local">${t('fr_off')}</span>` : `<button class="btn btn-primary btn-sm" data-fr="req|${esc(uid)}">${icon('user-plus')}${t('fr_req')}</button>`;
   return '';
 }
 function frRow(row, rel, sub) {
   const { uid, a } = row;
-  return `<li class="fr-row"><button class="fr-who" data-seauid="${esc(uid)}">${avatar(a, 44)}<span class="fr-txt"><span class="fr-name">${nickHTML(a)}${lvMini(a, uid)} <span class="fr-flag">${flag(a.cc)}</span></span><span class="muted small">${sub}</span></span></button><span class="fr-acts">${frBtns(uid, rel)}</span></li>`;
+  return `<li class="fr-row"><button class="fr-who" data-seauid="${esc(uid)}">${avatar(a, 44)}<span class="fr-txt"><span class="fr-name">${nickHTML(a)}${lvMini(a, uid)} <span class="fr-flag">${flag(a.cc)}</span>${plPow(a)}</span><span class="muted small">${sub}</span></span></button><span class="fr-acts">${frBtns(uid, rel)}</span></li>`;
 }
 function frLastLine(uid, a) { const c = lastCatch(uid, a); return c ? `${esc(nameOf(c.sp))} ${lenFmt(c.len)} · ${ago(c.at || c.ts)}` : t('fr_no_catch'); }
 VIEWS.friends = {

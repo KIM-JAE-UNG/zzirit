@@ -25,6 +25,7 @@ echo "== sea turf and the club war: database"; node db/turf.test.mjs | tail -1; 
 echo "== fishing trips with friends: database"; node db/trips.test.mjs | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || fail=1
 echo "== 찌릿 듀얼: database"; node db/duels.test.mjs | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || fail=1
 echo "== 찌릿 난투전: database"; node db/brawls.test.mjs | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || fail=1
+echo "== the game: its rules, played by robots"; node game/rules.test.mjs | tail -4; [ "${PIPESTATUS[0]}" = 0 ] || fail=1
 node web/server.js > out-web-server.log 2>&1 & WS=$!
 node claude/server.js > out-claude-server.log 2>&1 & CS=$!
 trap 'kill $WS $CS 2>/dev/null; rm -f out-web-server.log out-claude-server.log' EXIT
@@ -35,6 +36,9 @@ echo "== Claude page"; node claude/run.js > out-claude.txt 2>&1; grep -E '✗|CR
 kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
 echo "== phone: registering a catch"; node web/phone-scan.js > out-phone.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-phone.txt; grep -q 'ALL PASSED' out-phone.txt || fail=1
+kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
+for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
+echo "== the game: the first page of the app"; node web/play.js > out-play.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-play.txt; grep -q 'ALL PASSED' out-play.txt || fail=1
 # several people at once: the open chat, 1:1, 찌릿 라이브 on the real map, the operator's board tools, leaving — on a fresh fake server
 kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
@@ -81,6 +85,6 @@ echo "== 찌릿 물고기 퀴즈, the helper's weather"; node web/quiz.js > out-
 kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
 echo "== 찌릿 매듭 교실"; node web/knot.js > out-knot.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-knot.txt; grep -q 'ALL PASSED' out-knot.txt || fail=1
-mkdir -p out && mv -f out-knot.txt out-quiz.txt out-aquarium.txt out-advisor.txt out-brawl.txt out-duel.txt out-windmap.txt out-trip.txt out-web.txt out-claude.txt out-phone.txt out-live.txt out-shop.txt out-raid.txt out-planner.txt out-gyotaku.txt out-journey.txt out-turf.txt out/ 2>/dev/null
+mkdir -p out && mv -f out-play.txt out-knot.txt out-quiz.txt out-aquarium.txt out-advisor.txt out-brawl.txt out-duel.txt out-windmap.txt out-trip.txt out-web.txt out-claude.txt out-phone.txt out-live.txt out-shop.txt out-raid.txt out-planner.txt out-gyotaku.txt out-journey.txt out-turf.txt out/ 2>/dev/null
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED (details in tests/out/)"
 exit $fail

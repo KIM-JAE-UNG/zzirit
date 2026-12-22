@@ -412,8 +412,8 @@ async function until(fn, ms = 6000, step = 150) { const t0 = Date.now(); let v; 
     // a phone with no location: far-away casts only, a few a day
     await lvCfg({ cfg: { tier: 2, big: false, u: .4, remote: 2 } });
     await P.evaluate(() => lsSet('liveAt', { lng: 8.53, lat: 47.376 })); // where this phone last looked at the map: in town, a walk from the water
-    await P.click('.tabbar a[data-route="live"]'); await P.waitForTimeout(2500);
-    ok(await P.evaluate(() => S.route === 'live') && await P.$eval('.tabbar a[data-route="live"]', n => n.classList.contains('on')), 'phone: the live tab');
+    await P.click('#v-home a[href="#live"]'); await P.waitForTimeout(2500);
+    ok(await P.evaluate(() => S.route === 'live') && await P.$eval('.tabbar', n => n.getBoundingClientRect().height > 50), 'phone: from the home page to the live sea, the bar below stays');
     await until(() => P.$('#lv-cover [data-lv="go-look"]'), 20000); await P.click('[data-lv="go-look"]');
     ok(!!(await until(() => P.evaluate(() => LV.mode === 'remote' && !!LV.stand), 25000)), 'phone: without location → a far-away cast, standing at the nearest shore');
     ok(await P.$eval('.lv', n => { const r = n.getBoundingClientRect(); return r.width >= 389 && r.height > 600 && r.bottom <= innerHeight - 50; }), 'phone: the map fills the screen above the tab bar');

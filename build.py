@@ -14,7 +14,7 @@ SRC = os.path.join(ROOT, 'src')
 
 # App name: change here to rename everywhere (title, logo, UI text)
 BRAND = {'ko': '찌릿', 'en': 'ZZIRIT'}
-TAGLINE = '사진 한 장으로 어종을 찾고, 전 세계 낚시꾼과 겨루는 낚시 리그'
+TAGLINE = '물고기를 키워 물에 잠긴 부산을 되찾는 게임. 진짜 잡은 물고기는 내 카드가 돼요'
 
 # Web version settings (the publishable key is meant to be public; data is protected by row-level security)
 WEB = {
@@ -95,7 +95,7 @@ def build(target):
     if target == 'web':
         name = f"{BRAND['ko']} {BRAND['en']}"
         meta = '\n'.join([
-            '<meta name="theme-color" content="#070C16">',
+            '<meta name="theme-color" content="#050815">',
             '<link rel="manifest" href="manifest.webmanifest">',
             '<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">',
             '<link rel="apple-touch-icon" href="icon-180.png">',
@@ -105,7 +105,7 @@ def build(target):
             f'<meta property="og:title" content="{name}">',
             f'<meta property="og:description" content="{TAGLINE}">',
             f'<meta property="og:url" content="{WEB["site"]}">',
-            f'<meta property="og:image" content="{WEB["site"]}og.jpg">',
+            f'<meta property="og:image" content="{WEB["site"]}og.jpg?v=2">',
             '<meta name="twitter:card" content="summary_large_image">',
         ])
         head = '\n'.join([

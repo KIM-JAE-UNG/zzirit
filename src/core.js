@@ -98,7 +98,7 @@ const SHOPI = Object.fromEntries(SHOP.map(s => [s.id, s]));
 
 /* ===== App state ===== */
 const S = {
-  lang: 'ko', li: 0, theme: 'system', unit: 'cm',
+  lang: 'ko', li: 0, theme: 'system', unit: 'cm', afterPlay: new Set(),
   uid: null, isOwner: false, writable: null, mode: 'boot', ready: false,
   db: null, user: null, sample: null, sampleImages: false,
   me: null, anglers: new Map(), labels: new Map(), board: new Map(), teams: new Map(), news: [],

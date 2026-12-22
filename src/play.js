@@ -2,17 +2,21 @@
    guide, friends …) and every other page has the way back. This file ties the game to the app: my save lies with my profile
    (S.me.g.z), fish I really caught come into the game as cards, friends' teams wait for a duel, and the ranking page shows
    who is how strong. The game lives in a shadow tree of its own, so that its looks and the app's never touch each other. ===== */
-const PLAY = { C: null, li: -1, uid: null, met: false, at: 0, dirty: false, t: 0 };
+const PLAY = { C: null, vs: null, li: -1, uid: null, met: false, at: 0, dirty: false, t: 0 };
 const plZ = a => (a && a.g && a.g.z && a.g.z.v >= 3 && a.g.z.c && Array.isArray(a.g.z.team) ? a.g.z : null), plSigned = () => !!(S.me && S.me.nick);
 /* --- saving: on the device at once, with the profile at most once a minute and when the page is left --- */
 function plSave(Z) { if (!plSigned()) return; Z.uid = myId(); S.me.g = { z: Z }; PLAY.dirty = true; if (nowMs() - PLAY.at > 6e4) plFlush(); else if (!PLAY.t) PLAY.t = setTimeout(plFlush, 6e4 - (nowMs() - PLAY.at)); }
 function plFlush() { clearTimeout(PLAY.t); PLAY.t = 0; if (!PLAY.dirty || !plSigned()) return; PLAY.dirty = false; PLAY.at = nowMs(); Promise.resolve(store.saveMe()).catch(() => { PLAY.dirty = true; }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) plFlush(); });
+async function plOut() { if (PLAY.C) { const Z = PLAY.C.Z; if (plSigned()) { Z.uid = myId(); S.me.g = { z: Z }; } PLAY.C.free(true); PLAY.C = null; } clearTimeout(PLAY.t); PLAY.t = 0; if (plSigned() && S.me.g) await Promise.race([Promise.resolve(store.saveMe()), new Promise(r => setTimeout(r, 2500))]); PLAY.dirty = false; lsSet('z3', null); try { localStorage.removeItem('zzgame.z3'); } catch (e) { /* no trial here */ } }
 // which save to go on with: this device's and the profile's become one; somebody else's save on this device stays out
 function plLoad() { let a = lsGet('z3', null); if (!a) try { a = JSON.parse(localStorage.getItem('zzgame.z3') || 'null'); } catch (e) { /* nothing from the trial page */ } const b = plSigned() ? plZ(S.me) : null; if (a && a.uid && plSigned() && a.uid !== myId()) a = null; return a || b ? ZG.merge(a, b) : null; }
 /* --- the others --- */
 function plOthers() { const L = []; for (const [uid, a] of allAnglers()) { const z = plZ(a); if (!z || !a.nick || uid === myId() || a._local) continue; let Z; try { Z = ZG.fix(JSON.parse(JSON.stringify(z))); } catch (e) { continue; } L.push({ uid, a, z: Z, pw: ZG.power(Z), n1: Z.n1, wave: Z.best.wave || 0, duel: (Z.duel && Math.min(1e6, +Z.duel.pt || 0)) || 0, kinds: Object.keys(Z.c).length }); } return L; }
 function plFriends() { const fr = new Set(frLists().friends.map(x => x.uid)); return plOthers().sort((a, b) => fr.has(b.uid) - fr.has(a.uid)).slice(0, 40).map(o => ({ name: String(o.a.nick).slice(0, 16), z: o.z })); }
+// how strong somebody is, next to the name; and the button that leads into a duel with exactly that team
+const plPow = a => { const z = plZ(a); if (!z) return ''; try { return `<b class="num fr-pw">${icon('bolt')}${ZK.big(ZG.power(ZG.fix(JSON.parse(JSON.stringify(z)))))}</b>`; } catch (e) { return ''; } }, plDuelBtn = uid => (plZ(S.anglers.get(uid)) ? `<button class="btn btn-primary btn-sm" data-gduel="${esc(uid)}">${icon('swords')}${t('pl_duel')}</button>` : '');
+function plDuel(uid) { const a = S.anglers.get(uid), z = plZ(a); if (!z) return; PLAY.vs = { name: a.nick, z }; if (S.route === 'play') { const v = PLAY.vs; PLAY.vs = null; if (PLAY.C) PLAY.C.M.challenge(v); } else location.hash = 'play'; }
 /* --- fish I really caught since the last time: they come in person. At once, while the photo is still being checked; only a refused one stays out --- */
 function plReal() {
   const C = PLAY.C; if (!C || !plSigned()) return; const Z = C.Z, had = new Set(Z.rc || []), L = myCatches().filter(c => c && c.id && !had.has(c.id) && SPI[c.sp] && catchState(myId(), c) !== 'no').sort((a, b) => (a.ts || 0) - (b.ts || 0)); if (!L.length) return; Z.rc = [...had, ...L.map(c => c.id)].slice(-600); C.realFish(L.map(c => ({ id: c.sp, cm: +c.len || 0 })));
@@ -35,11 +39,11 @@ function rkGameHTML() {
 }
 VIEWS.play = {
   render(el) {
-    document.body.classList.add('playing'); const C = PLAY.C; if (C && PLAY.li === S.li && el.firstChild) { C.wake(); this.meet(el); return; } this.build(el);
+    document.body.classList.add('playing'); const C = PLAY.C; if (C && PLAY.li === S.li && el.firstChild) { C.wake(); this.meet(el); } else this.build(el); if (PLAY.vs && PLAY.C) { const v = PLAY.vs; PLAY.vs = null; if (!PLAY.C.M.challenge(v)) toast(t('zv_bad'), 'warn'); }
   },
   build(el) {
     if (PLAY.C) { try { PLAY.C.free(); } catch (e) { /* gone already */ } PLAY.C = null; } el.innerHTML = ''; const host = document.createElement('div'); host.className = 'zz-host'; el.appendChild(host); const sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host, st = document.createElement('style'), root = document.createElement('div'); st.textContent = ZZ_CSS; sh.appendChild(st); sh.appendChild(root); const save = plLoad(); PLAY.li = S.li; PLAY.uid = plSigned() ? myId() : null; PLAY.met = plSigned();
-    const C = ZZ.mount(root, Object.assign({ save, onSave: plSave, friends: plFriends, scan: '#scan', home: `<a class="zhome" href="#home">${ZK.I(ZK.IC.fish)}<span>${esc(t('zg_home'))}</span></a>`, links: `<a class="zlk" href="#home">${esc(t('nav_today'))}</a><a class="zlk" href="#rank">${esc(t('nav_rank'))}</a>${plSigned() ? '' : `<a class="zlk" href="#sea">${esc(t('pl_join'))}</a>`}` }, window.ZZ_OPT || {}));
+    const C = ZZ.mount(root, Object.assign({ save, onSave: plSave, friends: plFriends, me: () => (plSigned() ? S.me.nick : ''), site: SITE_URL || (location.origin + location.pathname), scan: '#scan', home: `<a class="zhome" href="#home">${ZK.I(ZK.IC.fish)}<span>${esc(t('zg_home'))}</span></a>`, links: `<a class="zlk" href="#home">${esc(t('nav_today'))}</a><a class="zlk" href="#rank">${esc(t('nav_rank'))}</a>${plSigned() ? '' : `<a class="zlk" href="#sea">${esc(t('pl_join'))}</a>`}` }, window.ZZ_OPT || {}));
     if (!C) { document.body.classList.remove('playing'); el.innerHTML = `<div class="page"><div class="empty card big"><h2>${t('z_no3d')}</h2><a class="btn btn-primary" href="#home">${t('nav_today')}</a></div></div>`; return; } PLAY.C = C; window.PG = C; plReal();
   },
   // I signed in after the game had begun: both saves become one; and fish that were caught meanwhile

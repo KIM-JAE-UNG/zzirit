@@ -91,6 +91,7 @@ function show(route) {
   try { VIEWS[vid].render(el); } catch (e) { console.error(e); el.innerHTML = `<div class="page"><div class="empty card big"><h2>${t('err_view')}</h2><p class="muted">${esc(e.message || e)}</p></div></div>`; }
   if (S.scene) { if (vid === 'sea') S.scene.start(); else S.scene.stop(); }
   updateShell();
+  if (vid !== 'play' && S.afterPlay.size) { const L = [...S.afterPlay]; S.afterPlay.clear(); setTimeout(() => L.forEach(f => f()), 900); }
 }
 function onHash() {
   let h = (location.hash || '').replace(/^#/, '');
@@ -100,6 +101,7 @@ function onHash() {
   if (/^add=/.test(h)) { S.frQ = decodeURIComponent(h.slice(4)).toUpperCase().slice(0, 12); h = 'friends'; try { history.replaceState(null, '', '#friends'); } catch (e) { } }
   if (/^trip=/.test(h)) { TP.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7); h = S.route && S.route !== 'trip' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(tpFromLink, 300); }
   if (/^duel=/.test(h)) { DL.want = decodeURIComponent(h.slice(5)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'duel' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(dlFromLink, 300); }
+  if (/^vs=/.test(h)) { PLAY.vs = h.slice(3).replace(/[^A-Za-z0-9_-]/g, ''); h = 'play'; try { history.replaceState(null, '', '#play'); } catch (e) { } } // a friend's fish challenge mine
   if (/^brawl=/.test(h)) { BW.want = decodeURIComponent(h.slice(6)).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); h = S.route && S.route !== 'brawl' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(bwFromLink, 300); }
   if (/^knot(=|$)/.test(h)) { const code = decodeURIComponent(h.slice(5)); h = S.route && S.route !== 'knot' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(() => { if (code) knFromLink(code); else knOpen(); }, 300); }
   if (/^quiz(=|$)/.test(h)) { const code = h.slice(5); h = S.route && S.route !== 'quiz' ? S.route : 'home'; try { history.replaceState(null, '', '#' + h); } catch (e) { } setTimeout(() => { if (code) qzFromLink(code); else qzOpen(); }, 300); }
@@ -216,6 +218,7 @@ document.addEventListener('click', e => {
   const sm = tgt.closest('[data-scanmode]'); if (sm) { const m = sm.dataset.scanmode; S.scan = S.scan || {}; S.scan.mode = m; S.scan.phase = 'idle'; location.hash = m === 'past' ? 'past' : 'scan'; if ((location.hash || '').replace('#', '') === (m === 'past' ? 'past' : 'scan')) show(m === 'past' ? 'past' : 'scan'); return; }
   const pa = tgt.closest('[data-pickalt]'); if (pa) { acceptSpecies(pa.dataset.pickalt, true); return; }
   const rm = tgt.closest('[data-rkmode]'); if (rm) { S.rkMode = rm.dataset.rkmode; lsSet('rkMode', S.rkMode); rerender(); return; }
+  const gd = tgt.closest('[data-gduel]'); if (gd) { plDuel(gd.dataset.gduel); return; }
   const rg = tgt.closest('[data-rkg]'); if (rg) { S.rkG = rg.dataset.rkg; rerender(); return; }
   const sc = tgt.closest('[data-scope]'); if (sc) { S.rk.scope = sc.dataset.scope; rerender(); return; }
   const ca = tgt.closest('[data-cat]'); if (ca) { S.rk.cat = ca.dataset.cat; rerender(); return; }
@@ -280,7 +283,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { 
   setTheme(lsGet('theme', 'dark')); // the look of the house is the night sea; day sea or the device's own choice in the settings
   S.unit = lsGet('unit', 'cm');
   S.me = lsGet('me', null);
-  onHash();
+  // the name stands on the screen first; the page (and the game with its models) is made in the next moment
+  let begun = false; const begin = () => { if (begun) return; begun = true; onHash(); const sp = $('#splash'); if (sp) { sp.classList.add('go'); setTimeout(() => sp.remove(), 420); } };
+  requestAnimationFrame(() => setTimeout(begin, 0)); setTimeout(begin, 250);
   netStart();
   store.init().then(() => { updateStatic(); updateShell(); try { dmStart(); } catch (e) { console.warn(e); } if (zpMine()) setTimeout(() => { zpLoad(); if (typeof lvLoad === 'function') lvLoad(); }, 3000); if (S.route === 'admin' && !S.isOwner) location.hash = 'home'; setTimeout(maybeWhatsNew, 2500); setTimeout(() => tpLoad(), 2200); setTimeout(maybeWelcome, 1800); setTimeout(pushSync, 4000); });
   if (window.APP_RT === 'web' && 'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { const h = e.data && e.data.go; if (typeof h === 'string' && /^#[a-z]+$/.test(h)) location.hash = h.slice(1); });
