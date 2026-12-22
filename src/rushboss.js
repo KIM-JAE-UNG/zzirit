@@ -80,3 +80,22 @@ Object.assign(RU_FOE, { squid: { hp: 700, sp: 4.2, r: 1.2, s: 4.6, d: .13, m: 60
   // an arm of the kraken: it stands in the street and falls to one side
   RU_BOSS.limb = { born() {}, body(G, e) { const k = e.up == null ? 0 : e.up, L = []; for (let i = 0; i < 5; i++) L.push([e.x + (e.lean || 0) * i * i * .16, (.4 + i * 1.45) * k, .82 - i * .08]); return L; }, step(G, e, dt) { e.y = 3; if (e.st === 'in' || e.st === 'grow') { e.st = 'grow'; e.up = Math.min(1, (e.up || 0) + dt * 1.6); if (e.up >= 1) { e.st = 'stand'; e.wait = 1 + G.R() * 2.4 + e.i * .4; } return; } if (e.st === 'stun') e.st = 'stand'; const h = G.h, D = e.d; if (e.st === 'stand') { e.lean = (e.lean || 0) * Math.exp(-4 * dt) + Math.sin(G.t * 1.6 + e.i) * .01; e.wait -= dt; if (e.wait <= 0 && !h.ko && Math.abs(h.x - e.x) < 7.5) { const s = h.x > e.x ? 1 : -1; e.sd = s; G.warn({ f: 'lane', x: e.x, y: 1.5, a: s > 0 ? 0 : Math.PI, len: 6.8, w: 1.5, T: .82, d: D, by: e.n, at: () => { e.st = 'fall'; e.t = 0; G.emit('limbfall', { x: e.x + s * 3.4, y: .4, s }); } }); e.st = 'aim'; e.t = 0; } } else if (e.st === 'aim') { e.lean += (-e.sd * .5 - e.lean) * (1 - Math.exp(-5 * dt)); if (e.t > 1.4) { e.st = 'stand'; e.wait = 1.5; } } else if (e.st === 'fall') { e.lean += ((e.t < .5 ? e.sd * 3.4 : 0) - e.lean) * (1 - Math.exp(-(e.t < .5 ? 26 : 5) * dt)); if (e.t > 1.1) { e.st = 'stand'; e.wait = (e.own && e.own.rage ? 1.4 : 2.4) + G.R() * 2; } } } };
 })();
+/* ---------- who lives where: every place has fish of its own. They move and bite like one of the kinds in rush.js; only the body is another ---------- */
+for (const [k, b, o] of [
+  // crowds
+  ['fkono', 'iwashi', { id: 'konoshiro' }], ['fgisu', 'iwashi', { id: 'shirogisu', s: 1.05 }], ['flamp', 'iwashi', { id: 'd_lantern' }], ['fbora', 'iwashi', { id: 'bora', s: 1.05 }], ['fika', 'iwashi', { id: 'surumeika@15', s: 1.05 }], ['fbing', 'iwashi', { id: 'wakasagi' }],
+  // darters
+  ['konoshiro', 'maaji'], ['shirogisu', 'maaji'], ['d_lantern', 'maaji'], ['bora', 'maaji', { s: 1.35 }], ['hokke', 'maaji', { s: 1.3 }], ['wakasagi', 'maaji'], ['nishin', 'maaji'], ['d_snail', 'maaji', { s: 1.3 }],
+  // rushers
+  ['buri', 'saba', { s: 1.6 }], ['suzuki', 'saba', { s: 1.55 }], ['sawara', 'tachiuo', { s: 1.9 }], ['d_viper', 'saba', { s: 1.5 }],
+  // biters
+  ['kurosoi', 'mebaru', { s: 1.45 }], ['mejina', 'mebaru', { s: 1.45 }], ['d_gulper', 'mebaru', { s: 1.9 }], ['d_amph', 'mebaru'],
+  // shooters
+  ['surumeika', 'aoriika', { id: 'surumeika@15' }], ['kouika', 'aoriika', { id: 'kouika@14', s: 1.4 }], ['kouika2', 'aoriika', { id: 'kouika@12', s: 1.4 }], ['d_vamp', 'aoriika', { s: 1.45 }], ['d_bigfin', 'aoriika', { s: 1.7 }],
+  // those that burst
+  ['aigo', 'kusafugu', { s: 1.4 }], ['onioko', 'kusafugu'], ['d_blob', 'kusafugu'], ['d_seapig', 'kusafugu'],
+  // the heavy ones
+  ['madara', 'ishidai', { s: 2.1 }], ['kue', 'ishidai', { s: 2.15 }], ['kanpachi', 'ishidai', { s: 2.1 }], ['hiramasa', 'ishidai', { s: 2.2 }], ['taimen', 'ishidai', { s: 2.3 }], ['d_hammer', 'd_angler', { s: 2.6 }], ['d_goblin', 'd_angler', { s: 2.6 }], ['d_coela', 'd_angler', { s: 2.2 }],
+  // the great ones of the outer sea
+  ['shark2', 'shark', { id: 'shark@14', dye: 14 }], ['squid2', 'squid', { id: 'squid', dye: 15 }], ['imugi2', 'imugi', { id: 'imugi', dye: 12, hp: 610 }], ['kraken2', 'kraken', { id: 'kraken', dye: 13, hp: 450 }]
+]) RU_FOE[k] = Object.assign({}, RU_FOE[b], { id: k }, o);

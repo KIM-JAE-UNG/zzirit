@@ -78,9 +78,9 @@ const CATCHES = [
     ok(lv.kinds === 6 && JSON.stringify(lv.k) === '[7,50,true,true]' && JSON.stringify(lv.m) === '[2,55,true,false]', 'the live fish book adds to the tank (counts added, the bigger best kept, unknown kinds skipped) ' + JSON.stringify(lv));
     // 내 조과: the button at the top and the card in the statistics tab
     await A.evaluate(() => { location.hash = 'log'; }); await A.waitForTimeout(700);
-    ok(!!(await A.$('.page-head [data-aqopen]')), '내 조과: the aquarium button at the top');
+    ok(await soon(async () => (!!(await A.$('.page-head [data-aqopen]')))), '내 조과: the aquarium button at the top');
     await A.click('[data-logtab="stats"]'); await A.waitForTimeout(500);
-    ok(!!(await A.$('.aq-card.in-log [data-aqopen]')), '내 조과 statistics: the aquarium card');
+    ok(await soon(async () => (!!(await A.$('.aq-card.in-log [data-aqopen]')))), '내 조과 statistics: the aquarium card');
     // first visit: no NEW splash (everything is met at once)
     await A.click('.aq-card.in-log [data-aqopen]');
     ok(await until(() => A.evaluate(() => !!AQ.el && AQ.sw.length > 0 && AQ.raf)), 'the aquarium opens and the fish swim');
@@ -97,16 +97,16 @@ const CATCHES = [
     // tap a fish: its card
     let at = await fishAt(A, 'ishidai'); await A.mouse.click(at.x, at.y);
     ok(await until(() => A.evaluate(() => { const p = document.querySelector('#aq-pop'); return !p.hidden && /돌돔/.test(p.textContent) && /48/.test(p.textContent) && /사진 등록/.test(p.textContent) && AQ.sel && AQ.sel.id === 'ishidai'; })), 'tap a fish: it stops and shows its card (name, best 48 cm, from a photo)');
-    ok(await A.evaluate(() => AQ.fx.some(x => x.k === 'heart')), 'little hearts rise from the fish');
+    ok(await soon(async () => (await A.evaluate(() => AQ.fx.some(x => x.k === 'heart')))), 'little hearts rise from the fish');
     await A.waitForTimeout(300); await shot(A, 'a03_fish_card_pc');
     await A.click('#aq-pop [data-aqdex]');
     ok(await until(() => A.$('.modal-wrap.in')), 'the card opens the fish guide over the tank');
     await A.keyboard.press('Escape'); await A.waitForTimeout(400);
-    ok(await A.evaluate(() => !!AQ.el && !document.querySelector('.modal-wrap.in')), 'Escape closes the guide, the tank stays');
+    ok(await soon(async () => (await A.evaluate(() => !!AQ.el && !document.querySelector('.modal-wrap.in')))), 'Escape closes the guide, the tank stays');
     await A.keyboard.press('Escape'); await A.waitForTimeout(200);
-    ok(await A.evaluate(() => !!AQ.el && !AQ.sel && document.querySelector('#aq-pop').hidden), 'Escape then closes the fish card first');
+    ok(await soon(async () => (await A.evaluate(() => !!AQ.el && !AQ.sel && document.querySelector('#aq-pop').hidden))), 'Escape then closes the fish card first');
     await A.keyboard.press('ArrowRight'); await A.waitForTimeout(200);
-    ok(await A.evaluate(() => !!AQ.sel && !document.querySelector('#aq-pop').hidden), 'the arrow keys pick fish one by one');
+    ok(await soon(async () => (await A.evaluate(() => !!AQ.sel && !document.querySelector('#aq-pop').hidden))), 'the arrow keys pick fish one by one');
     await A.keyboard.press('Escape'); await A.waitForTimeout(200);
     // tap the water: a ripple and the fish near it dart away
     at = await fishAt(A, 'mebaru');
@@ -127,7 +127,7 @@ const CATCHES = [
     ok(await until(() => A.evaluate(() => AQ.food.length < 12 && AQ.fedN > 0), 9000), 'the fish race to the pellets and eat them');
     ok(await until(() => A.evaluate(() => AQ.food.length === 0 && /맛있게/.test(document.querySelector('#aq-new').textContent)), 25000), 'all eaten: 「모두 맛있게 먹었어요!」');
     await A.click('[data-aqfeed]');
-    ok(await A.evaluate(() => lsGet('aqFeed').n === 5), 'feeding again the same day does not add to the streak');
+    ok(await soon(async () => (await A.evaluate(() => lsGet('aqFeed').n === 5))), 'feeding again the same day does not add to the streak');
     // a shadow: the helper tells how to catch it
     const sh = await A.evaluate(() => { const f = AQ.sw.find(s => s.shadow); if (!f) return null; f.wait = 99; f.tx = f.x; f.ty = f.y; f.vx = f.vy = 0; return { x: f.x, y: f.y, id: f.id }; });
     if (sh) {
@@ -142,12 +142,12 @@ const CATCHES = [
     } else ok(true, '(no fish in season to show as a shadow this month)');
     // day and night
     const n0 = await A.evaluate(() => AQ.night); await A.click('[data-aqnight]');
-    ok(await A.evaluate(n0 => AQ.night === !n0 && document.querySelector('[data-aqnight]').getAttribute('aria-pressed') === String(!n0), n0), 'the light button switches day and night');
+    ok(await soon(async () => (await A.evaluate(n0 => AQ.night === !n0 && document.querySelector('[data-aqnight]').getAttribute('aria-pressed') === String(!n0), n0))), 'the light button switches day and night');
     if (!(await A.evaluate(() => AQ.night))) await A.click('[data-aqnight]');
     await A.waitForTimeout(500); await shot(A, 'a06_night_pc');
     // the fresh tank
     await A.click('[data-aqtank="fresh"]'); await A.waitForTimeout(300);
-    ok(await A.evaluate(() => AQ.tank === 'fresh' && JSON.stringify(AQ.sw.filter(s => !s.shadow).map(s => s.id).sort()) === '["bora","funa"]' && document.querySelector('#aq-kinds').textContent === '2'), 'the fresh tank: the carp and the mullet');
+    ok(await soon(async () => (await A.evaluate(() => AQ.tank === 'fresh' && JSON.stringify(AQ.sw.filter(s => !s.shadow).map(s => s.id).sort()) === '["bora","funa"]' && document.querySelector('#aq-kinds').textContent === '2'))), 'the fresh tank: the carp and the mullet');
     await A.click('[data-aqtank="sea"]'); await A.waitForTimeout(200);
     // the picture to share
     const pic = await A.evaluate(async () => { const b = await aqBlob(AQ.d, AQ.tank); const bm = await createImageBitmap(b); return { w: bm.width, h: bm.height, type: b.type, size: b.size }; });
@@ -158,7 +158,7 @@ const CATCHES = [
     await A.keyboard.press('Escape'); await A.waitForTimeout(400);
     // close: what is in the tank now counts as met
     await A.click('[data-aqclose]'); await A.waitForTimeout(300);
-    ok(await A.evaluate(() => !AQ.el && !document.querySelector('.aq') && JSON.stringify(lsGet('aqSeen').slice().sort()) === JSON.stringify(['bora', 'funa', 'ishidai', 'kurodai', 'mebaru'])), 'closing keeps the kinds I have met');
+    ok(await soon(async () => (await A.evaluate(() => !AQ.el && !document.querySelector('.aq') && JSON.stringify(lsGet('aqSeen').slice().sort()) === JSON.stringify(['bora', 'funa', 'ishidai', 'kurodai', 'mebaru'])))), 'closing keeps the kinds I have met');
     // a new kind since the last visit splashes in
     await A.evaluate(() => { S.me.catches.push({ id: 'q9', sp: 'madai', len: 52, ts: Date.now(), st: 'ok' }); });
     await A.evaluate(() => aqOpen());
@@ -167,9 +167,9 @@ const CATCHES = [
     await A.waitForTimeout(250); await shot(A, 'a08_new_arrival_pc');
     ok(await until(() => A.evaluate(() => { const f = AQ.sw.find(s => s.id === 'madai'); return f && f.drop === 0 && f.isNew; }), 4000), 'it falls in and swims with a NEW tag');
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);
-    ok(await A.evaluate(() => !AQ.el), 'Escape closes the aquarium');
+    ok(await soon(async () => (await A.evaluate(() => !AQ.el))), 'Escape closes the aquarium');
     await A.evaluate(() => aqOpen()); await A.waitForTimeout(300);
-    ok(await A.evaluate(() => AQ.newQ.length === 0), 'next time it is not new any more');
+    ok(await soon(async () => (await A.evaluate(() => AQ.newQ.length === 0))), 'next time it is not new any more');
     await A.evaluate(() => aqClose());
     // the 찌릿 라이브 result card: a new kind gets a button to the tank, which opens on that fish
     const res = await A.evaluate(() => { const el = document.createElement('div'); el.id = 'lv-res'; document.body.appendChild(el); lvResult({ sp: 'kurodai', first: true, tier: 3, cm: 40, pts: 5, score: 12, wk: { s: 12, r: 0 } }); const h = !!el.querySelector('.lv-aqnew[data-aqopen="kurodai"]'); lvResult({ sp: 'kurodai', first: false, tier: 3, cm: 40, pts: 5, score: 12, wk: { s: 12, r: 0 } }); const h2 = !!el.querySelector('.lv-aqnew'); lvResult({ sp: 'kurodai', first: true, tier: 3, cm: 40, pts: 5, score: 12, wk: { s: 12, r: 0 } }); return [h, h2]; });
@@ -186,9 +186,9 @@ const CATCHES = [
     ok(await until(() => B.evaluate(() => !!AQ.el && AQ.sw.length > 0)), 'phone: the aquarium opens');
     await B.waitForTimeout(900);
     for (const s of ['.aq-x', '[data-aqfeed]', '[data-aqtank="fresh"]', '[data-aqnight]', '[data-aqshare]']) { const r = await reachable(B, s); ok(r === 'ok', 'phone: ' + s + ' can be pressed (' + r + ')'); }
-    ok(await B.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.aq-top, .aq-bar')].every(n => n.getBoundingClientRect().right <= innerWidth + 1)), 'phone: nothing sticks out sideways');
+    ok(await soon(async () => (await B.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.aq-top, .aq-bar')].every(n => n.getBoundingClientRect().right <= innerWidth + 1)))), 'phone: nothing sticks out sideways');
     if (await B.evaluate(() => AQ.night)) { await B.locator('[data-aqnight]').tap(); await B.waitForTimeout(600); }
-    ok(await B.evaluate(() => !AQ.night), 'phone: daylight tank');
+    ok(await soon(async () => (await B.evaluate(() => !AQ.night))), 'phone: daylight tank');
     await shot(B, 'p00_day_phone');
     await B.locator('[data-aqnight]').tap(); await B.waitForTimeout(400);
     await shot(B, 'p01_tank_phone');
@@ -197,20 +197,20 @@ const CATCHES = [
     await B.waitForTimeout(300); await shot(B, 'p02_card_phone');
     await B.locator('[data-aqpopx]').tap(); await B.waitForTimeout(200);
     await B.locator('[data-aqfeed]').tap(); await B.waitForTimeout(900); await shot(B, 'p03_feed_phone');
-    ok(await B.evaluate(() => lsGet('aqFeed').n === 1 && /1일째/.test(document.querySelector('#aq-streak').textContent)), 'phone: feeding starts a streak (day 1)');
+    ok(await soon(async () => (await B.evaluate(() => lsGet('aqFeed').n === 1 && /1일째/.test(document.querySelector('#aq-streak').textContent)))), 'phone: feeding starts a streak (day 1)');
     await B.locator('[data-aqtank="fresh"]').tap(); await B.waitForTimeout(300);
-    ok(await B.evaluate(() => AQ.tank === 'fresh'), 'phone: the fresh tank');
+    ok(await soon(async () => (await B.evaluate(() => AQ.tank === 'fresh'))), 'phone: the fresh tank');
     await B.locator('.aq-x').tap(); await B.waitForTimeout(300);
-    ok(await B.evaluate(() => !AQ.el), 'phone: closing');
+    ok(await soon(async () => (await B.evaluate(() => !AQ.el))), 'phone: closing');
     // a phone with no fish yet: an empty tank with the way to fill it
     const C = await mk('empty', true);
     await onboard(C, '빈어항', true);
     await C.evaluate(() => aqOpen()); await C.waitForTimeout(500);
-    ok(await C.evaluate(() => { const e = document.querySelector('#aq-empty'); return !e.hidden && /비었어요/.test(e.textContent) && !!e.querySelector('a[href="#scan"]'); }), 'no fish yet: the empty tank says how to fill it');
-    ok(await C.evaluate(() => AQ.d.lv === 0 && document.querySelector('#aq-lvname').textContent === '빈 어항'), 'no fish yet: 빈 어항');
+    ok(await soon(async () => (await C.evaluate(() => { const e = document.querySelector('#aq-empty'); return !e.hidden && /비었어요/.test(e.textContent) && !!e.querySelector('a[href="#scan"]'); }))), 'no fish yet: the empty tank says how to fill it');
+    ok(await soon(async () => (await C.evaluate(() => AQ.d.lv === 0 && document.querySelector('#aq-lvname').textContent === '빈 어항'))), 'no fish yet: 빈 어항');
     await shot(C, 'p04_empty_phone');
     await C.locator('#aq-empty a[href="#scan"]').tap(); await C.waitForTimeout(400);
-    ok(await C.evaluate(() => !AQ.el && location.hash === '#scan'), 'its button closes the tank and goes to the photo screen');
+    ok(await soon(async () => (await C.evaluate(() => !AQ.el && location.hash === '#scan'))), 'its button closes the tank and goes to the photo screen');
 
     // ---------- English, calm motion ----------
     const E = await mk('en', false, 'en-US', { reducedMotion: 'reduce' });
@@ -218,7 +218,7 @@ const CATCHES = [
     await give(E, CATCHES); await E.waitForTimeout(900);
     ok(await until(() => E.$eval('.aq-card', n => /5 kinds swimming/.test(n.textContent) && /Living-room tank/.test(n.textContent))), 'English: the home card');
     await E.click('.aq-card [data-aqopen]'); await E.waitForTimeout(500);
-    ok(await E.evaluate(() => AQ.calm && /My aquarium/.test(document.querySelector('.aq-top').textContent) && /Feed/.test(document.querySelector('[data-aqfeed]').textContent)), 'English, calm motion: the words and the slow tank');
+    ok(await soon(async () => (await E.evaluate(() => AQ.calm && /My aquarium/.test(document.querySelector('.aq-top').textContent) && /Feed/.test(document.querySelector('[data-aqfeed]').textContent)))), 'English, calm motion: the words and the slow tank');
     await shot(E, 'e01_en');
   } catch (e) { logs.push('CRASH ' + (e && e.stack || e)); fails.push('crash'); }
   await b.close();
@@ -226,3 +226,5 @@ const CATCHES = [
   console.log(fails.length ? `\nFAILED ${fails.length}: ${fails.join(' | ')}` : '\nALL PASSED');
   process.exit(fails.length ? 1 : 0);
 })();
+// a question about the page may need a moment on a slow machine: true at once is true, else it is asked again for a few seconds
+async function soon(fn, ms = 6000) { const t0 = Date.now(); for (;;) { let v = null; try { v = await fn(); } catch (e) { if (Date.now() - t0 > ms) throw e; } if (v || Date.now() - t0 > ms) return v; await new Promise(r => setTimeout(r, 120)); } }

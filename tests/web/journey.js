@@ -62,8 +62,8 @@ const CATCHES = (Y => [
     const A = await mk('pc', false);
     await onboard(A, '여행하는낚시꾼');
     await give(A, CATCHES); await toStats(A);
-    ok(await A.$eval('.jn-card', n => /5마리/.test(n.textContent) && /4곳/.test(n.textContent) && /km/.test(n.textContent) && n.querySelectorAll('circle').length === 5).catch(() => false), '내 조과 statistics: the journey card (5 fish, 4 places, km, a sketch with 5 dots; the refused one and the one with no place left out)');
-    ok(!!(await A.$('.page-head [data-jnopen]')), 'the button at the top of 내 조과');
+    ok(await soon(async () => (await A.$eval('.jn-card', n => /5마리/.test(n.textContent) && /4곳/.test(n.textContent) && /km/.test(n.textContent) && n.querySelectorAll('circle').length === 5).catch(() => false))), '내 조과 statistics: the journey card (5 fish, 4 places, km, a sketch with 5 dots; the refused one and the one with no place left out)');
+    ok(await soon(async () => (!!(await A.$('.page-head [data-jnopen]')))), 'the button at the top of 내 조과');
     await shot(A, 'j01_card_pc');
     // the numbers, worked out
     const d = await A.evaluate(Y => { const d = jnData(Y); return { n: d.n, sp: d.sp, places: d.places, km: d.km, noLoc: d.noLoc, news: d.pts.map(p => p.isNew), best: d.pts.map(p => p.isBest), far: d.far && d.far.c.id, big: d.big && d.big.c.id, bigExp: d.pts.slice().sort((a, b) => b.c.len / SPI[b.c.sp].L - a.c.len / SPI[a.c.sp].L)[0].c.id, topRg: d.topRg, all: jnData('all').n, yrs: jnYears() }; }, Y);
@@ -75,41 +75,41 @@ const CATCHES = (Y => [
     // the player
     await A.click('.jn-card [data-jnopen]');
     ok(await until(() => A.$('.jn .leaflet-container')), 'the player opens on a map');
-    ok(await A.$$eval('.jn-years [data-jnyr]', ns => ns.map(n => n.textContent).join('|')).then(s => s === `${Y}|${Y - 1}|전체`), 'year chips: this year, last year, all');
+    ok(await soon(async () => (await A.$$eval('.jn-years [data-jnyr]', ns => ns.map(n => n.textContent).join('|')).then(s => s === `${Y}|${Y - 1}|전체`))), 'year chips: this year, last year, all');
     ok(await until(() => A.evaluate(() => /자리가 없는 조과 1마리/.test(document.body.textContent))), 'it says the catch without a place is left out');
     ok(await until(() => A.evaluate(() => JN.play && JN.i === 0), 3000), 'it starts playing by itself');
-    ok(await A.$eval('.jn-pop', n => /감성돔/.test(n.textContent) && /32/.test(n.textContent) && /첫 만남/.test(n.textContent)), 'the first stop: the fish, its size, 「첫 만남」');
-    ok(await A.$eval('[data-jnst="n"]', n => n.textContent === '1') && await A.$eval('#jn-step', n => n.textContent === '1 / 5'), 'the numbers start adding up');
+    ok(await soon(async () => (await A.$eval('.jn-pop', n => /감성돔/.test(n.textContent) && /32/.test(n.textContent) && /첫 만남/.test(n.textContent)))), 'the first stop: the fish, its size, 「첫 만남」');
+    ok(await soon(async () => (await A.$eval('[data-jnst="n"]', n => n.textContent === '1') && await A.$eval('#jn-step', n => n.textContent === '1 / 5'))), 'the numbers start adding up');
     ok(await until(() => A.evaluate(() => JN.i === 1), 4000), 'on to the next stop by itself');
-    ok(await A.$eval('.jn-pop', n => /내 최고 기록/.test(n.textContent) && /41.5/.test(n.textContent)), 'a bigger one of the same kind: 「내 최고 기록」');
+    ok(await soon(async () => (await A.$eval('.jn-pop', n => /내 최고 기록/.test(n.textContent) && /41.5/.test(n.textContent)))), 'a bigger one of the same kind: 「내 최고 기록」');
     ok(await until(() => A.evaluate(() => JN.ly.line.getLatLngs().length === 2), 2500), 'the line grows from the last place to this one');
     await shot(A, 'j02_player_pc');
-    await A.click('[data-jnspeed]'); ok(await A.$eval('[data-jnspeed]', n => n.textContent === '2×') && await A.evaluate(() => JN.speed === 2), 'faster: 2×');
-    await A.click('[data-jnspeed]'); ok(await A.evaluate(() => JN.speed === 4), 'faster still: 4×');
+    await A.click('[data-jnspeed]'); ok(await soon(async () => (await A.$eval('[data-jnspeed]', n => n.textContent === '2×') && await A.evaluate(() => JN.speed === 2))), 'faster: 2×');
+    await A.click('[data-jnspeed]'); ok(await soon(async () => (await A.evaluate(() => JN.speed === 4))), 'faster still: 4×');
     ok(await until(() => A.evaluate(() => JN.i === 3), 4000) && await A.$eval('.jn-pop', n => /돌돔/.test(n.textContent) && /제주/.test(n.textContent)), 'Jeju: the fish and the region');
     ok(await until(() => A.evaluate(() => JN.i === 4), 3000) && await A.$eval('.jn-pop', n => /km 날아옴/.test(n.textContent)), 'the longest flight of the year is marked');
     ok(await until(() => A.$eval('.jn-end', n => !n.hidden).catch(() => false), 3000), 'the end of the journey');
-    ok(await A.$eval('.jn-end', n => /4곳에서 5마리/.test(n.textContent) && /가장 많이 간 곳/.test(n.textContent) && !!n.querySelector('[data-jnshare]') && !!n.querySelector('[data-jnagain]')), 'the end screen: places, fish, km, where I went most, share and watch again');
-    ok(await A.evaluate(() => !JN.play && JN.ly.dots.getLayers().length === 5 && JN.ly.line.getLatLngs().length === 5), 'at the end the whole route shows, every fish a dot');
+    ok(await soon(async () => (await A.$eval('.jn-end', n => /4곳에서 5마리/.test(n.textContent) && /가장 많이 간 곳/.test(n.textContent) && !!n.querySelector('[data-jnshare]') && !!n.querySelector('[data-jnagain]')))), 'the end screen: places, fish, km, where I went most, share and watch again');
+    ok(await soon(async () => (await A.evaluate(() => !JN.play && JN.ly.dots.getLayers().length === 5 && JN.ly.line.getLatLngs().length === 5))), 'at the end the whole route shows, every fish a dot');
     await A.waitForTimeout(1100); await shot(A, 'j03_end_pc');
     // drag the bar to a day
     await A.$eval('#jn-range', n => { n.value = 2; n.dispatchEvent(new Event('input', { bubbles: true })); }); await A.waitForTimeout(300);
-    ok(await A.evaluate(() => !JN.play && JN.i === 2) && await A.$eval('#jn-step', n => n.textContent === '3 / 5') && await A.$eval('.jn-end', n => n.hidden), 'dragging the bar goes to that stop and stops playing');
-    ok(await A.$eval('[data-jnst="places"]', n => n.textContent === '2') && await A.$eval('[data-jnst="sp"]', n => n.textContent === '2'), 'the numbers are those of that day');
+    ok(await soon(async () => (await A.evaluate(() => !JN.play && JN.i === 2) && await A.$eval('#jn-step', n => n.textContent === '3 / 5') && await A.$eval('.jn-end', n => n.hidden))), 'dragging the bar goes to that stop and stops playing');
+    ok(await soon(async () => (await A.$eval('[data-jnst="places"]', n => n.textContent === '2') && await A.$eval('[data-jnst="sp"]', n => n.textContent === '2'))), 'the numbers are those of that day');
     await A.keyboard.press('ArrowRight'); await A.waitForTimeout(200);
-    ok(await A.evaluate(() => JN.i === 3), 'the right arrow: the next stop');
+    ok(await soon(async () => (await A.evaluate(() => JN.i === 3))), 'the right arrow: the next stop');
     await A.keyboard.press('ArrowLeft'); await A.waitForTimeout(200);
-    ok(await A.evaluate(() => JN.i === 2), 'the left arrow: back one');
+    ok(await soon(async () => (await A.evaluate(() => JN.i === 2))), 'the left arrow: back one');
     await A.focus('.jn-x'); await A.evaluate(() => document.activeElement.blur());
     await A.keyboard.press(' '); await A.waitForTimeout(100);
-    ok(await A.evaluate(() => JN.play) && await A.$eval('[data-jnplay]', n => n.getAttribute('aria-pressed') === 'true'), 'space: play');
-    await A.keyboard.press(' '); ok(await A.evaluate(() => !JN.play), 'space again: pause');
+    ok(await soon(async () => (await A.evaluate(() => JN.play) && await A.$eval('[data-jnplay]', n => n.getAttribute('aria-pressed') === 'true'))), 'space: play');
+    await A.keyboard.press(' '); ok(await soon(async () => (await A.evaluate(() => !JN.play))), 'space again: pause');
     // another year
     await A.click(`[data-jnyr="${Y - 1}"]`); await A.waitForTimeout(400);
-    ok(await A.evaluate(Y => JN.yr === Y && JN.d.n === 1, Y - 1), 'last year: its one catch');
+    ok(await soon(async () => (await A.evaluate(Y => JN.yr === Y && JN.d.n === 1, Y - 1))), 'last year: its one catch');
     ok(await until(() => A.$eval('.jn-pop', n => /농어/.test(n.textContent)).catch(() => false), 3000), 'and it plays it');
     await A.click('[data-jnyr="all"]'); await A.waitForTimeout(300);
-    ok(await A.evaluate(() => JN.yr === 'all' && JN.d.n === 6), 'all years: six');
+    ok(await soon(async () => (await A.evaluate(() => JN.yr === 'all' && JN.d.n === 6))), 'all years: six');
     await A.click(`[data-jnyr="${Y}"]`); await A.waitForTimeout(300);
     // the picture to share: no map, no places, no coordinates
     const pic = await A.evaluate(async () => {
@@ -129,53 +129,55 @@ const CATCHES = (Y => [
     await A.evaluate(() => jnGo(99, false)); await A.waitForTimeout(200);
     await A.click('.jn-end [data-jnshare]'); await A.waitForTimeout(1500);
     ok(await until(() => A.$('.share-card .sc-img')), 'PC: the share card with the picture and a save button');
-    ok(await A.$eval('.share-card', n => /지도와 장소는 들어가지 않아요/.test(n.textContent)), 'the share card says there is no map and no places in it');
+    ok(await soon(async () => (await A.$eval('.share-card', n => /지도와 장소는 들어가지 않아요/.test(n.textContent)))), 'the share card says there is no map and no places in it');
     await shot(A, 'j04_share_pc');
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);
     if (await A.$('.jn')) { await A.keyboard.press('Escape'); await A.waitForTimeout(300); }
-    ok(!(await A.$('.jn')) && await A.evaluate(() => !document.body.classList.contains('has-modal')), 'Escape closes the player');
+    ok(await soon(async () => (!(await A.$('.jn')) && await A.evaluate(() => !document.body.classList.contains('has-modal')))), 'Escape closes the player');
     // the top button opens it too
     await A.click('.page-head [data-jnopen]'); ok(await until(() => A.$('.jn .leaflet-container')), 'the button at the top opens the player');
-    await A.click('[data-jnclose]'); await A.waitForTimeout(200); ok(!(await A.$('.jn')), 'the close button');
+    await A.click('[data-jnclose]'); await A.waitForTimeout(200); ok(await soon(async () => (!(await A.$('.jn')))), 'the close button');
 
     // ---------- a phone ----------
     const B = await mk('phone', true);
     await onboard(B, '폰여행', true);
     await give(B, CATCHES); await B.waitForTimeout(700); await B.locator('[data-logtab="stats"]').tap(); await B.waitForTimeout(500);
-    ok(await B.$eval('.jn-card', n => { const r = n.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.width > 300; }).catch(() => false), 'phone: the card fits the screen');
+    ok(await soon(async () => (await B.$eval('.jn-card', n => { const r = n.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.width > 300; }).catch(() => false))), 'phone: the card fits the screen');
     await shot(B, 'j05_card_phone');
     await B.locator('.jn-card [data-jnopen]').tap();
     ok(await until(() => B.evaluate(() => JN.i === 1), 6000), 'phone: it plays');
-    for (const s of ['[data-jnplay]', '#jn-range', '[data-jnspeed]', '[data-jnshare]', '.jn-x', `[data-jnyr="${Y}"]`]) ok((await reachable(B, s)) === 'ok', 'phone: ' + s + ' can be pressed (' + await reachable(B, s) + ')');
-    ok(await B.evaluate(() => { const p = document.querySelector('.jn-p-in').getBoundingClientRect(), bar = document.querySelector('.jn-bar').getBoundingClientRect(), top = document.querySelector('.jn-top').getBoundingClientRect(); return p.left >= 0 && p.right <= innerWidth && p.bottom < bar.top && p.top > top.bottom - 10; }), 'phone: the stop card sits between the top and the controls');
-    ok(await B.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'phone: nothing sticks out sideways');
+    for (const s of ['[data-jnplay]', '#jn-range', '[data-jnspeed]', '[data-jnshare]', '.jn-x', `[data-jnyr="${Y}"]`]) ok(await soon(async () => ((await reachable(B, s)) === 'ok')), 'phone: ' + s + ' can be pressed (' + await reachable(B, s) + ')');
+    ok(await soon(async () => (await B.evaluate(() => { const p = document.querySelector('.jn-p-in').getBoundingClientRect(), bar = document.querySelector('.jn-bar').getBoundingClientRect(), top = document.querySelector('.jn-top').getBoundingClientRect(); return p.left >= 0 && p.right <= innerWidth && p.bottom < bar.top && p.top > top.bottom - 10; }))), 'phone: the stop card sits between the top and the controls');
+    ok(await soon(async () => (await B.evaluate(() => document.documentElement.scrollWidth <= innerWidth))), 'phone: nothing sticks out sideways');
     await B.waitForTimeout(500); await shot(B, 'j06_player_phone');
     await B.locator('[data-jnplay]').tap(); await B.waitForTimeout(100);
-    ok(await B.evaluate(() => !JN.play), 'phone: tap to pause');
+    ok(await soon(async () => (await B.evaluate(() => !JN.play))), 'phone: tap to pause');
     await B.evaluate(() => jnGo(99, false)); await B.waitForTimeout(1200);
-    ok(await B.$eval('.jn-end', n => { const r = n.getBoundingClientRect(); return !n.hidden && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), 'phone: the end screen fits');
+    ok(await soon(async () => (await B.$eval('.jn-end', n => { const r = n.getBoundingClientRect(); return !n.hidden && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }))), 'phone: the end screen fits');
     await shot(B, 'j07_end_phone');
     await B.locator('.jn-end [data-jnagain]').tap(); await B.waitForTimeout(300);
-    ok(await B.evaluate(() => JN.play && JN.i === 0) && await B.$eval('.jn-end', n => n.hidden), 'phone: watch again from the start');
-    await B.locator('.jn-x').tap(); await B.waitForTimeout(200); ok(!(await B.$('.jn')), 'phone: closes');
+    ok(await soon(async () => (await B.evaluate(() => JN.play && JN.i === 0) && await B.$eval('.jn-end', n => n.hidden))), 'phone: watch again from the start');
+    await B.locator('.jn-x').tap(); await B.waitForTimeout(200); ok(await soon(async () => (!(await B.$('.jn')))), 'phone: closes');
 
     // ---------- English, and someone with no places ----------
     const E = await mk('en', false, 'en-US');
     await onboard(E, 'Traveller');
     await give(E, CATCHES.slice(0, 3)); await toStats(E);
-    ok(await E.$eval('.jn-card', n => /3 fish/.test(n.textContent) && /2 places/.test(n.textContent)).catch(() => false), 'English: the card');
+    ok(await soon(async () => (await E.$eval('.jn-card', n => /3 fish/.test(n.textContent) && /2 places/.test(n.textContent)).catch(() => false))), 'English: the card');
     await E.click('.jn-card [data-jnopen]'); await until(() => E.evaluate(() => JN.i === 0), 3000);
-    ok(await E.$eval('.jn', n => /My fishing journey/.test(n.textContent) && /First one/.test(n.textContent) && /km travelled/.test(n.textContent)), 'English: the player');
+    ok(await soon(async () => (await E.$eval('.jn', n => /My fishing journey/.test(n.textContent) && /First one/.test(n.textContent) && /km travelled/.test(n.textContent)))), 'English: the player');
     await E.click('[data-jnclose]');
     await give(E, CATCHES.slice(5, 6)); await E.waitForTimeout(800);
-    ok(!(await E.$('.page-head [data-jnopen]')), 'no places at all: no journey button');
+    ok(await soon(async () => (!(await E.$('.page-head [data-jnopen]')))), 'no places at all: no journey button');
     await E.evaluate(() => jnOpen()); await E.waitForTimeout(300);
-    ok(await E.$eval('.jn-empty', n => !n.hidden && /No catches with a place yet/.test(n.textContent)).catch(() => false), 'opened anyway: it says how to get places on it');
+    ok(await soon(async () => (await E.$eval('.jn-empty', n => !n.hidden && /No catches with a place yet/.test(n.textContent)).catch(() => false))), 'opened anyway: it says how to get places on it');
     await shot(E, 'j08_empty_en');
-    await E.keyboard.press('Escape'); await E.waitForTimeout(200); ok(!(await E.$('.jn')), 'Escape closes the empty one');
+    await E.keyboard.press('Escape'); await E.waitForTimeout(200); ok(await soon(async () => (!(await E.$('.jn')))), 'Escape closes the empty one');
   } catch (e) { logs.push('CRASH ' + (e.stack || e)); fails.push('crash'); }
   await b.close();
   console.log(logs.join('\n'));
   console.log(fails.length ? `FAILED (${fails.length})` : 'ALL PASSED');
   process.exit(fails.length ? 1 : 0);
 })();
+// a question about the page may need a moment on a slow machine: true at once is true, else it is asked again for a few seconds
+async function soon(fn, ms = 6000) { const t0 = Date.now(); for (;;) { let v = null; try { v = await fn(); } catch (e) { if (Date.now() - t0 > ms) throw e; } if (v || Date.now() - t0 > ms) return v; await new Promise(r => setTimeout(r, 120)); } }

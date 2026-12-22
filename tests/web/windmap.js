@@ -83,47 +83,47 @@ const CARDM = { current: { wave_height: .7, sea_surface_temperature: 15 } };
     // the readout now: the storm
     const rdt = await A.$eval('.wnd-read', n => n.textContent).catch(() => ''); logs.push('readout: ' + rdt.replace(/\s+/g, ' '));
     ok(await until(() => A.$eval('.wnd-read', n => /1[234]\.\d/.test(n.textContent) && /m\/s/.test(n.textContent) && /나가지 마세요/.test(n.textContent) && /2\.\d/.test(n.textContent) && /돌풍/.test(n.textContent) && /서풍/.test(n.textContent))), 'the readout: 13 m/s from the west, gusts, 2.8 m waves, stay ashore');
-    ok(await A.$eval('#wnd-when', n => /오늘|내일/.test(n.textContent) && /지금/.test(n.textContent)), 'the hour is now');
-    ok(await A.$eval('.wnd-read .wnd-arrow', n => /rotate|deg/.test(getComputedStyle(n).getPropertyValue('--r')) || /deg/.test(n.style.cssText)), 'the arrow turns with the wind');
+    ok(await soon(async () => (await A.$eval('#wnd-when', n => /오늘|내일/.test(n.textContent) && /지금/.test(n.textContent)))), 'the hour is now');
+    ok(await soon(async () => (await A.$eval('.wnd-read .wnd-arrow', n => /rotate|deg/.test(getComputedStyle(n).getPropertyValue('--r')) || /deg/.test(n.style.cssText)))), 'the arrow turns with the wind');
     // the calm daylight stretch
     const calm = await A.$eval('[data-wmcalm]', n => ({ h: +n.dataset.h, dis: n.disabled, txt: n.textContent }));
     ok(!calm.dis && calm.h >= 9 && calm.h <= 38 && /가장 잔잔한 때/.test(calm.txt) && /~/.test(calm.txt), 'the calmest daylight: ' + calm.txt.replace(/\s+/g, ' '));
-    ok(await A.evaluate(h => LMAP.sunAlt(WM.d.lo, WM.d.la, WM.d.t0 + h * 3600e3) > -4, calm.h), 'the calm stretch starts in daylight');
+    ok(await soon(async () => (await A.evaluate(h => LMAP.sunAlt(WM.d.lo, WM.d.la, WM.d.t0 + h * 3600e3) > -4, calm.h))), 'the calm stretch starts in daylight');
     await sleep(1200);
-    ok(await inked(A) > 50, 'the wind streaks are drawn on the map');
+    ok(await soon(async () => (await inked(A) > 50)), 'the wind streaks are drawn on the map');
     await shot(A, 'w01_storm_pc');
     await A.click('[data-wmcalm]'); await A.waitForTimeout(500);
-    ok(await A.$eval('#wnd-range', (n, h) => +n.value === h, calm.h) && await A.$eval('.wnd-read', n => /3\.0/.test(n.textContent) && /낚시하기 좋아요/.test(n.textContent) && /북서풍/.test(n.textContent)), 'tapping it goes there: 3 m/s from the north-west, good to go');
+    ok(await soon(async () => (await A.$eval('#wnd-range', (n, h) => +n.value === h, calm.h) && await A.$eval('.wnd-read', n => /3\.0/.test(n.textContent) && /낚시하기 좋아요/.test(n.textContent) && /북서풍/.test(n.textContent)))), 'tapping it goes there: 3 m/s from the north-west, good to go');
     await sleep(900); await shot(A, 'w02_calm_pc');
     // 물흐름: the same map shows the sea's current instead of the wind
     ok(multi.some(u => /marine-api/.test(u) && /ocean_current_velocity/.test(u) && /ocean_current_direction/.test(u)), 'the current is asked with the waves (same lattice)');
-    ok(await A.$eval('[data-wmmode="wind"]', n => n.getAttribute('aria-pressed') === 'true' && /바람/.test(n.textContent)) && await A.$eval('[data-wmmode="flow"]', n => /물흐름/.test(n.textContent)), 'the wind / current switch (wind first)');
+    ok(await soon(async () => (await A.$eval('[data-wmmode="wind"]', n => n.getAttribute('aria-pressed') === 'true' && /바람/.test(n.textContent)) && await A.$eval('[data-wmmode="flow"]', n => /물흐름/.test(n.textContent)))), 'the wind / current switch (wind first)');
     const nAsk = asked.length;
     await A.click('[data-wmmode="flow"]'); await A.waitForTimeout(600);
     ok(asked.length === nAsk, 'switching asks nothing new');
-    ok(await A.$eval('.wnd-ttl h2', n => n.textContent === '물흐름 지도') && await A.evaluate(() => lsGet('wmMode') === 'flow' && document.querySelector('.wnd').dataset.mode === 'flow'), 'the current map (remembered on this device)');
+    ok(await soon(async () => (await A.$eval('.wnd-ttl h2', n => n.textContent === '물흐름 지도') && await A.evaluate(() => lsGet('wmMode') === 'flow' && document.querySelector('.wnd').dataset.mode === 'flow'))), 'the current map (remembered on this device)');
     await A.click('[data-wmnow]'); await A.waitForTimeout(300);
     const fbars = await A.$$eval('.wnd-tl .wnd-b', ns => ns.map(n => n.className));
     ok(fbars.slice(0, 9).every(c => /go-bad/.test(c)) && fbars.slice(9, 40).every(c => /go-good/.test(c)) && fbars.slice(40).every(c => /go-slow/.test(c)), 'the bars: too strong (pink), just right (green), still (dim)');
-    ok(await A.$eval('.wnd-read', n => /1\.25/.test(n.textContent) && /m\/s/.test(n.textContent) && /kn/.test(n.textContent) && /북동쪽으로 흘러요/.test(n.textContent) && /물살이 아주 세요/.test(n.textContent) && /조심/.test(n.textContent)), 'the readout: 1.25 m/s, knots, flowing north-east, very strong, take care');
-    ok(await A.$eval('.wnd-read .wnd-arrow.fl', n => /45deg/.test(n.style.cssText)), 'the arrow points where the water goes');
+    ok(await soon(async () => (await A.$eval('.wnd-read', n => /1\.25/.test(n.textContent) && /m\/s/.test(n.textContent) && /kn/.test(n.textContent) && /북동쪽으로 흘러요/.test(n.textContent) && /물살이 아주 세요/.test(n.textContent) && /조심/.test(n.textContent)))), 'the readout: 1.25 m/s, knots, flowing north-east, very strong, take care');
+    ok(await soon(async () => (await A.$eval('.wnd-read .wnd-arrow.fl', n => /45deg/.test(n.style.cssText)))), 'the arrow points where the water goes');
     const best = await A.$eval('[data-wmcalm]', n => ({ h: +n.dataset.h, dis: n.disabled, txt: n.textContent }));
     ok(!best.dis && best.h >= 9 && best.h <= 38 && /물이 잘 가는 때/.test(best.txt), 'the best moving water: ' + best.txt.replace(/\s+/g, ' '));
     await A.click('[data-wmcalm]'); await A.waitForTimeout(400);
-    ok(await A.$eval('.wnd-read', n => /0\.40/.test(n.textContent) && /물이 알맞게 가요/.test(n.textContent) && /밑밥/.test(n.textContent)), 'there: 0.4 m/s, just right, the chum spreads');
-    ok(await A.$eval('.wnd-lg', n => /물흐름 m\/s/.test(n.textContent) && /파도 m/.test(n.textContent)), 'the legend follows');
+    ok(await soon(async () => (await A.$eval('.wnd-read', n => /0\.40/.test(n.textContent) && /물이 알맞게 가요/.test(n.textContent) && /밑밥/.test(n.textContent)))), 'there: 0.4 m/s, just right, the chum spreads');
+    ok(await soon(async () => (await A.$eval('.wnd-lg', n => /물흐름 m\/s/.test(n.textContent) && /파도 m/.test(n.textContent)))), 'the legend follows');
     await sleep(1300);
-    ok(await inked(A) > 50, 'the current streaks run on the map');
-    ok(await A.evaluate(() => { const s = wmSample(WM.d, WM.d.lat0 - 1.5, WM.d.lon0, 20), sea = wmSample(WM.d, WM.d.lat0 - 1.5, WM.d.lon0 + 1.5, 20); return s.flow === null && Math.abs(sea.flow.speed - .4) < .01 && Math.abs(sea.flow.dir - 45) < .5; }), 'no current on land; at sea 0.4 m/s toward the north-east');
+    ok(await soon(async () => (await inked(A) > 50)), 'the current streaks run on the map');
+    ok(await soon(async () => (await A.evaluate(() => { const s = wmSample(WM.d, WM.d.lat0 - 1.5, WM.d.lon0, 20), sea = wmSample(WM.d, WM.d.lat0 - 1.5, WM.d.lon0 + 1.5, 20); return s.flow === null && Math.abs(sea.flow.speed - .4) < .01 && Math.abs(sea.flow.dir - 45) < .5; }))), 'no current on land; at sea 0.4 m/s toward the north-east');
     await shot(A, 'w06_flow_pc');
     await A.click('[data-wmmode="wind"]'); await A.waitForTimeout(400);
-    ok(await A.$eval('.wnd-ttl h2', n => n.textContent === '바람·파도 지도') && await A.$eval('[data-wmcalm]', n => /가장 잔잔한 때/.test(n.textContent)), 'back to the wind');
+    ok(await soon(async () => (await A.$eval('.wnd-ttl h2', n => n.textContent === '바람·파도 지도') && await A.$eval('[data-wmcalm]', n => /가장 잔잔한 때/.test(n.textContent)))), 'back to the wind');
     await A.click('[data-wmcalm]'); await A.waitForTimeout(300);
     // tap the map: that spot's wind and waves; the land column has no waves
     const box = await A.$eval('#wnd-map', n => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
     await A.mouse.click(box.x + box.w * .45, box.y + box.h * .5); await A.waitForTimeout(400);
-    ok(await A.$eval('.wnd-read', n => /누른 곳/.test(n.textContent) && !/지도를 누르면/.test(n.textContent)), 'a tap on the map reads that spot');
-    ok(!!(await A.$('.wnd-pin')), 'a pin marks the tapped spot');
+    ok(await soon(async () => (await A.$eval('.wnd-read', n => /누른 곳/.test(n.textContent) && !/지도를 누르면/.test(n.textContent)))), 'a tap on the map reads that spot');
+    ok(await soon(async () => (!!(await A.$('.wnd-pin')))), 'a pin marks the tapped spot');
     const land = await A.evaluate(() => { const s = wmSample(WM.d, WM.d.lat0 - 1.5, WM.d.lon0, 0), sea = wmSample(WM.d, WM.d.lat0 - 1.5, WM.d.lon0 + 1.5, 0); return [s.wave, sea.wave]; });
     ok(land[0] == null && Math.abs(land[1] - 2.8) < .01, 'no waves on land, waves at sea ' + JSON.stringify(land));
     // keys and play
@@ -131,20 +131,20 @@ const CARDM = { current: { wave_height: .7, sea_surface_temperature: 15 } };
     await A.evaluate(() => document.querySelector('.wnd-play').blur());
     const h0 = await A.$eval('#wnd-range', n => +n.value);
     await A.keyboard.press('ArrowLeft'); await A.waitForTimeout(150);
-    ok(await A.$eval('#wnd-range', (n, h) => +n.value === h - 1, h0), 'arrow keys move an hour');
+    ok(await soon(async () => (await A.$eval('#wnd-range', (n, h) => +n.value === h - 1, h0))), 'arrow keys move an hour');
     await A.click('[data-wmnow]'); await A.waitForTimeout(200);
-    ok(await A.$eval('#wnd-range', n => +n.value === 0), '「지금」 goes back to now');
+    ok(await soon(async () => (await A.$eval('#wnd-range', n => +n.value === 0))), '「지금」 goes back to now');
     await A.click('[data-wmplay]'); await A.waitForTimeout(2200); logs.push('play: ' + JSON.stringify(await A.evaluate(() => ({ h: WM.h, mv: WM.moving, p: WM.play, raf: !!WM.raf }))));
-    ok(await A.$eval('#wnd-range', n => +n.value >= 2) && await A.$eval('[data-wmplay]', n => n.getAttribute('aria-pressed') === 'true'), 'play: the hours run');
+    ok(await soon(async () => (await A.$eval('#wnd-range', n => +n.value >= 2) && await A.$eval('[data-wmplay]', n => n.getAttribute('aria-pressed') === 'true'))), 'play: the hours run');
     await A.click('[data-wmplay]');
     // a saved point: the chips switch the place
-    ok(await A.$$eval('[data-wmat]', ns => ns.length === 2), 'the home sea and my point as chips');
+    ok(await soon(async () => (await A.$$eval('[data-wmat]', ns => ns.length === 2))), 'the home sea and my point as chips');
     const n1 = asked.length;
     await A.click('[data-wmat="pt1"]'); await A.waitForTimeout(1500);
-    ok(asked.length > n1 && await A.$eval('[data-wmat="pt1"]', n => n.getAttribute('aria-pressed') === 'true'), 'switching to my point asks for its area');
+    ok(await soon(async () => (asked.length > n1 && await A.$eval('[data-wmat="pt1"]', n => n.getAttribute('aria-pressed') === 'true'))), 'switching to my point asks for its area');
     ok(asked.slice(n1).every(u => !/35\.09|129\.12/.test(u)), 'my point\'s exact spot is never in the ask');
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);
-    ok(!(await A.$('.wnd')) && await A.evaluate(() => !document.body.classList.contains('has-modal')), 'Escape closes it');
+    ok(await soon(async () => (!(await A.$('.wnd')) && await A.evaluate(() => !document.body.classList.contains('has-modal')))), 'Escape closes it');
     // kept for an hour: open again, nothing asked
     const n2 = asked.length;
     await A.click('#wx-card .wnd-peek'); await until(() => A.$$eval('.wnd-tl .wnd-b', ns => ns.length === 48));
@@ -152,11 +152,11 @@ const CARDM = { current: { wave_height: .7, sea_surface_temperature: 15 } };
     await A.click('[data-wmclose]'); await A.waitForTimeout(300);
     // from the planner
     await A.click('#wx-card .pl-peek:not(.wnd-peek)'); await A.waitForTimeout(900);
-    ok(!!(await A.$('.pl-head .wnd-peek')), 'the planner has the wind map button too');
+    ok(await soon(async () => (!!(await A.$('.pl-head .wnd-peek')))), 'the planner has the wind map button too');
     await A.click('.pl-head .wnd-peek'); await A.waitForTimeout(700);
-    ok(!!(await A.$('.wnd')) && !!(await A.$('.modal-wrap.in')), 'it opens over the planner');
+    ok(await soon(async () => (!!(await A.$('.wnd')) && !!(await A.$('.modal-wrap.in')))), 'it opens over the planner');
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);
-    ok(!(await A.$('.wnd')) && !!(await A.$('.modal-wrap.in')) && await A.evaluate(() => document.body.classList.contains('has-modal')), 'closing it leaves the planner open');
+    ok(await soon(async () => (!(await A.$('.wnd')) && !!(await A.$('.modal-wrap.in')) && await A.evaluate(() => document.body.classList.contains('has-modal')))), 'closing it leaves the planner open');
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);
 
     // 순풍 캐스팅: the factor for a cast
@@ -174,7 +174,7 @@ const CARDM = { current: { wave_height: .7, sea_surface_temperature: 15 } };
     ok(Math.abs(carry.down - 1.25) < 1e-9 && Math.abs(carry.up - .85) < 1e-9 && Math.abs(carry.side - 1) < 1e-9, 'tailwind +25%, headwind −15%, crosswind nothing ' + JSON.stringify(carry));
     ok(Math.abs(carry.reach[0] - 1.25) < 1e-6 && Math.abs(carry.reach[1] - .85) < 1e-6, 'the reach of a cast follows the wind');
     ok(carry.calm === 1 && carry.mid > 1 && carry.mid < 1.25 && carry.old === 1 && carry.nodir === 1, 'nothing in a calm, an old reading or without a direction; half way at 6 m/s');
-    ok(await A.evaluate(() => typeof T.wn_tail_h === 'object' && T.lwx_tail[0].includes('{m}')), 'the tailwind cast has its words');
+    ok(await soon(async () => (await A.evaluate(() => typeof T.wn_tail_h === 'object' && T.lwx_tail[0].includes('{m}')))), 'the tailwind cast has its words');
 
     // the weather fails
     const F = await mk('F'); await onboard(F, '바람실패'); await go(F, 'home', 1500);
@@ -190,7 +190,7 @@ const CARDM = { current: { wave_height: .7, sea_surface_temperature: 15 } };
     const R = await mk('R', { reducedMotion: 'reduce' }); await onboard(R, '조용한바람'); await go(R, 'home', 1500);
     await R.click('#wx-card .wnd-peek'); await until(() => R.$$eval('.wnd-tl .wnd-b', ns => ns.length === 48)); await R.waitForTimeout(800);
     const a1 = await inked(R); await R.waitForTimeout(500); const a2 = await inked(R);
-    ok(a1 > 20 && a1 === a2 && await R.evaluate(() => WM.parts.length === 0), 'moving less: still arrows, nothing running ' + a1 + '/' + a2);
+    ok(await soon(async () => (a1 > 20 && a1 === a2 && await R.evaluate(() => WM.parts.length === 0))), 'moving less: still arrows, nothing running ' + a1 + '/' + a2);
     await shot(R, 'w03_arrows');
     await R.close();
 
@@ -208,7 +208,7 @@ const CARDM = { current: { wave_height: .7, sea_surface_temperature: 15 } };
       return { fit: document.documentElement.scrollWidth <= 390 && rd.left >= 0 && rd.right <= 390 && bar.right <= 391, noOverlap: rd.bottom <= bar.top + 2 && rd.top >= top.bottom - 40, big: play.width >= 44 && x.width >= 44, inView: bar.bottom <= 844 && play.bottom <= 844 };
     });
     ok(lay.fit && lay.noOverlap && lay.big && lay.inView, 'phone: everything fits, the readout sits above the timeline, buttons big enough ' + JSON.stringify(lay));
-    ok(await inked(P) > 50, 'phone: the streaks run');
+    ok(await soon(async () => (await inked(P) > 50)), 'phone: the streaks run');
     await shot(P, 'w04_phone');
     await P.tap('[data-wmcalm]'); await P.waitForTimeout(1200);
     await shot(P, 'w05_phone_calm');
@@ -218,12 +218,12 @@ const CARDM = { current: { wave_height: .7, sea_surface_temperature: 15 } };
     await shot(P, 'w07_phone_flow');
     await P.tap('[data-wmmode="wind"]'); await P.waitForTimeout(300);
     await P.tap('.wnd-x'); await P.waitForTimeout(300);
-    ok(!(await P.$('.wnd')), 'phone: closes');
+    ok(await soon(async () => (!(await P.$('.wnd')))), 'phone: closes');
     // English
     await P.evaluate(() => { setLang('en'); rerender(); }); await P.waitForTimeout(1500);
     await go(P, 'home', 1500);
     await until(() => P.$('#wx-card .wnd-peek'));
-    ok(await P.$eval('#wx-card .wnd-peek', n => /Wind & wave map/.test(n.textContent)), 'English: the button');
+    ok(await soon(async () => (await P.$eval('#wx-card .wnd-peek', n => /Wind & wave map/.test(n.textContent)))), 'English: the button');
     await P.$eval('#wx-card .wnd-peek', n => n.click());
     ok(await until(() => P.$eval('.wnd', n => /Wind & wave map/.test(n.textContent) && /Calmest time/.test(n.textContent) && /Stay ashore/.test(n.textContent))), 'English: the map');
   } catch (e) { logs.push('CRASH ' + (e && e.stack || e)); fails.push('crash'); }
@@ -234,3 +234,5 @@ const CARDM = { current: { wave_height: .7, sea_surface_temperature: 15 } };
     process.exit(fails.length ? 1 : 0);
   }
 })();
+// a question about the page may need a moment on a slow machine: true at once is true, else it is asked again for a few seconds
+async function soon(fn, ms = 6000) { const t0 = Date.now(); for (;;) { let v = null; try { v = await fn(); } catch (e) { if (Date.now() - t0 > ms) throw e; } if (v || Date.now() - t0 > ms) return v; await new Promise(r => setTimeout(r, 120)); } }

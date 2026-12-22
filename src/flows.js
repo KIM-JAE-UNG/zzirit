@@ -1194,7 +1194,7 @@ function openShareCard(blob, name, text, opt) {
 }
 
 /* ===== What's new: shown once after a big update (website only; needs the matching server update) ===== */
-const WHATS_NEW = '2026-12-22b', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
+const WHATS_NEW = '2026-12-23c', WN_TS = Date.parse('2026-11-07T03:00:00Z'); // people who joined after this have nothing to catch up on
 const BOOT_AT = Date.now();
 /* what each update brought, newest last; people see what came after the last one they saw (at most 6 lines) */
 const WN_ITEMS = [
@@ -1228,7 +1228,10 @@ const WN_ITEMS = [
   ['2026-12-06a', 'target', 'wn_qz'], ['2026-12-06a', 'sparkle', 'wn_adwx'],
   ['2026-12-07a', 'knot', 'wn_kn'], ['2026-12-07a', 'sparkle', 'wn_knad'],
   ['2026-12-22a', 'bolt', 'wn_game'], ['2026-12-22a', 'camera', 'wn_card'], ['2026-12-22a', 'swords', 'wn_gduel'], ['2026-12-22a', 'moon', 'wn_neon'],
-  ['2026-12-22b', 'camera', 'wn_photo'], ['2026-12-22b', 'fish', 'wn_fam']
+  ['2026-12-22b', 'camera', 'wn_photo'], ['2026-12-22b', 'fish', 'wn_fam'],
+  ['2026-12-23a', 'map', 'wn_sea'], ['2026-12-23a', 'chat', 'wn_talk'],
+  ['2026-12-23b', 'bolt', 'wn_float'], ['2026-12-23b', 'fish', 'wn_whale'],
+  ['2026-12-23c', 'swords', 'wn_clash'], ['2026-12-23c', 'send', 'wn_dayround']
 ];
 // updates that changed so much that nothing older is told next to them
 const WN_ALONE = new Set(['2026-12-22a']);
@@ -1236,7 +1239,7 @@ const WN_ALONE = new Set(['2026-12-22a']);
 const WN_NEED = { wn_tf: 'TF', wn_club: 'TF', wn_trip: 'TP', wn_duel: 'DL', wn_brawl: 'BW' };
 const wnOff = () => { const o = { TF: typeof TF !== 'undefined' && TF.off, TP: typeof TP !== 'undefined' && TP.off, DL: typeof DL !== 'undefined' && DL.off, BW: typeof BW !== 'undefined' && BW.off }; return Object.keys(WN_NEED).filter(k => o[WN_NEED[k]]); };
 // the new look already says the fish were redrawn
-const WN_PART = { wn_fish: 'wn_look', wn_card: 'wn_photo' };
+const WN_PART = { wn_fish: 'wn_look', wn_card: 'wn_photo', wn_neon: 'wn_sea', wn_talk: 'wn_game', wn_clash: 'wn_float', wn_dayround: 'wn_whale' };
 function maybeWhatsNew(tries = 0) {
   if (window.APP_RT !== 'web' || tries > 6) return;
   const held = (lsGet('wnHold', []) || []).filter(k => WN_NEED[k]);

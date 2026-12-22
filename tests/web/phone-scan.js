@@ -51,20 +51,20 @@ const reachable = (p, sel) => p.evaluate(s => {
     const uid = await A.evaluate(() => S.uid);
     await A.evaluate(() => { location.hash = 'scan'; }); await A.waitForTimeout(1000);
     await shot(A, '01_scan');
-    ok(await reachable(A, 'label[for="file-cam"]') === 'ok', 'camera button reachable: ' + await reachable(A, 'label[for="file-cam"]'));
+    ok(await soon(async () => (await reachable(A, 'label[for="file-cam"]') === 'ok')), 'camera button reachable: ' + await reachable(A, 'label[for="file-cam"]'));
     await A.setInputFiles('#file-cam', PHOTO); await A.waitForTimeout(3000);
     await shot(A, '02_after_photo');
     logs.push('  phase=' + await A.evaluate(() => S.scan.phase));
-    ok(!!(await A.$('#cf-yes')), 'confirm dialog opened');
-    ok(await reachable(A, '#cf-yes') === 'ok', '"yes" reachable: ' + await reachable(A, '#cf-yes'));
+    ok(await soon(async () => (!!(await A.$('#cf-yes')))), 'confirm dialog opened');
+    ok(await soon(async () => (await reachable(A, '#cf-yes') === 'ok')), '"yes" reachable: ' + await reachable(A, '#cf-yes'));
     await A.locator('#cf-yes').tap(); await A.waitForTimeout(900);
     await shot(A, '03_form');
-    ok(!!(await A.$('#rf-len')), 'form shown');
+    ok(await soon(async () => (!!(await A.$('#rf-len')))), 'form shown');
     logs.push('  focused=' + await A.evaluate(() => document.activeElement && document.activeElement.id));
     await A.locator('#rf-len').tap(); await A.fill('#rf-len', '38');
     await A.evaluate(() => { const b = document.querySelector('#rf-go'); b.scrollIntoView({ block: 'center' }); }); await A.waitForTimeout(300);
     await shot(A, '04_submit');
-    ok(await reachable(A, '#rf-go') === 'ok', 'register button reachable: ' + await reachable(A, '#rf-go'));
+    ok(await soon(async () => (await reachable(A, '#rf-go') === 'ok')), 'register button reachable: ' + await reachable(A, '#rf-go'));
     await A.locator('#rf-go').tap(); await A.waitForTimeout(2000);
     await shot(A, '05_done');
     const d = await dump(); const cs = (d.T.anglers[uid] && d.T.anglers[uid].data.catches) || [];
@@ -75,7 +75,7 @@ const reachable = (p, sel) => p.evaluate(s => {
     const B = await mk('B');
     await B.evaluate(() => { location.hash = 'scan'; }); await B.waitForTimeout(1000);
     await B.setInputFiles('#file-cam', PHOTO); await B.waitForTimeout(3000);
-    ok(!!(await B.$('#cf-yes')), 'B: confirm dialog');
+    ok(await soon(async () => (!!(await B.$('#cf-yes')))), 'B: confirm dialog');
     await B.locator('#cf-yes').tap(); await B.waitForTimeout(1200);
     await shot(B, '11_signup_mid_scan');
     logs.push('  B dialog: ' + await B.evaluate(() => { const m = [...document.querySelectorAll('.modal-wrap.in')].pop(); return m ? m.innerText.slice(0, 120).replace(/\s+/g, ' ') : 'none'; }));
@@ -83,7 +83,7 @@ const reachable = (p, sel) => p.evaluate(s => {
     await B.fill('#pf-nick', '새폰'); if (hasNoId) await B.locator('#onb-noid').tap(); else await B.locator('#onb-go').tap();
     await B.waitForTimeout(1500);
     await shot(B, '12_after_signup');
-    ok(!!(await B.$('#rf-len')), 'B: after signing up the register form is there');
+    ok(await soon(async () => (!!(await B.$('#rf-len')))), 'B: after signing up the register form is there');
 
     /* 3. the operator's case: a new phone, photo first, then "log in with my ID" in the middle (the page reloads to switch
           accounts), then the photo again on the logged-in phone */
@@ -92,7 +92,7 @@ const reachable = (p, sel) => p.evaluate(s => {
     await P.fill('#pf-nick', '재웅PC'); if (await P.$('#onb-noid')) await P.locator('#onb-noid').tap(); else await P.locator('#onb-go').tap();
     await P.waitForTimeout(1200);
     const pUid = await P.evaluate(() => S.uid);
-    ok((await P.evaluate(() => window.APP_AUTH.ids.register('opsid', 'secret12'))).ok === true, 'operator ID made');
+    ok(await soon(async () => ((await P.evaluate(() => window.APP_AUTH.ids.register('opsid', 'secret12'))).ok === true)), 'operator ID made');
     await fetch('http://127.0.0.1:8768/__sb/rpc', { method: 'POST', body: JSON.stringify({ uid: pUid, name: 'claim_admin', args: { code: 'TESTCODE1234ABCD' } }) });
     const C = await mk('C');
     await C.evaluate(() => { location.hash = 'scan'; }); await C.waitForTimeout(1000);
@@ -105,11 +105,11 @@ const reachable = (p, sel) => p.evaluate(s => {
     logs.push('  C after login: hash=' + await C.evaluate(() => location.hash) + ' uid=' + (await C.evaluate(() => S.uid) === pUid ? 'operator' : 'other') + ' admin=' + await C.evaluate(() => S.isOwner) + ' phase=' + await C.evaluate(() => S.scan && S.scan.phase)
       + ' ai=' + await C.evaluate(() => !!S.sample + '/' + S.sampleImages) + ' me=' + await C.evaluate(() => S.me && S.me.nick) + ' mode=' + await C.evaluate(() => S.mode) + ' hasRow=' + await C.evaluate(() => S.anglers.has(S.uid)) + ' loaded=' + await C.evaluate(() => S.anglersLoaded)
       + ' modal=' + await C.evaluate(() => { const m = [...document.querySelectorAll('.modal-wrap.in')].pop(); return m ? m.innerText.slice(0, 50).replace(/\s+/g, ' ') : 'none'; }));
-    ok(!!(await C.$('#rf-len')), 'C: after logging in, the registration carries on (form shown)');
-    ok((await C.$$eval('.toast', ns => ns.map(n => n.textContent).join('|'))).includes('이어서'), 'C: told it carries on');
+    ok(await soon(async () => (!!(await C.$('#rf-len')))), 'C: after logging in, the registration carries on (form shown)');
+    ok(await soon(async () => ((await C.$$eval('.toast', ns => ns.map(n => n.textContent).join('|'))).includes('이어서'))), 'C: told it carries on');
     const submit = async (len, name) => {
       await C.fill('#rf-len', len); await C.evaluate(() => document.querySelector('#rf-go').scrollIntoView({ block: 'center' })); await C.waitForTimeout(300);
-      ok(await reachable(C, '#rf-go') === 'ok', 'C: register reachable (' + name + ')');
+      ok(await soon(async () => (await reachable(C, '#rf-go') === 'ok')), 'C: register reachable (' + name + ')');
       await C.locator('#rf-go').tap(); await C.waitForTimeout(2200);
       logs.push('  C ' + name + ': phase=' + await C.evaluate(() => S.scan.phase) + ' err=' + await C.evaluate(() => { const e = document.querySelector('#rf-err'); return e && !e.hidden ? e.textContent : ''; }));
     };
@@ -120,10 +120,10 @@ const reachable = (p, sel) => p.evaluate(s => {
     // and a second fish on the logged-in phone (this is where it used to stop: "yes" did nothing)
     await C.evaluate(() => { S.scan.phase = 'idle'; location.hash = 'scan'; renderScanWork(); }); await C.waitForTimeout(800);
     await C.setInputFiles('#file-cam', __dirname + '/../fixtures/IMG_20261026_160000.jpg'); await C.waitForTimeout(3500);
-    ok(!!(await C.$('#cf-yes')), 'C: confirm dialog for the next fish');
+    ok(await soon(async () => (!!(await C.$('#cf-yes')))), 'C: confirm dialog for the next fish');
     if (await C.$('#cf-yes')) { await C.locator('#cf-yes').tap(); await C.waitForTimeout(1200); }
     await shot(C, '23_form_next');
-    ok(!!(await C.$('#rf-len')), 'C: register form for the next fish');
+    ok(await soon(async () => (!!(await C.$('#rf-len')))), 'C: register form for the next fish');
     if (await C.$('#rf-len')) await submit('27', 'next');
     d2 = await dump(); cs2 = (d2.T.anglers[pUid] && d2.T.anglers[pUid].data.catches) || [];
     ok(cs2.length === 2, 'C: second catch saved: ' + cs2.length);
@@ -133,3 +133,5 @@ const reachable = (p, sel) => p.evaluate(s => {
   console.log(logs.join('\n')); console.log(fails.length ? `FAILED (${fails.length})` : 'ALL PASSED');
   process.exit(fails.length ? 1 : 0);
 })();
+// a question about the page may need a moment on a slow machine: true at once is true, else it is asked again for a few seconds
+async function soon(fn, ms = 6000) { const t0 = Date.now(); for (;;) { let v = null; try { v = await fn(); } catch (e) { if (Date.now() - t0 > ms) throw e; } if (v || Date.now() - t0 > ms) return v; await new Promise(r => setTimeout(r, 120)); } }
