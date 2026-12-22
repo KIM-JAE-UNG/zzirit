@@ -60,6 +60,7 @@ VIEWS.home = {
     <div class="page home">
       ${noticeBarHTML()}
       ${FL.inc.length ?`<a class="fr-banner" href="#friends">${icon('users')}<span>${t('fr_home_banner', { n: FL.inc.length })}</span><span class="fr-banner-who">${FL.inc.slice(0, 3).map(r => avatar(r.a, 26)).join('')}</span><b>${t('fr_home_banner_cta')}</b></a>` : ''}
+      ${gameCardHTML()}
       <section class="hero">
         <div class="hero-main">
           <p class="eyebrow">${fmtDate(now.getTime(), { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' })} · ${t('lunar_day', { d: ti.Lr.day })}</p>
@@ -165,6 +166,7 @@ VIEWS.home = {
     </div>`;
     hydratePhotos(el);
     wxHydrate(el);
+    plDraw(el);
   }
 };
 /* Catch photos in lists load when they come near the screen (the drawn fish shows until then) */
@@ -311,9 +313,11 @@ function renderScanWork() {
       <p class="lede">${t(c.st === 'ok' ? 'done_sub' : 'done_review_sub', { name: esc(nameOf(c.sp)), len: lenFmt(c.len) })}</p>
       <div class="done-score"><span class="num">+${fmtN(c.sc || 0)}</span><span>pt</span>${statusChip(c.st, c.tr)}${c.st === 'ok' ? `<span class="lv-chip">+${fmtN(sc.xpGain || 0)} XP</span>` : `<span class="lv-chip lv-wait">${t('xp_after_review')}</span>`}</div>
       ${sc.lvUp ? `<div class="lvup">${icon('star')}<div><b>${t('lv_up', { n: sc.lvUp })}</b>${sc.unlocks && sc.unlocks.length ? `<p class="small">${t('unlock_line', { name: esc(sc.unlocks.map(id => dict(SHOPI[id].n)).slice(0, 4).join(', ')) })}</p>` : ''}</div><a class="btn btn-light btn-sm" href="#sea">${t('go_decorate')}</a></div>` : ''}
+      ${gameGotHTML(c)}
       ${trustHTML(sc.trust)}
       <div class="actions"><button class="btn btn-primary" data-act="scan-reset">${icon('camera')}${t('scan_another')}</button><button class="btn btn-line" data-share="${esc(myId())}|${esc(c.id)}">${icon('share')}${t('share_btn')}</button>${sp ? `<button class="btn btn-line" data-gycatch="${esc(myId())}|${esc(c.id)}">${icon('fish')}${t('gy_btn')}</button>` : ''}<a class="btn btn-line" href="#rank">${icon('trophy')}${t('see_rank')}</a><a class="btn btn-line" href="#sea">${icon('sea')}${t('go_my_sea')}</a></div>
     </div>`;
+    plDraw(box);
   }
 }
 function trustHTML(tr) {
@@ -872,7 +876,7 @@ VIEWS.sea = {
     const ch = S.me && S.me.char ? S.me.char : CH.DEF;
     sc.setState({ theme, decor, fx: inc.filter(x => SHOPI[x].k === 'fx'), fish: it.k === 'flair' ? [] : [{ key: 'a', sp: 'madai', len: 45 }], char: Object.assign({}, ch, id === 'pr_gold' ? { rd: 'gold' } : {}), rod: id === 'pr_gold' ? 'gold' : ch.rd, hideChar: it.k === 'flair' });
     sc.t = 2.2; sc.frame(16, true);
-    if (it.k === 'flair') { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, c.width, c.height); x.font = '700 34px "Chakra Petch", sans-serif'; x.textAlign = 'center'; x.fillStyle = id === 'fl_gold' ? '#ffd54a' : '#fff'; x.fillText(APP_NAME[1], c.width / 2, c.height / 2 + 12); x.strokeStyle = id === 'fl_gold' ? '#ffd54a' : '#3fb6d8'; x.lineWidth = 6; x.beginPath(); x.arc(c.width / 2, c.height / 2, 54, 0, Math.PI * 2); x.stroke(); }
+    if (it.k === 'flair') { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, c.width, c.height); x.font = '700 34px "Chakra Petch", sans-serif'; x.textAlign = 'center'; x.fillStyle = id === 'fl_gold' ? '#fff04a' : '#fff'; x.fillText(APP_NAME[1], c.width / 2, c.height / 2 + 12); x.strokeStyle = id === 'fl_gold' ? '#fff04a' : '#3fb6d8'; x.lineWidth = 6; x.beginPath(); x.arc(c.width / 2, c.height / 2, 54, 0, Math.PI * 2); x.stroke(); }
     sc.stop(); if (sc._ro) sc._ro.disconnect();
     const url = c.toDataURL('image/jpeg', .82); c.remove(); FD._it[key] = url; return url;
   },

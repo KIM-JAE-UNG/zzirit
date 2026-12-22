@@ -24,12 +24,13 @@ WEB = {
     'supabase_js': 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js',
 }
 
-APP_JS = ['i18n.js', 'i18n-more.js', 'i18n-live.js', 'i18n-game.js', 'fishdb.js', 'fishdraw.js', 'scene.js', 'geo.js', 'map.js', 'core.js', 'flows.js', 'views.js', 'lures.js', 'char.js', 'community.js', 'news.js', 'points.js', 'notify.js', 'weather.js', 'badges.js', 'stats.js', 'contest.js', 'push.js', 'chat.js', 'shop.js', 'livemap.js', 'angler.js', 'live.js', 'livewx.js', 'emote.js', 'daily.js', 'sets.js', 'raid.js', 'raidcrowd.js', 'raidrec.js', 'turf.js', 'planner.js', 'windmap.js', 'trip.js', 'duel.js', 'brawl.js', 'advisor.js', 'recap.js', 'journey.js', 'aquarium.js', 'quiz.js', 'knot.js', 'gyotaku.js', 'measure.js',
-          # the game: 3D tools, fish, creatures of the deep, rules, sums, the sea, pictures, sound, the screen, the first page
-          'gl.js', 'fish3d.js', 'deepfish.js', 'deep.js', 'deepmeta.js', 'deepgl.js', 'deep2d.js', 'deepart.js', 'deepsnd.js', 'deepui.js', 'play.js',
+APP_JS = ['i18n.js', 'i18n-more.js', 'i18n-live.js', 'i18n-app.js', 'i18n-rush.js', 'i18n-zz.js', 'fishdb.js', 'fishdraw.js', 'scene.js', 'geo.js', 'map.js', 'core.js', 'flows.js', 'views.js', 'lures.js', 'char.js', 'community.js', 'news.js', 'points.js', 'notify.js', 'weather.js', 'badges.js', 'stats.js', 'contest.js', 'push.js', 'chat.js', 'shop.js', 'livemap.js', 'angler.js', 'live.js', 'livewx.js', 'emote.js', 'daily.js', 'sets.js', 'raid.js', 'raidcrowd.js', 'raidrec.js', 'turf.js', 'planner.js', 'windmap.js', 'trip.js', 'duel.js', 'brawl.js', 'advisor.js', 'recap.js', 'journey.js', 'aquarium.js', 'quiz.js', 'knot.js', 'gyotaku.js', 'measure.js',
+          # the game: 3D tools, fish, bodies, the city, the stage, rules, numbers, looks, sound, screens, and the first page
+          'gl.js', 'fish3d.js', 'deepfish.js', 'toon.js', 'city.js', 'rushgl.js', 'rush.js', 'rushkits.js', 'rushboss.js', 'zzdata.js', 'zzgrow.js', 'heroes.js', 'forms.js', 'rushview.js', 'bossview.js', 'rival.js', 'rushsnd.js', 'zzkit.js', 'zzhud.js', 'zztabs.js', 'zzscene.js', 'zzmode.js', 'zzmain.js', 'play.js',
           'net.js', 'boot.js']
-TEXT_JS = 4  # how many of them are texts
-CSS = ['styles.css', 'styles-v2.css', 'styles-game.css']
+TEXT_JS = 6  # how many of them are texts
+GAME_CSS = ['styles-rush.css', 'styles-zz.css']  # lives in the game's own shadow tree (play.js)
+CSS = ['styles.css', 'styles-v3.css']
 
 
 def read(name):
@@ -48,7 +49,7 @@ LEAFLET_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4
 LOGO = {'__LOGO_MARK__': ('logo-mark.webp', 'image/webp'), '__LOGO_FULL__': ('logo-full.webp', 'image/webp')}
 
 
-I18N_WEB = ['i18n.js', 'i18n-more.js', 'web-texts.js', 'i18n-live.js', 'i18n-game.js']
+I18N_WEB = ['i18n.js', 'i18n-more.js', 'web-texts.js', 'i18n-live.js', 'i18n-app.js', 'i18n-rush.js', 'i18n-zz.js']
 LANGS = ['ko', 'en', 'ja', 'zh']
 
 
@@ -87,6 +88,7 @@ def build(target):
         files = ['rt-supabase.js', '__TEXTS__'] + APP_JS[TEXT_JS:]
         texts, packs = split_texts()
     js = '\n'.join(texts if f == '__TEXTS__' else read(f) for f in files)
+    js = 'const ZZ_CSS = ' + json.dumps('\n'.join(read(f) for f in GAME_CSS), ensure_ascii=False).replace('</', '<\\/') + ';\n' + js
     qr = read('qr.txt').strip().split('|', 1)[1]
     js = js.replace('__QR_PATH__', qr)
     html = read('index.src.html')

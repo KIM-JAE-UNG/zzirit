@@ -270,9 +270,6 @@ document.addEventListener('paste', e => {
   if (viewOf(S.route) !== 'scan' || !S.scan || S.scan.phase !== 'idle') return;
   const f = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type)); if (f) startScan(f);
 });
-/* the plumb line at the right edge: one screen down is ten metres */
-{ let raf = 0, off = 0; const go = () => { raf = 0; const p = $('.plumb'); if (!p) return; const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight; if (y < 60 || max < 200) { p.classList.remove('on'); return; } p.style.setProperty('--y', `${(70 + (innerHeight - 180) * Math.min(1, y / max)).toFixed(0)}px`); p.lastElementChild.textContent = Math.round(y / innerHeight * 10) + ' m'; p.classList.add('on'); clearTimeout(off); off = setTimeout(() => p.classList.remove('on'), 1100); };
-  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(go); }, { passive: true }); }
 window.addEventListener('hashchange', onHash);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.route === 'sea' && S.scene) S.scene.frame(0, true); });
 
