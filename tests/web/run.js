@@ -11,6 +11,8 @@ let photoN = 0;
 const logs = []; const fails = [];
 const ok = (c, m) => { logs.push((c ? '✓ ' : '✗ ') + m); if (!c) fails.push(m); };
 const until = async (fn, ms = 5000, step = 100) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await fn(); if (v) return v; await new Promise(r => setTimeout(r, step)); } return null; };
+// after a click that reloads the page: until it is really there again (a busy machine takes longer), then a breath
+const sure = async (p, fn, arg, ms = 14000) => { const r = await until(() => p.evaluate(fn, arg).catch(() => false), ms); await new Promise(q => setTimeout(q, 300)); return r; };
 let AIMODE = 'fish';
 const AI_FISH = { fish_visible: true, candidates: [{ id: 'kurodai', p: .81 }, { id: 'mejina', p: .1 }], other_en: '', other_sci: '', length_cm: 41, screening: { real_photo: .94, screenshot: 0, ai_generated: .02, stock_or_web: .03, market_or_aquarium: .03, edited: .04 }, verdict: 'pass', reasons: ['실제 촬영 사진'], features: '검은 배지느러미' };
 // Open-Meteo: calm weather near Busan (times in the area's local time, like the real service)
@@ -262,7 +264,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await G.fill('#idl-name', 'busan_ann'); await G.fill('#idl-pass', 'wrong1'); await G.click('#idl-go'); await G.waitForTimeout(800);
   ok(await G.$eval('#idl-err', n => !n.hidden && n.textContent.length > 3), 'wrong password refused');
   await shot(G, 'i02_login');
-  await G.fill('#idl-pass', 'pw1234'); await G.click('#idl-go'); await G.waitForTimeout(3500);
+  await G.fill('#idl-pass', 'pw1234'); await G.click('#idl-go'); await G.waitForTimeout(1500); await sure(G, id => S.ready && S.uid === id, aId);
   ok(await G.evaluate(id => S.uid === id, aId), 'new device signed in with the ID uses A account');
 
   /* ---------- device link: A makes a code, D redeems ---------- */
@@ -277,7 +279,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await D.goto(BASE + '#link=' + code); await D.waitForTimeout(1800);
   ok(!!(await D.$('#lk-code')), 'link prompt opens from QR url');
   await shot(D, 'l02_phone_prompt');
-  await D.click('#lk-go'); await D.waitForTimeout(3500);
+  await D.click('#lk-go'); await D.waitForTimeout(1500); await sure(D, id => S.ready && S.uid === id && S.me && (S.me.catches || []).length === 3, aId);
   ok(await D.evaluate(id => S.uid === id, aId), 'phone now uses A account');
   ok(await D.evaluate(() => (S.me && S.me.catches || []).length) === 3, 'phone sees A catches');
   await go(D, 'home', 1200); await shot(D, 'm01_home', true);
@@ -305,7 +307,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   ok((await A.$$('.news-card .news-item')).length > 0, 'world news shows headlines');
   await shot(A, 'n01_news');
   // admin view
-  await go(A, 'claim', 600); await A.fill('#cl-code', 'testcode1234abcd'); await A.click('#cl-go'); await A.waitForTimeout(2800);
+  await go(A, 'claim', 600); await A.fill('#cl-code', 'testcode1234abcd'); await A.click('#cl-go'); await A.waitForTimeout(1500); await sure(A, () => S.ready && S.isOwner);
   await go(A, 'admin', 1200); await shot(A, 'x01_admin', true);
   ok(await A.$$eval('.ad-reports li', ns => ns.length) >= 1, 'admin sees reported post');
   ok(await A.$$eval('.admin .catch-card', ns => ns.length) >= 1, 'admin sees the catch the reviewer put on hold');
@@ -448,7 +450,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   /* ---------- 2026-10-29: sign-up / login dialog, account card, lost sessions, operator help, fishing points ---------- */
   // first visit: the sign-up dialog opens by itself
   const N = await mk('N', { welcome: true });
-  await N.waitForTimeout(3800);
+  await sure(N, () => !!document.querySelector('.auth #au-id'));
   ok(!!(await N.$('.auth #au-id')) && !!(await N.$('.auth [data-atab="login"]')), 'first visit shows sign-up (with ID) and a login tab');
   await shot(N, 'r01_signup');
   const nId = await N.evaluate(() => S.uid);
@@ -477,11 +479,11 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await N2.click('#id-card [data-id="login"]'); await N2.waitForTimeout(500);
   ok(await N2.$eval('.auth [data-atab="login"]', n => n.getAttribute('aria-pressed') === 'true'), 'login tab opens from settings');
   ok(await N2.$eval('.auth [data-pane="login"] .note', n => /1/.test(n.textContent)).catch(() => false), 'login says this device\'s catch will join the account');
-  await N2.fill('#idl-name', 'new_member'); await N2.fill('#idl-pass', 'pw1234'); await N2.click('#idl-go'); await N2.waitForTimeout(3800);
+  await N2.fill('#idl-name', 'new_member'); await N2.fill('#idl-pass', 'pw1234'); await N2.click('#idl-go'); await N2.waitForTimeout(1500); await sure(N2, id => S.ready && S.uid === id, nId); await until(async () => (await dump()).T.anglers[nId].data.catches.some(c => c.id === 'n2c1'), 8000);
   ok(await N2.evaluate(id => S.uid === id, nId), 'logged in: the same account as the first device');
   d = await dump(); ok(d.T.anglers[nId].data.catches.some(c => c.id === 'n2c1'), 'the other device\'s catch joined the account');
   // a dropped sign-in (a server hiccup during a token refresh) comes back instead of a new empty account
-  await N.evaluate(() => { localStorage.removeItem('eosin.auth'); }); await N.reload(); await N.waitForTimeout(3200);
+  await N.evaluate(() => { localStorage.removeItem('eosin.auth'); }); await N.reload(); await N.waitForTimeout(1000); await sure(N, id => S.ready && S.uid === id && !!S.me && S.me.nick === '새회원', nId);
   ok(await N.evaluate(id => S.uid === id && !!S.me && S.me.nick === '새회원', nId), 'a dropped session is restored from the saved copy');
   // logging out: a button next to the name (and on the account card); afterwards the login dialog is waiting
   await go(N, 'prefs', 1200);
@@ -491,11 +493,11 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await closeModals(N);
   await N.click('#me-out'); await N.waitForTimeout(500);
   await shot(N, 'r02b_logout');
-  await N.click('#lo-go'); await N.waitForTimeout(5200);
+  await N.click('#lo-go'); await N.waitForTimeout(2500); await sure(N, () => { const n = document.querySelector('.auth [data-atab="login"]'); return !!n && n.getAttribute('aria-pressed') === 'true'; });
   ok(await N.evaluate(id => S.uid !== id && !(S.me && S.me.nick), nId), 'logout starts fresh (the saved copy is not reused)');
   ok(await N.$eval('.auth [data-atab="login"]', n => n.getAttribute('aria-pressed') === 'true').catch(() => false), 'after logging out the login dialog is waiting ' + await N.evaluate(() => JSON.stringify([S.route, document.querySelectorAll('.auth').length, [...document.querySelectorAll('.auth [data-atab]')].map(n => n.dataset.atab + n.getAttribute('aria-pressed')), localStorage.getItem('eosin.authTab')])));
   ok(await N.$eval('#me-out', n => n.hidden), 'no log-out button while signed out');
-  await N.fill('#idl-name', 'new_member'); await N.fill('#idl-pass', 'pw1234'); await N.click('#idl-go'); await N.waitForTimeout(3800);
+  await N.fill('#idl-name', 'new_member'); await N.fill('#idl-pass', 'pw1234'); await N.click('#idl-go'); await N.waitForTimeout(1500); await sure(N, id => S.ready && S.uid === id && !!S.me && S.me.nick === '새회원', nId);
   ok(await N.evaluate(id => S.uid === id && !!S.me && S.me.nick === '새회원', nId), 'logging back in with the ID brings the same account');
   // without an ID there would be no way back: stopped, with a way to make one
   ok(await B.$eval('#me-out', n => n.hidden), 'no log-out button for someone without an ID');
@@ -515,7 +517,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await closeModals(A);
   const R = await mk('R'); await R.evaluate(() => lsSet('wn', WHATS_NEW));
   await R.goto(BASE + '#link=' + rcode); await R.waitForTimeout(1800);
-  await R.click('#lk-go'); await R.waitForTimeout(3800);
+  await R.click('#lk-go'); await R.waitForTimeout(1500); await sure(R, id => S.ready && S.uid === id, nId);
   ok(await R.evaluate(id => S.uid === id, nId), 'the recovery code brought someone back to their account');
   // before the server update: a clear note instead of the old misleading "operator account" message
   await fetch('http://127.0.0.1:8768/__sb/feature?del=0');
@@ -527,7 +529,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   const tz = await toasts(A); ok(tz.some(x => /서버 업데이트/.test(x)) && !tz.some(x => /운영자 계정은 삭제할 수 없어요/.test(x)), 'a missing server function is explained as such');
   await fetch('http://127.0.0.1:8768/__sb/feature?del=1');
   // after the update: another operator account can be deleted (the one in use can't)
-  await go(W, 'claim', 600); await W.fill('#cl-code', 'testcode1234abcd'); await W.click('#cl-go'); await W.waitForTimeout(2600);
+  await go(W, 'claim', 600); await W.fill('#cl-code', 'testcode1234abcd'); await W.click('#cl-go'); await W.waitForTimeout(1500); await sure(W, () => S.ready && S.isOwner);
   const wId = await W.evaluate(() => S.uid);
   await A.evaluate(() => { S.adm.at = 0; S.adm.canDelete = undefined; }); await go(A, 'home', 400); await go(A, 'admin', 2000);
   ok(!!(await until(async () => { const x = await A.$(`[data-deluser="${wId}"]`); return x && !(await x.isDisabled()); }, 6000)), 'deleting is available after the update');
@@ -798,7 +800,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await R1c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.me', JSON.stringify(me)); } }, [oldMe([cOld, cNew])]);
   for (const [pat, fn] of [['https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE })], ['https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF })]]) await R1c.route(pat, fn);
   await R1c.route(/fonts\.(googleapis|gstatic)\.com|open-meteo|functions\/v1/, r => r.abort());
-  const R1 = await R1c.newPage(); await R1.goto(BASE + '#home'); await R1.waitForTimeout(4200);
+  const R1 = await R1c.newPage(); await R1.goto(BASE + '#home'); await sure(R1, () => S.ready); await R1.waitForTimeout(3400);
   const r1Id = await R1.evaluate(() => S.uid); d = await dump();
   ok(d.T.anglers[r1Id] && d.T.anglers[r1Id].data.nick === '옛기록' && d.T.anglers[r1Id].data.catches.map(c => c.id).join() === 'newcatch01', 'a profile kept only on the phone goes up, minus records from before the reset: ' + JSON.stringify(d.T.anglers[r1Id] && d.T.anglers[r1Id].data.catches.map(c => c.id)));
   ok(await R1.evaluate(() => localStorage.getItem('eosin.meOf')) === JSON.stringify(r1Id), 'the phone remembers which account its copy belongs to');
@@ -807,7 +809,7 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   await R2c.addInitScript(([me]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('eosin.welcomed', '1'); localStorage.setItem('eosin.rkMode', '"real"'); localStorage.setItem('eosin.me', JSON.stringify(me)); localStorage.setItem('eosin.meOf', JSON.stringify('00000000-dead-4000-8000-000000000001')); } }, [oldMe([cNew], { nick: '지워진계정' })]);
   for (const [pat, fn] of [['https://cdn.jsdelivr.net/npm/@supabase/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE })], ['https://cdnjs.cloudflare.com/**', r => r.fulfill({ contentType: 'text/javascript', body: LEAF })]]) await R2c.route(pat, fn);
   await R2c.route(/fonts\.(googleapis|gstatic)\.com|open-meteo|functions\/v1/, r => r.abort());
-  const R2 = await R2c.newPage(); await R2.goto(BASE + '#home'); await R2.waitForTimeout(4200);
+  const R2 = await R2c.newPage(); await R2.goto(BASE + '#home'); await sure(R2, () => S.ready); await R2.waitForTimeout(3400);
   const r2Id = await R2.evaluate(() => S.uid); d = await dump();
   ok(!d.T.anglers[r2Id] && await R2.evaluate(() => !S.me && !localStorage.getItem('eosin.me') && !!localStorage.getItem('eosin.meOld')), 'a copy of an account that is gone is set aside, not uploaded');
   await R1c.close(); await R2c.close();

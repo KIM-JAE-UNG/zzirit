@@ -190,7 +190,7 @@ async function until(fn, ms = 6000, step = 80) { const t0 = Date.now(); let v; w
     });
     await go(A, 'home', 1200);
     ok(await A.$eval('.rc-card', n => new RegExp(new Date().getFullYear() + ' 나의 낚시 결산').test(n.textContent) && /\d+마리/.test(n.textContent)).catch(() => false), 'home: the year-in-review card');
-    await A.click('.rc-card [data-rcopen]'); await A.waitForTimeout(1500);
+    await A.click('.rc-card [data-rcopen]'); await until(() => A.evaluate(() => !!RC.el && !!RC.d)); await A.waitForTimeout(900);
     const dd = await A.evaluate(() => RC.d);
     ok(dd.n === 4 && dd.big.len === 62 && dd.fav[0] === 'kurodai' && dd.fav[1] === 2, 'counts only this year and not the refused one: 4 fish, the biggest 62 cm, kurodai twice');
     const lst = await A.evaluate(async () => (await APP_AUTH.live.state()).dex);

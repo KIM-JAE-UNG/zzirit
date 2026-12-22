@@ -111,12 +111,12 @@ const ZZ = (() => {
     let hidT = 0; const onV = () => { if (slept) return; if (document.hidden) { hidT = Date.now(); hud.stick0(); save(true); ZSND.sleep(); } else { last = performance.now(); ZSND.wake(); if (hidT && Date.now() - hidT > 18e4 && !scene && cur && cur.kind === 'street') back2(Date.now() - hidT); hidT = 0; } }; document.addEventListener('visibilitychange', onV); const bye = () => save(true); addEventListener('pagehide', bye);
 
     /* ---------- the clock ---------- */
-    let raf = 0, slowN = 0, fpsT = 0, fpsN = 0; function frame(now) {
+    let half = 0, raf = 0, slowN = 0, fpsT = 0, fpsN = 0; function frame(now) {
       if (dead) return; raf = requestAnimationFrame(frame); let dt = Math.min(.1, (now - last) / 1000); last = now; if (dt <= 0) return; if (document.hidden) return;
       // too slow for this device? draw a little less fine
       if (!opt.keepQ) { fpsT += dt; fpsN++; if (fpsT > 2) { const f = fpsN / fpsT; fpsT = fpsN = 0; slowN = f < 44 ? slowN + 1 : 0; if (slowN >= 2 && R.q > 0) { R.q = R.q - 1; slowN = -1; } } }
       if (scene) { scene.frame(dt); top(dt); return; } if (!cur) return; const G = cur.G, V = cur.V, held = !!sheetEl && !sheetEl.o.live; if (held) { const s = V.frame(0, dt, 1); s.post.dark = .35; R.draw(s); top(dt); point(dt); return; }
-      hud.steer(dt); acc += dt; const t0 = G.t; let n = 0; while (acc >= STEP && n < 5) { G.h.px = G.h.x; G.h.py = G.h.y; for (const e of G.E) { e.px = e.x; e.py = e.y; } if (!hand || opt.bot) cur.bot.step(STEP); G.step(STEP); if (cur.step) cur.step(STEP); acc -= STEP; n++; } if (n === 5) acc = 0; const s = V.frame(G.t - t0, dt, acc / STEP); if (!scene) R.draw(s); if (scene) return; hud.tick(dt); top(dt);
+      hud.steer(dt); acc += dt; const t0 = G.t; let n = 0; while (acc >= STEP && n < 5) { G.h.px = G.h.x; G.h.py = G.h.y; for (const e of G.E) { e.px = e.x; e.py = e.y; } if (!hand || opt.bot) cur.bot.step(STEP); G.step(STEP); if (cur.step) cur.step(STEP); acc -= STEP; n++; } if (n === 5) acc = 0; const s = V.frame(G.t - t0, dt, acc / STEP); if (!scene && !(idle > 150 && !hand && (half ^= 1))) R.draw(s); /* nobody has touched it for a while: every second picture is enough, the phone stays cool */ if (scene) return; hud.tick(dt); top(dt);
       if (card) { card.t -= dt; const b = card.d.querySelector('button i'); if (b) b.style.transform = `scaleX(${Math.max(0, card.t / (card.it.q >= 4 ? 12 : 7)).toFixed(3)})`; if (card.t <= 0) wear(true); } point(dt); feast(); if (dirty && (dirty += dt) > 6) save(true);
       // strong enough again: it tries by itself
       if (cur.kind === 'street' && G.farm && !G.down && G.room.st === 'on' && pw > failP * 1.3 && failP) { failP = pw; hud.mid(`<b>${esc(t('zg_again'))}</b>`, '#C6FF3A', 1300); G.onward(); }
