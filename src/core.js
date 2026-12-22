@@ -456,7 +456,9 @@ function lvInfo(a, uid) {
 function myLevel() { return lvInfo(S.me, myId()).L; }
 function lvChip(a, uid) { const i = lvInfo(a, uid); return `<span class="lv-chip" title="${esc(i.title)}">Lv.${i.L}</span>`; }
 /* small level tag next to a name (board, rankings, friends) */
-function lvMini(a, uid) { if (!a || !a.nick || !uid) return ''; const i = lvInfo(a, uid); return `<span class="lv-mini" title="${esc(i.title)}">Lv.${i.L}</span>`; }
+function lvMini(a, uid) { if (!a || !a.nick || !uid) return ''; const i = lvInfo(a, uid); return `<span class="lv-mini" title="${esc(i.title)}">Lv.${i.L}</span>${flMini(a)}`; }
+// the float somebody wears in the game stands next to the name, from +5 on
+function flMini(a) { try { const z = plZ(a), w = z && z.fl ? Math.floor(+z.fl.w || 0) : 0; return w >= 5 && w <= 20 ? `<span class="fl-mini" style="--k:rgb(${RushView.FC(w).map(v => Math.round(v * 255)).join(',')})" title="${esc(t('zf_n' + w))}">+${w}</span>` : ''; } catch (e) { return ''; } }
 
 /* Operator notice: one short message the operator posts from the admin page (kept in the admin `config` doc,
    which only the operator can write). Shown on the home page (each person can close it) and pinned on the board. */
