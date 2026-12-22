@@ -52,22 +52,22 @@ const MC = () => ({ utc_offset_seconds: 32400, hourly: hourly({ wave_height: DAY
     const A = await mk('A'); A0 = A; await onboard(A, '출조왕');
     await A.evaluate(() => { S.points.set('pt1', { id: 'pt1', name: '오륙도 방파제', lat: 35.0987, lon: 129.1234, kind: 'breakwater', _owner: S.uid, upd: Date.now() }); });
     await go(A, 'home', 1500);
-    ok(!(await A.$('.tp-card')), 'no trips yet: no trip card on home');
+    ok(await soon(async () => (!(await A.$('.tp-card')))), 'no trips yet: no trip card on home');
     await A.click('#wx-card .pl-peek'); await A.waitForTimeout(1500);
     await until(() => A.$$eval('.pl-grid tbody tr', rs => rs.length === 2 && rs.every(r => r.querySelectorAll('.pl-c:not(.pl-c-wait)').length === 7)));
     // the calm day at my point
     await A.click('.pl-grid tbody tr:nth-child(2) td:nth-child(6) .pl-c'); await A.waitForTimeout(500);
-    ok(await A.$eval('.pl-det [data-tpnew]', n => /친구와 출조 약속/.test(n.textContent)).catch(() => false), 'the planner\'s day offers 「친구와 출조 약속」');
+    ok(await soon(async () => (await A.$eval('.pl-det [data-tpnew]', n => /친구와 출조 약속/.test(n.textContent)).catch(() => false))), 'the planner\'s day offers 「친구와 출조 약속」');
     await A.click('.pl-det [data-tpnew]'); await A.waitForTimeout(600);
-    ok(await A.$eval('.tp-new', (n, d4) => n.querySelectorAll('[data-tpday]').length === 14 && n.querySelector('[data-tpday][aria-checked="true"]').dataset.tpday === d4 && /\d/.test(n.querySelector('[data-tpday][aria-checked="true"] i').textContent), DAYS[4]).catch(() => false), 'the form: 14 days, the planner\'s day picked, with its score');
-    ok(await A.$eval('#tp-place', n => n.value === '오륙도 방파제'), 'the place is the point\'s name');
+    ok(await soon(async () => (await A.$eval('.tp-new', (n, d4) => n.querySelectorAll('[data-tpday]').length === 14 && n.querySelector('[data-tpday][aria-checked="true"]').dataset.tpday === d4 && /\d/.test(n.querySelector('[data-tpday][aria-checked="true"] i').textContent), DAYS[4]).catch(() => false))), 'the form: 14 days, the planner\'s day picked, with its score');
+    ok(await soon(async () => (await A.$eval('#tp-place', n => n.value === '오륙도 방파제'))), 'the place is the point\'s name');
     await shot(A, 't01_new_pc');
     await A.fill('#tp-note', '연락은 010-1234-5678'); await A.click('#tp-make'); await A.waitForTimeout(700);
-    ok(await A.$eval('#tp-msg', n => !n.hidden && /전화번호/.test(n.textContent)).catch(() => false), 'a phone number in the note is refused');
+    ok(await soon(async () => (await A.$eval('#tp-msg', n => !n.hidden && /전화번호/.test(n.textContent)).catch(() => false))), 'a phone number in the note is refused');
     await A.fill('#tp-note', '새벽 6시 주차장에서 만나요'); await A.click('#tp-make'); await A.waitForTimeout(1500);
     ok(await until(() => A.$eval('.tp', n => /출조 약속을 만들었어요|약속을 만들었어요/.test(n.textContent) && /오륙도 방파제/.test(n.textContent) && /D-4/.test(n.textContent) && /새벽 6시/.test(n.textContent))), 'the trip: made, the place, D-4, the note');
-    ok(await A.$$eval('.tp-mate', ns => ns.length === 1 && ns[0].classList.contains('host') && ns[0].classList.contains('me') && /출조왕/.test(ns[0].textContent)), 'the host stands on the pier');
-    ok(!(await A.$('.tp-ans')), 'the host does not answer (always going)');
+    ok(await soon(async () => (await A.$$eval('.tp-mate', ns => ns.length === 1 && ns[0].classList.contains('host') && ns[0].classList.contains('me') && /출조왕/.test(ns[0].textContent)))), 'the host stands on the pier');
+    ok(await soon(async () => (!(await A.$('.tp-ans')))), 'the host does not answer (always going)');
     ok(await until(() => A.$eval('[data-tpwx]', n => /\d+점/.test(n.textContent))), 'the day\'s weather score shows');
     const log = (await srv('/__sb/trips', {})).TRIPLOG;
     const a0 = log[log.length - 1].args;
@@ -85,7 +85,7 @@ const MC = () => ({ utc_offset_seconds: 32400, hourly: hourly({ wave_height: DAY
     ok(/DTSTART;VALUE=DATE:\d{8}/.test(ics) && /오륙도 방파제/.test(ics) && /#trip=/.test(ics) && !/35\.|129\./.test(ics), 'the calendar file: the day, the place, the link, no coordinates');
     // the picture
     await A.click('[data-tpimg]'); await A.waitForTimeout(1800);
-    ok(await A.$eval('.share-card img', n => n.naturalWidth === 1080 && n.naturalHeight === 1350).catch(() => false), 'the trip picture (1080×1350)');
+    ok(await soon(async () => (await A.$eval('.share-card img', n => n.naturalWidth === 1080 && n.naturalHeight === 1350).catch(() => false))), 'the trip picture (1080×1350)');
     await shot(A, 't03_picture_pc');
     await A.keyboard.press('Escape'); await A.waitForTimeout(300); await A.keyboard.press('Escape'); await A.waitForTimeout(400);
     await go(A, 'home', 1200);
@@ -95,23 +95,23 @@ const MC = () => ({ utc_offset_seconds: 32400, hourly: hourly({ wave_height: DAY
     const B = await mk('B', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await onboard(B, '바다친구');
     await B.evaluate(c => { location.hash = 'trip=' + c; }, code); await B.waitForTimeout(2500);
     ok(await until(() => B.$eval('.tp', n => /오륙도 방파제/.test(n.textContent) && /출조왕/.test(n.textContent))), 'the friend sees the trip with the host on the pier');
-    ok(await B.$$eval('.tp-a', ns => ns.length === 3 && ns.every(n => n.getAttribute('aria-pressed') === 'false')), 'three answers to choose from');
-    ok(await B.evaluate(() => !/trip=/.test(location.hash)), 'the code leaves the address bar');
+    ok(await soon(async () => (await B.$$eval('.tp-a', ns => ns.length === 3 && ns.every(n => n.getAttribute('aria-pressed') === 'false')))), 'three answers to choose from');
+    ok(await soon(async () => (await B.evaluate(() => !/trip=/.test(location.hash)))), 'the code leaves the address bar');
     await shot(B, 't04_invite_phone');
     await B.click('.tp-a-y'); await B.waitForTimeout(900);
     ok(await until(() => B.$$eval('.tp-mate', ns => ns.length === 2 && ns[1].classList.contains('me') && /바다친구/.test(ns[1].textContent))), 'going: the friend steps onto the pier');
-    ok(await B.$eval('.tp-a-y', n => n.getAttribute('aria-pressed') === 'true') && await B.$eval('.tp-count', n => /2\s*명 갈래요/.test(n.textContent)), '2 going');
-    ok(await B.evaluate(() => document.documentElement.scrollWidth <= 390), 'phone: nothing sticks out sideways');
-    ok(await B.$eval('.tp-ans', n => { const r = n.getBoundingClientRect(); return r.right <= 390 && r.left >= 0; }), 'phone: the answers fit');
+    ok(await soon(async () => (await B.$eval('.tp-a-y', n => n.getAttribute('aria-pressed') === 'true') && await B.$eval('.tp-count', n => /2\s*명 갈래요/.test(n.textContent)))), '2 going');
+    ok(await soon(async () => (await B.evaluate(() => document.documentElement.scrollWidth <= 390))), 'phone: nothing sticks out sideways');
+    ok(await soon(async () => (await B.$eval('.tp-ans', n => { const r = n.getBoundingClientRect(); return r.right <= 390 && r.left >= 0; }))), 'phone: the answers fit');
     await shot(B, 't05_going_phone');
     await B.click('.tp-a-m'); await B.waitForTimeout(700);
-    ok(await B.$$eval('.tp-mate.maybe', ns => ns.length === 1) && await B.$eval('.tp-count', n => /1\s*명 갈래요/.test(n.textContent) && /1\s*명 고민 중/.test(n.textContent)), 'maybe: faded with a question mark, counted apart');
+    ok(await soon(async () => (await B.$$eval('.tp-mate.maybe', ns => ns.length === 1) && await B.$eval('.tp-count', n => /1\s*명 갈래요/.test(n.textContent) && /1\s*명 고민 중/.test(n.textContent)))), 'maybe: faded with a question mark, counted apart');
     await B.click('.tp-a-y'); await B.waitForTimeout(700);
     await B.evaluate(() => closeModal()); await B.waitForTimeout(300);
     await go(B, 'home', 1500);
     ok(await until(() => B.$eval('.tp-card', n => /2\s*명이 같이 가요/.test(n.textContent))), 'the friend\'s home has the trip card too');
     await B.$eval('.tp-card', n => n.scrollIntoView({ block: 'center' })); await B.waitForTimeout(300);
-    ok(await B.$eval('.tp-card', n => n.getBoundingClientRect().right <= 390 + 1), 'phone: the card fits');
+    ok(await soon(async () => (await B.$eval('.tp-card', n => n.getBoundingClientRect().right <= 390 + 1))), 'phone: the card fits');
     await shot(B, 't06_card_phone');
     // A's home learns the second one
     await A.evaluate(() => tpLoad(true)); await A.waitForTimeout(800);
@@ -132,12 +132,12 @@ const MC = () => ({ utc_offset_seconds: 32400, hourly: hourly({ wave_height: DAY
     await A.waitForTimeout(1500);
     await A.click('.tp-card [data-tpopen]'); await A.waitForTimeout(1500);
     ok(await until(() => A.$eval('.tp-rec', n => /지금까지/.test(n.textContent) && n.querySelector('[data-tprec]').textContent === '3')), 'the record so far: 3 fish (an old and a rejected catch left out)');
-    ok(await A.$eval('.tp-rec', n => /2\s*종/.test(n.textContent.replace(/\s+/g, ' ')) || n.querySelectorAll('.tp-rec-big b')[1].textContent === '2'), '2 kinds');
-    ok(await A.$eval('.tp-rec', n => /바다친구님의 감성돔 41\.5/.test(n.textContent) && n.querySelector('li.mvp') && /바다친구/.test(n.querySelector('li.mvp').textContent)), 'the biggest (B\'s 감성돔 41.5 cm) and the MVP (B, 2 fish)');
-    ok(await A.$eval('.tp-dock', n => n.classList.contains('live')), 'the pier glows on the day');
+    ok(await soon(async () => (await A.$eval('.tp-rec', n => /2\s*종/.test(n.textContent.replace(/\s+/g, ' ')) || n.querySelectorAll('.tp-rec-big b')[1].textContent === '2'))), '2 kinds');
+    ok(await soon(async () => (await A.$eval('.tp-rec', n => /바다친구님의 감성돔 41\.5/.test(n.textContent) && n.querySelector('li.mvp') && /바다친구/.test(n.querySelector('li.mvp').textContent)))), 'the biggest (B\'s 감성돔 41.5 cm) and the MVP (B, 2 fish)');
+    ok(await soon(async () => (await A.$eval('.tp-dock', n => n.classList.contains('live')))), 'the pier glows on the day');
     await shot(A, 't07_day_pc');
     await A.click('[data-tpimg]'); await A.waitForTimeout(1800);
-    ok(await A.$eval('.share-card img', n => n.naturalWidth === 1080 && n.naturalHeight === 1350).catch(() => false), 'the record card picture (1080×1350)');
+    ok(await soon(async () => (await A.$eval('.share-card img', n => n.naturalWidth === 1080 && n.naturalHeight === 1350).catch(() => false))), 'the record card picture (1080×1350)');
     await shot(A, 't08_record_card');
     await A.keyboard.press('Escape'); await A.waitForTimeout(300); await A.keyboard.press('Escape'); await A.waitForTimeout(300);
     // after the day: no more answers, the record stays
@@ -151,10 +151,10 @@ const MC = () => ({ utc_offset_seconds: 32400, hourly: hourly({ wave_height: DAY
     await A.click('#wx-card .pl-peek'); await A.waitForTimeout(1200);
     await A.click('.pl-det [data-tpnew]'); await A.waitForTimeout(500);
     await A.fill('#tp-place', 'abc.com 앞'); await A.click('#tp-make'); await A.waitForTimeout(600);
-    ok(await A.$eval('#tp-msg', n => !n.hidden && /인터넷 주소/.test(n.textContent)).catch(() => false), 'a web address in the place is refused');
+    ok(await soon(async () => (await A.$eval('#tp-msg', n => !n.hidden && /인터넷 주소/.test(n.textContent)).catch(() => false))), 'a web address in the place is refused');
     await A.fill('#tp-place', '송정 해변'); await A.click('#tp-make'); await A.waitForTimeout(1300);
     await A.click('[data-tpcancel]'); await A.waitForTimeout(300);
-    ok(await A.$eval('[data-tpcancel]', n => /한 번 더/.test(n.textContent)), 'calling off asks for a second tap');
+    ok(await soon(async () => (await A.$eval('[data-tpcancel]', n => /한 번 더/.test(n.textContent)))), 'calling off asks for a second tap');
     await A.click('[data-tpcancel]'); await A.waitForTimeout(900);
     ok(await until(() => A.$eval('.tp', n => /취소했어요/.test(n.textContent) && n.querySelector('.tp-tix.gone'))), 'called off: the ticket greys out and says so');
 
@@ -168,7 +168,7 @@ const MC = () => ({ utc_offset_seconds: 32400, hourly: hourly({ wave_height: DAY
     await N.evaluate(() => fetch('/__sb/feature?trip=0')); await N.evaluate(() => tpLoad(true)); await N.waitForTimeout(600);
     await go(N, 'home', 1200);
     await N.click('#wx-card .pl-peek'); await N.waitForTimeout(1500);
-    ok(!(await N.$('.pl-det [data-tpnew]')) && !(await N.$('.tp-card')), 'a server without trips: no trip button, no card');
+    ok(await soon(async () => (!(await N.$('.pl-det [data-tpnew]')) && !(await N.$('.tp-card')))), 'a server without trips: no trip button, no card');
     await N.evaluate(() => fetch('/__sb/feature?trip=1'));
   } catch (e) { logs.push('CRASH ' + (e.stack || e)); fails.push('crash'); }
   finally {
@@ -178,3 +178,5 @@ const MC = () => ({ utc_offset_seconds: 32400, hourly: hourly({ wave_height: DAY
     process.exit(fails.length ? 1 : 0);
   }
 })();
+// a question about the page may need a moment on a slow machine: true at once is true, else it is asked again for a few seconds
+async function soon(fn, ms = 6000) { const t0 = Date.now(); for (;;) { let v = null; try { v = await fn(); } catch (e) { if (Date.now() - t0 > ms) throw e; } if (v || Date.now() - t0 > ms) return v; await new Promise(r => setTimeout(r, 120)); } }

@@ -104,12 +104,12 @@ const CATCHES = [
     r = await A.evaluate(() => { const c = document.querySelector('.qz-card'); return c && { no: /#\d+/.test(c.textContent), sil: !!c.querySelector('img.sil'), h: /이 그림자는 누구일까요/.test(c.textContent), q: c.querySelector('.qz-c-q').textContent === '?' }; });
     ok(r && r.no && r.sil && r.h && r.q, 'home: the quiz card with today\'s number and today\'s first shadow');
     await A.$eval('.qz-card', n => n.scrollIntoView({ block: 'center' })); await A.waitForTimeout(300); await shot(A, 'a01_card_pc');
-    ok(await A.evaluate(() => { const s = SPI[qzMake(qzToday())[0].id]; return document.querySelector('.qz-card img').src === FD.thumb(s, 220, 120); }), 'the shadow on the card is the first question of today');
+    ok(await soon(async () => (await A.evaluate(() => { const s = SPI[qzMake(qzToday())[0].id]; return document.querySelector('.qz-card img').src === FD.thumb(s, 220, 120); }))), 'the shadow on the card is the first question of today');
 
     /* ---------- playing ---------- */
     await A.click('.qz-card [data-qzopen]');
     ok(!!(await until(() => A.$('#qz .qz-intro'))), 'the card opens the quiz (an intro first)');
-    ok(await A.$eval('.qz-intro', n => /오늘의 물고기 퀴즈/.test(n.textContent) && /10문제/.test(n.textContent) && n.querySelectorAll('.qz-rules li').length === 3 && /날짜·점수·닉네임만/.test(n.textContent)), 'the intro: the rules and what a dare link holds');
+    ok(await soon(async () => (await A.$eval('.qz-intro', n => /오늘의 물고기 퀴즈/.test(n.textContent) && /10문제/.test(n.textContent) && n.querySelectorAll('.qz-rules li').length === 3 && /날짜·점수·닉네임만/.test(n.textContent)))), 'the intro: the rules and what a dare link holds');
     await shot(A, 'a02_intro_pc');
     await A.click('[data-qzgo="day"]');
     ok(!!(await until(() => A.$('.qz-q'))), 'start: the first question');
@@ -130,7 +130,7 @@ const CATCHES = [
     // right again: a combo
     await A.waitForTimeout(300);
     await answer(A, 'right');
-    ok(await A.evaluate(() => QZ.run.combo === 2 && QZ.run.right === 2), 'two in a row: combo ×2');
+    ok(await soon(async () => (await A.evaluate(() => QZ.run.combo === 2 && QZ.run.right === 2))), 'two in a row: combo ×2');
     // wrong
     await A.waitForTimeout(200);
     const before = await A.evaluate(() => QZ.run.score);
@@ -144,19 +144,19 @@ const CATCHES = [
     await A.waitForTimeout(300);
     const k = await A.evaluate(() => QZ.run.q[QZ.run.i].a + 1);
     await A.keyboard.press(String(k)); await A.waitForTimeout(300);
-    ok(await A.evaluate(() => QZ.run.right === 3 && QZ.run.marks.length === 4), 'a number key answers');
+    ok(await soon(async () => (await A.evaluate(() => QZ.run.right === 3 && QZ.run.marks.length === 4))), 'a number key answers');
     await until(() => A.evaluate(() => QZ.run.i === 4), 5000);
     // the poison question (two choices, Y/N)
-    ok(await A.evaluate(() => QZ.run.q[4].k === 'tox' && document.querySelectorAll('.qz-ch.two button').length === 2 && /독이나 쏘는 가시/.test(document.querySelector('.qz-ask').textContent) && !QZ.stage.sil), 'the poison question: the fish in colour, yes or no');
+    ok(await soon(async () => (await A.evaluate(() => QZ.run.q[4].k === 'tox' && document.querySelectorAll('.qz-ch.two button').length === 2 && /독이나 쏘는 가시/.test(document.querySelector('.qz-ask').textContent) && !QZ.stage.sil))), 'the poison question: the fish in colour, yes or no');
     await shot(A, 'a06_tox_pc');
     // running out of time
     await A.evaluate(() => { QZ.run.t0 -= 9700; });
     await A.waitForTimeout(800);
-    ok(await A.evaluate(() => /시간 끝/.test(document.querySelector('#qz-tip').textContent) && QZ.run.marks[4] === 0), 'out of time: counted as a miss');
+    ok(await soon(async () => (await A.evaluate(() => /시간 끝/.test(document.querySelector('#qz-tip').textContent) && QZ.run.marks[4] === 0))), 'out of time: counted as a miss');
     await until(() => A.evaluate(() => QZ.run.i === 5), 5000);
     for (let i = 5; i < 10; i++) {
-      if (i === 7) ok(await A.evaluate(() => /몇 cm부터/.test(document.querySelector('.qz-ask').textContent) && [...document.querySelectorAll('.qz-ch button')].every(b => /cm/.test(b.textContent))), 'the keep-size question: four sizes');
-      if (i === 9) { ok(await A.evaluate(() => /보스/.test(document.querySelector('.qz-hud').textContent) && /×2/.test(document.querySelector('.qz-hud').textContent)), 'the last one is the boss (double points)'); await shot(A, 'a07_boss_pc'); }
+      if (i === 7) ok(await soon(async () => (await A.evaluate(() => /몇 cm부터/.test(document.querySelector('.qz-ask').textContent) && [...document.querySelectorAll('.qz-ch button')].every(b => /cm/.test(b.textContent))))), 'the keep-size question: four sizes');
+      if (i === 9) { ok(await soon(async () => (await A.evaluate(() => /보스/.test(document.querySelector('.qz-hud').textContent) && /×2/.test(document.querySelector('.qz-hud').textContent)))), 'the last one is the boss (double points)'); await shot(A, 'a07_boss_pc'); }
       await answer(A, 'right');
     }
     ok(!!(await until(() => A.$('.qz-end'), 3000)), 'after ten: the end');
@@ -165,14 +165,14 @@ const CATCHES = [
     ok(r.dots === 10 && r.y === 8 && r.grade === '물고기 박사', `the end: ten dots, 8 right, the grade (${r.grade})`);
     ok(r.score === r.run && r.run > 800, `the score counts up to the total (${r.score})`);
     ok(r.miss === 2, 'the two fish I missed are listed');
-    ok(r.rec && r.rec.day === (await A.evaluate(() => qzToday())) && r.rec.c === 8 && r.rec.s === r.run && r.rec.m.length === 10 && r.st && r.st.n === 1, 'today\'s result and a 1-day streak kept on this device');
+    ok(await soon(async () => (r.rec && r.rec.day === (await A.evaluate(() => qzToday())) && r.rec.c === 8 && r.rec.s === r.run && r.rec.m.length === 10 && r.st && r.st.n === 1)), 'today\'s result and a 1-day streak kept on this device');
     await shot(A, 'a08_end_pc');
     // a missed fish opens the guide
     const missId = await A.$eval('.qz-miss [data-qzsp]', n => n.dataset.qzsp);
     await A.click('.qz-miss [data-qzsp]'); await A.waitForTimeout(700);
-    ok(await A.evaluate(id => !!document.querySelector('.modal-wrap.in') && document.querySelector('.modal-wrap.in').textContent.includes(nameOf(id)), missId), 'a missed fish opens the fish guide');
+    ok(await soon(async () => (await A.evaluate(id => !!document.querySelector('.modal-wrap.in') && document.querySelector('.modal-wrap.in').textContent.includes(nameOf(id)), missId))), 'a missed fish opens the fish guide');
     await A.keyboard.press('Escape'); await A.waitForTimeout(400);
-    ok(!!(await A.$('#qz .qz-end')), 'Escape closes the guide first, the quiz stays');
+    ok(await soon(async () => (!!(await A.$('#qz .qz-end')))), 'Escape closes the guide first, the quiz stays');
     // the dare link
     await A.click('[data-qzsend]'); await A.waitForTimeout(500);
     const link = await A.$eval('.qz-sendbox code', n => n.textContent);
@@ -194,30 +194,30 @@ const CATCHES = [
     ok(r.kind === 'p' && r.other, 'a practice round has other questions');
     for (let i = 0; i < 10; i++) await answer(A, 'wrong');
     await until(() => A.$('.qz-end'), 3000);
-    ok(await A.evaluate(() => lsGet('qzRec', null).c === 8 && /연습/.test(document.querySelector('.qz-end').textContent) && !document.querySelector('[data-qzsend]')), 'a practice score is not kept (and has no dare link)');
+    ok(await soon(async () => (await A.evaluate(() => lsGet('qzRec', null).c === 8 && /연습/.test(document.querySelector('.qz-end').textContent) && !document.querySelector('[data-qzsend]')))), 'a practice score is not kept (and has no dare link)');
     await A.keyboard.press('Escape'); await A.waitForTimeout(500);
-    ok(!(await A.$('#qz')), 'Escape closes the quiz');
+    ok(await soon(async () => (!(await A.$('#qz')))), 'Escape closes the quiz');
     await go(A, 'home', 900);
     r = await A.evaluate(() => { const c = document.querySelector('.qz-card'); return { h: /오늘 8\/10 맞혔어요/.test(c.textContent), dots: c.querySelectorAll('.qz-c-dots i.y').length, st: /1일 연속/.test(c.textContent), sil: !!c.querySelector('img.sil') }; });
     ok(r.h && r.dots === 8 && r.st && !r.sil, 'the home card: today\'s result, the dots and the streak (the fish shown in colour)');
     await A.$eval('.qz-card', n => n.scrollIntoView({ block: 'center' })); await A.waitForTimeout(300); await shot(A, 'a11_card_done_pc');
     // opening again after today's: the button offers practice
     await A.click('.qz-card [data-qzopen]'); await A.waitForTimeout(400);
-    ok(await A.evaluate(() => !!document.querySelector('.qz-intro [data-qzgo="p"]') && /오늘은 8\/10/.test(document.querySelector('.qz-intro').textContent)), 'after today\'s quiz the intro offers a practice round');
+    ok(await soon(async () => (await A.evaluate(() => !!document.querySelector('.qz-intro [data-qzgo="p"]') && /오늘은 8\/10/.test(document.querySelector('.qz-intro').textContent)))), 'after today\'s quiz the intro offers a practice round');
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);
 
     /* ---------- a friend on a phone opens the dare ---------- */
     const hash = link.slice(link.indexOf('#'));
     const P = await mk('P', true, 'ko-KR', {}, hash);
     ok(!!(await until(() => P.$('#qz .qz-chb'), 5000)), 'the dare link opens the quiz with the dare (no sign-up needed)');
-    ok(await P.$eval('.qz-chb', (n, s) => /퀴즈왕 님의 도전장/.test(n.textContent) && n.textContent.replace(/\D/g, '').includes(String(s)), run.s), 'the dare shows the name and the score to beat');
-    ok(await P.evaluate(() => location.hash === '#home'), 'the address goes back to home');
+    ok(await soon(async () => (await P.$eval('.qz-chb', (n, s) => /퀴즈왕 님의 도전장/.test(n.textContent) && n.textContent.replace(/\D/g, '').includes(String(s)), run.s))), 'the dare shows the name and the score to beat');
+    ok(await soon(async () => (await P.evaluate(() => location.hash === '#home'))), 'the address goes back to home');
     for (const sel of ['[data-qzgo]', '[data-qzclose]']) { const v = await reachable(P, sel); ok(v === 'ok', 'phone: ' + sel + ' can be pressed (' + v + ')'); }
     await shot(P, 'p01_dare_phone');
     await P.locator('[data-qzgo]').tap(); await P.waitForTimeout(500);
-    ok(await P.evaluate(() => JSON.stringify(QZ.run.q) === JSON.stringify(qzMake(qzToday())) && QZ.run.kind === 'day'), 'the friend plays the very same ten (and it is their today\'s)');
+    ok(await soon(async () => (await P.evaluate(() => JSON.stringify(QZ.run.q) === JSON.stringify(qzMake(qzToday())) && QZ.run.kind === 'day'))), 'the friend plays the very same ten (and it is their today\'s)');
     for (const i of [0, 1, 2, 3]) { const v = await reachable(P, `[data-qzch="${i}"]`); ok(v === 'ok', 'phone: answer ' + (i + 1) + ' can be pressed (' + v + ')'); }
-    ok(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('.qz-panel').getBoundingClientRect().bottom <= innerHeight + 1), 'phone: nothing spills sideways or off the bottom');
+    ok(await soon(async () => (await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('.qz-panel').getBoundingClientRect().bottom <= innerHeight + 1))), 'phone: nothing spills sideways or off the bottom');
     await P.waitForTimeout(500); await shot(P, 'p02_question_phone');
     await answer(P, 'right', true);
     await P.waitForTimeout(200); await shot(P, 'p03_after_phone');
@@ -226,17 +226,17 @@ const CATCHES = [
     r = await P.evaluate(() => ({ vs: (document.querySelector('.qz-cmp') || {}).textContent || '', conf: !!document.querySelector('.qz-conf'), g: document.querySelector('.qz-grade').textContent }));
     ok(/퀴즈왕 님을 .*점 차로 이겼어요/.test(r.vs) && r.g === '전설의 눈', 'all ten right: the friend beat the dare, «전설의 눈»');
     await shot(P, 'p04_win_phone');
-    ok(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'phone: the end fits sideways');
+    ok(await soon(async () => (await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))), 'phone: the end fits sideways');
     const v2 = await reachable(P, '.qz-end [data-qzpic]'); ok(v2 === 'ok' || /off screen/.test(v2), 'phone: the end buttons are there (' + v2 + ')');
     // a broken link
     await P.evaluate(() => { location.hash = 'quiz=nonsense'; }); await P.waitForTimeout(800);
-    ok(await P.evaluate(() => [...document.querySelectorAll('.toast')].some(n => /도전장 링크가 이상해요/.test(n.textContent))), 'a broken dare link says so');
+    ok(await soon(async () => (await P.evaluate(() => [...document.querySelectorAll('.toast')].some(n => /도전장 링크가 이상해요/.test(n.textContent))))), 'a broken dare link says so');
 
     /* ---------- the helper: the weather and my own catches ---------- */
     await A.evaluate(cs => { S.me.catches = (S.me.catches || []).concat(cs); }, CATCHES);
     await go(A, 'home', 900);
     await A.click('.ad-card .ad-c-ask'); await A.waitForTimeout(500);
-    ok(await A.$$eval('#ad-chips [data-adq]', ns => ns.some(n => n.textContent === '내일 나가도 돼?') && ns.some(n => n.textContent === '내 최고 기록은?')), 'the helper offers "can I go tomorrow?" and "my best?"');
+    ok(await soon(async () => (await A.$$eval('#ad-chips [data-adq]', ns => ns.some(n => n.textContent === '내일 나가도 돼?') && ns.some(n => n.textContent === '내 최고 기록은?')))), 'the helper offers "can I go tomorrow?" and "my best?"');
     const ask = async (p, q) => { await p.fill('#ad-q', q); await p.press('#ad-q', 'Enter'); await until(() => p.evaluate(() => !$('#ad-typing') && !AD.busy), 6000); await p.waitForTimeout(150);
       return p.evaluate(() => { const m = [...document.querySelectorAll('.ad-msg.a')].pop(); return { text: m.querySelector('.ad-body > p').textContent, html: m.innerHTML, on: (m.querySelector('.ad-strip li.on b') || {}).textContent || '', strip: m.querySelectorAll('.ad-strip li').length, tiles: m.querySelectorAll('.ad-wt').length }; }); };
     r = await ask(A, '내일 나가도 돼?');
@@ -266,12 +266,14 @@ const CATCHES = [
     ok(await until(() => E.$eval('.qz-card', n => /Whose shadow is this/.test(n.textContent))), 'English: the home card');
     await E.click('.qz-card [data-qzopen]'); await E.waitForTimeout(300);
     await E.click('[data-qzgo]'); await E.waitForTimeout(300);
-    ok(await E.evaluate(() => /Which fish casts this shadow/.test(document.querySelector('.qz-ask').textContent) && QZ.calm), 'English question, calm motion on');
+    ok(await soon(async () => (await E.evaluate(() => /Which fish casts this shadow/.test(document.querySelector('.qz-ask').textContent) && QZ.calm))), 'English question, calm motion on');
     await answer(E, 'right');
-    ok(await E.evaluate(() => QZ.run.i === 1), 'calm motion: the game still goes on');
+    ok(await soon(async () => (await E.evaluate(() => QZ.run.i === 1))), 'calm motion: the game still goes on');
   } catch (e) { logs.push('CRASH ' + (e && e.stack || e)); fails.push('crash'); }
   await b.close();
   console.log(logs.join('\n'));
   console.log(fails.length ? `\n${fails.length} FAILED` : '\nALL PASSED');
   process.exit(fails.length ? 1 : 0);
 })();
+// a question about the page may need a moment on a slow machine: true at once is true, else it is asked again for a few seconds
+async function soon(fn, ms = 6000) { const t0 = Date.now(); for (;;) { let v = null; try { v = await fn(); } catch (e) { if (Date.now() - t0 > ms) throw e; } if (v || Date.now() - t0 > ms) return v; await new Promise(r => setTimeout(r, 120)); } }

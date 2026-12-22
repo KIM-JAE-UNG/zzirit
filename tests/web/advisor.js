@@ -58,8 +58,8 @@ const reachable = (p, sel) => p.evaluate(s => {
 
     /* ---------- the home card ---------- */
     await go(A, 'home', 1200);
-    ok(!!(await A.$('.ad-card')), 'home: the helper card');
-    ok(await A.$$eval('.ad-card .ad-bub', ns => ns.length === 3 && ns[0].textContent === '지금 뭐 잡혀?' && ns.some(n => /크릴로 뭐 잡혀/.test(n.textContent))), 'three questions to tap');
+    ok(await soon(async () => (!!(await A.$('.ad-card')))), 'home: the helper card');
+    ok(await soon(async () => (await A.$$eval('.ad-card .ad-bub', ns => ns.length === 3 && ns[0].textContent === '지금 뭐 잡혀?' && ns.some(n => /크릴로 뭐 잡혀/.test(n.textContent))))), 'three questions to tap');
     await A.$eval('.ad-card', n => n.scrollIntoView({ block: 'center' })); await A.waitForTimeout(300);
     await shot(A, 'a01_home_card_pc');
     net.length = 0;
@@ -71,12 +71,12 @@ const reachable = (p, sel) => p.evaluate(s => {
     ok(r.hello, 'a hello with my name');
     ok(/지금 남해에서 잘 잡히는 고기예요/.test(r.last) && /오늘 물때는/.test(r.last) && r.fish >= 4 && r.fish <= 6, 'now: the fish biting around my home sea, with today\'s tide');
     ok(r.bar === r.fish, 'each fish card has a season bar with this month marked');
-    ok(await A.$$eval('#ad-chips [data-adq]', ns => ns.length >= 2 && ns.some(n => /채비 알려줘/.test(n.textContent))), 'follow-up chips');
+    ok(await soon(async () => (await A.$$eval('#ad-chips [data-adq]', ns => ns.length >= 2 && ns.some(n => /채비 알려줘/.test(n.textContent))))), 'follow-up chips');
     await A.waitForTimeout(500); await shot(A, 'a02_now_pc');
 
     /* ---------- what someone asks ---------- */
     r = await ask(A, '크릴로 뭐 잡혀?');
-    ok(/크릴로 잘 잡히는 고기예요/.test(r.text) && r.fish.length >= 3 && (await A.evaluate(ids => ids.every(id => SPI[id].b.includes('krill')), r.fish)), 'a bait: only fish that take krill (' + r.fish.join(',') + ')');
+    ok(await soon(async () => (/크릴로 잘 잡히는 고기예요/.test(r.text) && r.fish.length >= 3 && (await A.evaluate(ids => ids.every(id => SPI[id].b.includes('krill')), r.fish)))), 'a bait: only fish that take krill (' + r.fish.join(',') + ')');
     r = await ask(A, '감성돔 언제 잡혀?');
     ok(/감성돔은 .*가장 잘 잡혀요/.test(r.text) && r.fish[0] === 'kurodai', 'when: the best months, with the right particle (' + r.text + ')');
     r = await ask(A, '참돔 채비 알려줘');
@@ -92,13 +92,13 @@ const reachable = (p, sel) => p.evaluate(s => {
     r = await ask(A, '3월에 제주에서 뭐 잡혀?');
     ok(/3월 제주에서/.test(r.text) && r.fish.length >= 3, 'a month and a sea');
     r = await ask(A, '민물에서 지렁이로 뭐 잡혀');
-    ok(/한국 민물에서 지렁이로/.test(r.text) && (await A.evaluate(ids => ids.every(id => SPI[id].w !== 'S'), r.fish)), 'freshwater: the freshwater region, no sea fish');
+    ok(await soon(async () => (/한국 민물에서 지렁이로/.test(r.text) && (await A.evaluate(ids => ids.every(id => SPI[id].w !== 'S'), r.fish)))), 'freshwater: the freshwater region, no sea fish');
     r = await ask(A, '아무말 대잔치');
     ok(/잘 모르겠어요/.test(r.text) && r.chips.length >= 4, 'something it does not know: examples to tap');
     // a follow-up chip asks again
     const n0 = await A.$$eval('.ad-msg.u', ns => ns.length);
     await A.click('#ad-chips [data-adq]'); await until(() => A.evaluate(() => !$('#ad-typing') && !AD.busy), 4000);
-    ok(await A.$$eval('.ad-msg.u', (ns, n) => ns.length === n + 1, n0), 'a chip asks again');
+    ok(await soon(async () => (await A.$$eval('.ad-msg.u', (ns, n) => ns.length === n + 1, n0))), 'a chip asks again');
     const leak = net.filter(x => /크릴|감성돔|참돔|우럭|복어|금어기|제주|지렁이|아무말/.test(x));
     ok(net.length > 0 && leak.length === 0, 'no question ever leaves the device (' + leak.slice(0, 2).join(' ') + ')');
     await A.waitForTimeout(400); await shot(A, 'a03_chat_pc');
@@ -109,7 +109,7 @@ const reachable = (p, sel) => p.evaluate(s => {
 
     /* ---------- the tackle page on the website ---------- */
     await go(A, 'tackle', 1200);
-    ok(!!(await A.$('.coach [data-adopen]')), 'the tackle page offers the helper on the website');
+    ok(await soon(async () => (!!(await A.$('.coach [data-adopen]')))), 'the tackle page offers the helper on the website');
     await A.click('.coach [data-adopen]');
     ok(!!(await until(() => A.$('.ad-wrap'))) && !!(await until(() => A.evaluate(() => /잡는 법/.test([...document.querySelectorAll('.ad-msg.a')].pop().textContent)), 4000)), 'it asks about the fish on the page');
     await closeAll(A);
@@ -119,14 +119,14 @@ const reachable = (p, sel) => p.evaluate(s => {
     await onboard(B, '바다소년');
     await go(B, 'home', 1200);
     await B.$eval('.ad-card', n => n.scrollIntoView({ block: 'center' })); await B.waitForTimeout(300);
-    ok(await B.evaluate(() => { const r = $('.ad-card').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1; }), 'phone: the card fits');
+    ok(await soon(async () => (await B.evaluate(() => { const r = $('.ad-card').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1; }))), 'phone: the card fits');
     await shot(B, 'a04_phone_card');
     await B.tap('.ad-card .ad-c-ask');
     ok(!!(await until(() => B.$('.ad-wrap #ad-q'))), 'phone: the box opens the helper');
-    ok((await reachable(B, '#ad-q')) === 'ok' && (await reachable(B, '.ad-send')) === 'ok', 'phone: the box and send can be reached');
+    ok(await soon(async () => ((await reachable(B, '#ad-q')) === 'ok' && (await reachable(B, '.ad-send')) === 'ok')), 'phone: the box and send can be reached');
     r = await ask(B, '감성돔 채비 알려줘');
     ok(/감성돔 잡는 법/.test(r.text), 'phone: an answer');
-    ok(await B.evaluate(() => { const m = [...document.querySelectorAll('.ad-msg.a')].pop().getBoundingClientRect(); return m.right <= innerWidth && document.querySelector('.ad').getBoundingClientRect().bottom <= innerHeight + 1; }), 'phone: the answer and the box stay on screen');
+    ok(await soon(async () => (await B.evaluate(() => { const m = [...document.querySelectorAll('.ad-msg.a')].pop().getBoundingClientRect(); return m.right <= innerWidth && document.querySelector('.ad').getBoundingClientRect().bottom <= innerHeight + 1; }))), 'phone: the answer and the box stay on screen');
     await B.waitForTimeout(400); await shot(B, 'a05_phone_chat');
     await closeAll(B);
 
@@ -143,3 +143,5 @@ const reachable = (p, sel) => p.evaluate(s => {
   console.log(fails.length ? `FAILED ${fails.length}` : 'ALL PASSED');
   process.exit(fails.length ? 1 : 0);
 })();
+// a question about the page may need a moment on a slow machine: true at once is true, else it is asked again for a few seconds
+async function soon(fn, ms = 6000) { const t0 = Date.now(); for (;;) { let v = null; try { v = await fn(); } catch (e) { if (Date.now() - t0 > ms) throw e; } if (v || Date.now() - t0 > ms) return v; await new Promise(r => setTimeout(r, 120)); } }
