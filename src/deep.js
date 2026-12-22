@@ -26,12 +26,12 @@ const DP_VAR = [ // the rare skins: chance 1 in n, worth
 const DP_GRADE = { C: 1, B: 1.15, A: 1.6, S: 2.6 };
 const dpMult = n => n < 1 ? 0 : Math.pow(2, n - 1);
 // fish that only ever take small bait, however big they grow
-const DP_SOFT = new Set(['mejina', 'aigo', 'konoshiro', 'tilapia', 'bora', 'funa', 'koi', 'nigoi', 'kusauo', 'hakuren', 'kawahagi', 'sayori', 'wakasagi', 'ayu', 'hasu', 'shirogisu', 'mahaze', 'nishin', 'd_mola', 'd_lantern']);
+const DP_SOFT = new Set(['mejina', 'aigo', 'konoshiro', 'tilapia', 'bora', 'funa', 'koi', 'nigoi', 'kusauo', 'hakuren', 'kawahagi', 'sayori', 'wakasagi', 'ayu', 'hasu', 'shirogisu', 'mahaze', 'nishin', 'd_mola', 'd_lantern', 'd_vamp', 'd_barrel', 'd_blob', 'd_seapig', 'd_tripod']);
 const DP_TEMPER = { torpedo: 'rush', tuna: 'rush', jack: 'rush', dorado: 'rush', ribbon: 'rush', pike: 'rush', marlin: 'rush', sail: 'rush', bass: 'rush', snakehead: 'rush', squid: 'rush', porgy: 'wary', trout: 'wary', carp: 'wary', mullet: 'wary' };
 const dpTemper = sp => sp.tmp || DP_TEMPER[sp.sh] || 'curious';
 // how a fish fights: Korean anglers have a word for each
 const DP_FIGHT = { porgy: 'thump', tuna: 'run', torpedo: 'run', jack: 'run', dorado: 'run', marlin: 'run', sail: 'run', bass: 'shake', trout: 'shake', pike: 'shake', snakehead: 'shake', flat: 'heavy', cod: 'heavy', flathead: 'heavy', ray: 'lift', octopus: 'lift', squid: 'pump', cuttle: 'pump', eel: 'twist', catfish: 'twist', ribbon: 'twist', needle: 'buzz', mullet: 'shake', scorpion: 'thump', lion: 'buzz', puffer: 'buzz', file: 'buzz', goby: 'buzz', carp: 'run',
-  dlantern: 'buzz', dmola: 'lift', doar: 'twist', dcoela: 'heavy', dangler: 'heavy', dviper: 'shake', dgulper: 'twist', dsquid: 'pump', ddumbo: 'pump', dhammer: 'run', dshark: 'run', dmegalo: 'heavy', dzzirit: 'shake' };
+  dlantern: 'buzz', dmola: 'lift', doar: 'twist', dcoela: 'heavy', dangler: 'heavy', dviper: 'shake', dgulper: 'twist', dsquid: 'pump', ddumbo: 'pump', dhammer: 'run', dshark: 'run', dmegalo: 'heavy', dzzirit: 'shake', dchim: 'run', disopod: 'buzz', dgoblin: 'run', dbarrel: 'buzz', dvamp: 'pump', dblob: 'heavy', dgrenad: 'shake', dtripod: 'buzz', dseapig: 'heavy', dbigfin: 'pump', damph: 'shake', dsnail: 'buzz', dkraken: 'lift', dimugi: 'twist' };
 function dpFight(sp, cm) { if (sp.id === 'madai') return 'pestle'; if (sp.id === 'ishidai' || sp.id === 'mejina') return 'burst'; const f = DP_FIGHT[sp.sh]; if (f) return f; return cm < 32 ? 'buzz' : cm > 90 ? 'heavy' : 'thump'; }
 // the pull of a hooked fish: calm water, a warning, then a burst. calm/len/gap in seconds; w: how the calm moves; n: knocks in one burst
 const DP_KIND = {

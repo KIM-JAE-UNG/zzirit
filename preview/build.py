@@ -4,7 +4,8 @@ HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(os.path.dirname(
 SC=os.environ.get('FONTS','')
 rd=lambda f: open(R+f,encoding='utf8').read()
 ch=rd('char.js'); i=ch.index('const CH = (() => {'); ch=ch[i:ch.index('\n})();',i)+6]
-js=[open(HERE+'/shim.js',encoding='utf8').read(), rd('i18n-game.js'), rd('fishdb.js'), rd('fishdraw.js'), ch, rd('gl.js'), rd('fish3d.js'), rd('deepfish.js'), rd('deep.js'), rd('deepgl.js'), rd('deepart.js'), rd('deepsnd.js')]
+rg=' '.join(re.findall(r"rg_\w+: \[[^\]]*\],?", rd('i18n.js')))
+js=[open(HERE+'/shim.js',encoding='utf8').read(), 'Object.assign(T, {'+rg.rstrip(',')+'}); const regionName = r => dict(T["rg_"+r]) || r;', rd('i18n-game.js'), rd('fishdb.js'), rd('fishdraw.js'), ch, rd('gl.js'), rd('fish3d.js'), rd('deepfish.js'), rd('deep.js'), rd('deepmeta.js'), rd('deepgl.js'), rd('deepart.js'), rd('deepsnd.js')]
 if os.path.exists(R+'deep2d.js'): js.append(rd('deep2d.js'))
 js+=[rd('deepui.js'), open(HERE+'/boot.js',encoding='utf8').read()]
 lab=len(sys.argv)>2
