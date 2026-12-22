@@ -104,7 +104,7 @@ const F3 = (() => {
     const span = g.xs - g.xp, uAt = x => clamp01((x - g.xp) / span);
     const zAt = (x, y) => { const u = uAt(x), [, a, b] = line(u), c = (a + b) / 2, h = B.half(u), t = Math.max(-.98, Math.min(.98, (y - c) / h)); return B.wide(u) * Math.sqrt(1 - t * t); };
     const ue = at(g.top, p.eyeU), ub = at(g.bot, p.eyeU), er = p.eye * scale * .52, ey = -(ue[1] + (ub[1] - ue[1]) * (sp.sh === 'catfish' || sp.sh === 'flathead' ? .26 : .36));
-    for (const d of [1, -1]) m.ball(ue[0], ey, d * (zAt(ue[0], ey) - er * .38), er * 1.06, er * 1.06, er * .92, (x, y) => s.T(ue[0] + x * er, ey + y * er), { half: true, dir: d, s: B.sOf(ue[0]), n: 6 });
+    for (const d of [1, -1]) m.ball(ue[0], ey, d * (zAt(ue[0], ey) - er * .38), er * 1.06, er * 1.06, er * .92, (x, y) => s.T(ue[0] + x * er, ey + y * er), { half: true, dir: d, s: B.sOf(ue[0]), n: 10 });
     sheet(m, s.box, s.T, B.sOf);
     // breast fins behind the gill cover
     const ug = 1 - p.head * scale / span, gt = at(g.top, ug), gb = at(g.bot, ug), gh = gb[1] - gt[1], px = gt[0] - .018 * scale, py = -(gt[1] + gh * .64), sick = !!p.sickle, big = sp.sh === 'scorpion' || sp.sh === 'lion';
@@ -123,7 +123,7 @@ const F3 = (() => {
     const line = u => { const f = clamp01(u) * 60, i = Math.min(59, Math.floor(f)), t = f - i; return [0, 1, 2].map(k => mixN(L[i][k], L[i + 1][k], t)); };
     const B = ringBody(m, line, o.thick || THICK[sp.sh] || .8, s.T, { x0: s.box[0], x1: s.box[2], n: 40, wf: o.wf, snout: o.snout });
     const zAt = (x, y) => { const u = clamp01((x - line(0)[0]) / (line(1)[0] - line(0)[0])), [, a, b] = line(u), c = (a + b) / 2, h = B.half(u), t = Math.max(-.98, Math.min(.98, (y - c) / h)); return B.wide(u) * Math.sqrt(1 - t * t); };
-    if (o.eye) { const [ex, eyU, er] = o.eye(line); for (const dd of [1, -1]) m.ball(ex, eyU, dd * (zAt(ex, eyU) - er * .38), er * 1.06, er * 1.06, er * .9, (x, y) => s.T(ex + x * er, eyU + y * er), { half: true, dir: dd, s: B.sOf(ex), n: 6 }); }
+    if (o.eye) { const [ex, eyU, er] = o.eye(line); for (const dd of [1, -1]) m.ball(ex, eyU, dd * (zAt(ex, eyU) - er * .38), er * 1.06, er * 1.06, er * .9, (x, y) => s.T(ex + x * er, eyU + y * er), { half: true, dir: dd, s: B.sOf(ex), n: 10 }); }
     sheet(m, s.box, s.T, B.sOf, { n: 32 });
     if (o.fin) { const [fx, fy, fl, fw, fo] = o.fin; fins2(m, [fx, fy, zAt(fx, fy) * .85], fl, fw, s.uvFin, Object.assign({ s: B.sOf(fx), out: .8, sweep: .5, drop: .05 }, fo)); }
     if (o.more) o.more(m, s, B, zAt, line);
