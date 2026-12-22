@@ -2,7 +2,7 @@
 import sys, base64, os
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(os.path.dirname(HERE),'src','')
 SC=os.environ.get('FONTS',''); rd=lambda f: open(R+f,encoding='utf8').read()
-js=[open(HERE+'/shim.js',encoding='utf8').read()]+[rd(f) for f in ['i18n-rush.js','i18n-zz.js','fishdb.js','fishdraw.js','gl.js','fish3d.js','deepfish.js','toon.js','city.js','rushgl.js','rush.js','rushkits.js','rushboss.js','zzdata.js','zzgrow.js','heroes.js','forms.js','rushview.js','bossview.js','rival.js','rnet.js','rushsnd.js','zzkit.js','zzhud.js','zztabs.js','zzscene.js','zzshare.js','zznet.js','zzmode.js','zzmain.js']]+['window.PG = ZZ.mount(document.getElementById("app"), window.ZZ_OPT || {});']
+js=[open(HERE+'/shim.js',encoding='utf8').read()]+[rd(f) for f in ['i18n-rush.js','i18n-zz.js','fishdb.js','fishdraw.js','gl.js','fish3d.js','deepfish.js','toon.js','places.js','city.js','rushgl.js','rush.js','rushkits.js','rushboss.js','zzdata.js','zzgrow.js','heroes.js','forms.js','rushview.js','bossview.js','rival.js','rnet.js','rushsnd.js','zzkit.js','zzhud.js','zztabs.js','zzscene.js','zzshare.js','zznet.js','zzmode.js','zzmain.js']]+['window.PG = ZZ.mount(document.getElementById("app"), window.ZZ_OPT || {});']
 lab=len(sys.argv)>2; font=''
 if lab:
   F=SC+'/fonts/node_modules/@fontsource/'

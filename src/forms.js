@@ -63,6 +63,7 @@
   const kitOf = id => typeof ZD !== 'undefined' ? ZD.kit(id) : 'train';
   TOON.setForm((id, n, q) => {
     if (n === 9) return Object.assign({}, TOON.model(id, q), { gold: 1, glow: [1, .93, .3], eye: [1, .98, .7] }); // of gold
+    if (n >= 12 && n <= 15) { const g = [[.5, .95, 1.3], [1.5, .16, .40], [.72, 1.5, .25], [1.5, 1.3, .32]][n - 12]; return Object.assign({}, TOON.model(id, q), { dye: n - 10, glow: g, eye: g.map(x => Math.min(1.2, x * .8 + .2)) }); } // of another sea
     const own = TOON.HERO[id], kit = own ? id.replace(/\d$/, '') : kitOf(id); if (own) { const r = Object.assign({}, TOON.model(id, q)); r.aw = n >= 4 ? 1 : 0; r.glow = rgb(GLOW[kit] || '#3BE7FF'); return r; }
     if (n === 1) return young(id, q); if (n === 2) return neon(id, q, kit); const r = grown(id, q, kit); if (n >= 4) r.aw = 1; return r;
   }); TOON.GLOW = GLOW;
