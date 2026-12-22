@@ -1229,7 +1229,7 @@ const WN_ITEMS = [
   ['2026-12-07a', 'knot', 'wn_kn'], ['2026-12-07a', 'sparkle', 'wn_knad'],
   ['2026-12-22a', 'bolt', 'wn_game'], ['2026-12-22a', 'camera', 'wn_card'], ['2026-12-22a', 'swords', 'wn_gduel'], ['2026-12-22a', 'moon', 'wn_neon'],
   ['2026-12-22b', 'camera', 'wn_photo'], ['2026-12-22b', 'fish', 'wn_fam'],
-  ['2026-12-23a', 'map', 'wn_sea']
+  ['2026-12-23a', 'map', 'wn_sea'], ['2026-12-23a', 'chat', 'wn_talk']
 ];
 // updates that changed so much that nothing older is told next to them
 const WN_ALONE = new Set(['2026-12-22a']);
@@ -1237,7 +1237,7 @@ const WN_ALONE = new Set(['2026-12-22a']);
 const WN_NEED = { wn_tf: 'TF', wn_club: 'TF', wn_trip: 'TP', wn_duel: 'DL', wn_brawl: 'BW' };
 const wnOff = () => { const o = { TF: typeof TF !== 'undefined' && TF.off, TP: typeof TP !== 'undefined' && TP.off, DL: typeof DL !== 'undefined' && DL.off, BW: typeof BW !== 'undefined' && BW.off }; return Object.keys(WN_NEED).filter(k => o[WN_NEED[k]]); };
 // the new look already says the fish were redrawn
-const WN_PART = { wn_fish: 'wn_look', wn_card: 'wn_photo', wn_neon: 'wn_sea' };
+const WN_PART = { wn_fish: 'wn_look', wn_card: 'wn_photo', wn_neon: 'wn_sea', wn_talk: 'wn_game' };
 function maybeWhatsNew(tries = 0) {
   if (window.APP_RT !== 'web' || tries > 6) return;
   const held = (lsGet('wnHold', []) || []).filter(k => WN_NEED[k]);

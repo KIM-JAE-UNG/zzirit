@@ -427,8 +427,8 @@ const AI_NOFISH = { fish_visible: false, candidates: [], other_en: '', other_sci
   const WN4 = ['찌릿이 게임이 됐어요', '3 대 3 결투와 새 랭킹', '바다가 여덟 곳으로', '내 사진이 물고기로 변신', '식구 모으기와 성장 기록'];
   for (const seen of ['2026-11-07b', '2026-11-12a', '2026-11-20a', '2026-11-24a', '2026-11-26a', '2026-11-29a', '2026-12-01a', '2026-12-04a', '2026-12-06a', '2026-12-07a'])
     ok(await wnSeen(seen, WN4, ['전설의 괴어 레이드', '나의 낚시 결산', '도감 세트와 칭호', '바다 땅따먹기', '찌릿 듀얼', '찌릿 난투전', '찌릿 아쿠아리움', '오늘의 물고기 퀴즈', '찌릿 매듭 교실']), 'after ' + seen + ': the game and what came with it');
-  ok(await wnSeen('2026-12-22b', ['바다가 여덟 곳으로'], ['찌릿이 게임이 됐어요', '내 사진이 물고기로 변신']), 'who has seen the second one: only the eight seas');
-  ok(await wnSeen('2026-12-22a', ['바다가 여덟 곳으로', '내 사진이 물고기로 변신', '식구 모으기와 성장 기록'], ['찌릿이 게임이 됐어요', '찌릿 매듭 교실']), 'who has seen the big one: only what came after it');
+  ok(await wnSeen('2026-12-22b', ['바다가 여덟 곳으로', '물고기가 말을 해요'], ['찌릿이 게임이 됐어요', '내 사진이 물고기로 변신']), 'who has seen the second one: only the third');
+  ok(await wnSeen('2026-12-22a', ['바다가 여덟 곳으로', '물고기가 말을 해요', '내 사진이 물고기로 변신', '식구 모으기와 성장 기록'], ['찌릿이 게임이 됐어요', '찌릿 매듭 교실']), 'who has seen the big one: only what came after it');
   // a server update that is not in yet: its line waits, the rest show now; once it is in, only that line comes
   await W.evaluate(() => openWhatsNew('someid', '2026-12-03a', { off: ['wn_brawl'] })); await W.waitForTimeout(500);
   ok(await W.$eval('.wn', n => !/찌릿 난투전/.test(n.textContent) && /찌릿이 게임이 됐어요/.test(n.textContent)).catch(() => false), 'a line whose server update is missing waits');
