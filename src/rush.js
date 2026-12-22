@@ -132,6 +132,8 @@ class Rush {
     else if (g.k === 6) for (const e of L()) { this.hit(e, 3 * f, o({ ang: -1.57, kb: 0, st: 3.4, pw: 1.2, bal: 24 })); if (!e.dead) { still(e, 3.4); e.mark = 3.6; } } // nobody moves, and every blow goes deeper
     else { this.ring(x, y, 4.8, 8 * f, o({ kb: 12, st: .9, pw: 1.7, bal: 14 })); for (let i = 0; i < 10; i++) this.S.push({ me: 1, x, y, vx: Math.cos(i * .63) * 10, vy: Math.sin(i * .63) * 10, r: .3, life: 2.4, mul: 1.7 * f, home: 1, k: 'miss', n: this.uid++ }); this.stop = .1; }
   }
+  /* the float I wear swims along, and now and then it strikes by itself: more of them at once the higher it is */
+  floatZap() { const n = this.md.fl, h = this.h, L = this.E.filter(e => !e.dead && !e.hide && e.st !== 'in' && e.ai !== 'flee' && e.ai !== 'shoal' && Math.hypot(e.x - h.x, e.y - h.y) < 7.5).sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y)).slice(0, 1 + Math.floor(n / 4)); if (!L.length) { this.flT = .4; return; } this.flT = Math.max(2.2, 4.6 - .12 * n); this.emit('flzap', { n, L: L.map(e => [e.x, e.y]), x: h.x, y: h.y }); for (const e of L) this.hit(e, 1 + .18 * n, { sk: 1, ang: Math.atan2(e.y - h.y - 1.3, e.x - h.x), kb: 2, st: .35, soft: 1, noBolt: 1, bal: 3 }); }
   shoalOut(got) { const q = this.sh; if (!q) return; q.k += got; if (--q.left <= 0) { this.sh = null; this.emit('shoalend', { got: q.k, n: q.n }); } }
   // how far I may swim now: to the gates of the room, or on to the next one
   get lo() { const r = this.room; return r.st === 'on' || this.farm ? r.x0 + .5 : (this.rm ? this.rooms[this.rm - 1].x0 + .5 : r.x0 + .5); } get hi() { const r = this.room; return r.x1 - .5; }
@@ -142,6 +144,7 @@ class Rush {
     for (let i = 0; i < this.Q.length; i++) { const q = this.Q[i]; q.t -= dt; if (q.t <= 0) { this.Q.splice(i, 1); q.f(); i = -1; if (this.Q.length > 400) this.Q.length = 0; } }
     if (this.coT > 0 && (this.coT -= dt) <= 0) { if (this.combo >= 10) this.emit('drop', { c: this.combo }); this.combo = 0; this.coB = 0; } if (this.kT > 0 && (this.kT -= dt) <= 0) this.kc = 0; if (this.dash < this.dashM) { this.dT += dt; if (this.dT > 1.15) { this.dT = 0; this.dash++; } }
     for (const m of this.me) { if (m.cq > 0) m.cq -= dt; if (m.cw > 0) m.cw -= dt; if (m.ct > 0) m.ct -= dt; if (m.inv > 0) m.inv -= dt; } if (this.has('storm') && this.room.st === 'on' && !this.down && (this.stT += dt) > 2.2) { this.stT = 0; const L = this.E.filter(e => !e.dead && !e.hide && e.st !== 'in').sort(() => this.R() - .5).slice(0, 4); for (const e of L) { this.emit('thunder', { x: e.x, y: e.y }); this.ring(e.x, e.y, 1.1, 2.4, { sk: 1, kb: 2, echo: 1, soft: 1 }); } }
+    if (this.md.fl > 0 && !this.o.net && this.room.st === 'on' && !this.down && (this.flT = (this.flT == null ? 1.6 : this.flT) - dt) <= 0) this.floatZap();
     if (this.fever > 0 && (this.fever -= dt) <= 0) this.emit('feverend'); if (this.md.regen && !this.down) for (const m of this.me) if (!m.ko && m.hp < m.hpM) m.hp = Math.min(m.hpM, m.hp + m.hpM * this.md.regen * dt); if (!this.down) { this.hero(dt * (1 + this.md.spd * .5) * (this.fever > 0 ? 1.22 : 1), dt); this.fields(dt, fd); this.shots(dt, fd); } this.foes(fd, dt); this.zones(fd); this.drops(dt); this.flow(dt);
   }
   hero(dt) {

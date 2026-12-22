@@ -307,8 +307,7 @@ async function until(fn, ms = 6000, step = 150) { const t0 = Date.now(); let v; 
     // leaving the page takes the angler off the water
     await go(A, 'home', 800); await go(B, 'home', 600);
     ok(/지금 바다에 찌를/.test(await A.$eval('.lt', n => n.textContent)) && !!(await until(() => A.$$eval('.lt-feed li', ns => ns.length >= 1), 5000)), 'home: the door to the live sea shows the latest catch');
-    d = await dump();
-    ok(!Object.values(d.RT).some(keys => keys.length), 'live: nobody left in the rooms');
+    ok(!!(await until(async () => { d = await dump(); return !Object.values(d.RT).some(keys => keys.length); }, 8000)), 'live: nobody left in the rooms');
     logs.push('  realtime messages sent: ' + d.RTSTATS.sent + ', delivered: ' + d.RTSTATS.delivered);
 
     /* ---------- the board: my posts, editing a comment, the operator deleting for good ---------- */
