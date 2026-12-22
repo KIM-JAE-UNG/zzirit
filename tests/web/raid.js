@@ -211,7 +211,7 @@ async function until(fn, ms = 6000, step = 80) { const t0 = Date.now(); let v; w
     await A.evaluate(() => rcGo(RC.slides.length - 1)); await A.waitForTimeout(800);
     ok(await A.$eval('.rc-sum', n => /전설 사냥꾼|대물 헌터/.test(n.textContent) && /괴어사냥꾼/.test(n.textContent) && /4/.test(n.textContent)).catch(() => false), 'the last slide sums it up');
     await shot(A, 'r12_recap_end');
-    await A.click('[data-rcshare]'); await A.waitForTimeout(1600);
+    await A.click('[data-rcshare]'); for (let i = 0; i < 60 && !(await A.$eval('.share-card img', n => n.naturalWidth > 0).catch(() => false)); i++) await A.waitForTimeout(150); // drawing takes longer on a busy machine
     ok(await A.$eval('.share-card img', n => n.naturalWidth === 1080 && n.naturalHeight === 1920).catch(() => false), 'the recap picture is story-sized');
     await A.evaluate(() => { document.querySelectorAll('.modal-wrap').forEach(m => m.remove()); });
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);
