@@ -1,0 +1,4 @@
+// reads one of the CC0 "MHP1" data files: header (JSON) and its arrays
+const fs = require('fs'), z = require('zlib');
+exports.read = f => { const b = z.gunzipSync(fs.readFileSync(f)); if (b.slice(0, 4).toString('latin1') !== 'MHP1') throw new Error('not a pack'); const n = b.readUInt32LE(4), h = JSON.parse(b.slice(8, 8 + n).toString('utf8')); let base = 8 + n; const T = { Uint32Array, Int32Array, Float32Array, Uint16Array, Int16Array, Uint8Array, Int8Array }; const o = { meta: h.meta, hdr: h, arr: {} }; for (const a of h.arrays) { const C = T[a.type]; if (!C) throw new Error('type ' + a.type); o.arr[a.name] = { off: a.offset, C, len: a.length, raw: a }; } o.base = base; o.buf = b; return o; };
+exports.get = (o, k, base = o.base) => { const a = o.arr[k], s = a.C.BYTES_PER_ELEMENT, st = base + a.off, c = Buffer.alloc(a.len * s); o.buf.copy(c, 0, st, st + a.len * s); return new a.C(c.buffer, c.byteOffset, a.len); };
