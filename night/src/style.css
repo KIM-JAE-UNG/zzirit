@@ -81,7 +81,7 @@ svg{display:block;width:100%;height:100%;fill:currentColor;stroke:currentColor;s
 .pips i.on{color:#fff;filter:drop-shadow(0 0 6px var(--cy))}
 .act,.dg{border-radius:50%;opacity:0;pointer-events:none;transition:opacity .4s,transform .12s;touch-action:none}
 .act.on,.dg.on{opacity:1;pointer-events:auto}
-.act{right:max(22px,var(--sr));bottom:calc(var(--sb) + 30px);width:96px;height:96px;padding:27px;background:rgba(10,24,48,.50);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1.5px rgba(150,220,255,.55),0 0 34px rgba(60,170,255,.30)}
+.act{right:max(22px,var(--sr));bottom:calc(var(--sb) + 30px);width:96px;height:96px;padding:27px;background:rgba(10,24,48,.58);box-shadow:inset 0 0 0 1.5px rgba(150,220,255,.55),0 0 34px rgba(60,170,255,.30)}
 .act.dn{transform:scale(.92)}
 .act.ch{box-shadow:inset 0 0 0 2px #dff6ff,0 0 44px rgba(95,216,255,.95)}
 .act>svg:last-child{color:#eaf8ff}
