@@ -3,6 +3,8 @@
 - `src/` 게임 코드. 외부 엔진 없이 WebGL2로 직접 그립니다.
 - `data/` 낚시꾼 몸·옷(`hero.bin`, `hero.json`)과 옷감 그림(`tex/`).
 - `tools/` 위 자료를 만드는 도구.
+- `build.py` 한 페이지로 묶기. `--split` 을 붙이면 옷 그림은 `data/tex/` 에 따로 두고 입을 때만 받습니다.
+- `tests/play.cjs` 로봇이 던지기부터 이기기까지 해 보는 점검. `NODE_PATH=$(npm root -g) node night/tests/play.cjs`
 
 ## 바탕 자료
 낚시꾼의 몸, 얼굴, 머리카락, 기본 옷 모양, 피부 그림은 **MakeHuman** 자료에서 왔습니다 (CC0 1.0, 누구나 자유롭게 사용 가능).
