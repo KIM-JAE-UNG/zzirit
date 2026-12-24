@@ -2,6 +2,7 @@ words
 places
 ground
 walls
+grass
 props
 land
 bridge
@@ -12,6 +13,8 @@ fx
 fight
 traffic
 trail
+school
+stone
 nation
 ui
 game
