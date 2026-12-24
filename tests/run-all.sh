@@ -87,6 +87,7 @@ echo "== 찌릿 물고기 퀴즈, the helper's weather"; node web/quiz.js > out-
 kill $WS 2>/dev/null; sleep 0.3; node web/server.js > out-web-server.log 2>&1 & WS=$!
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8768/index.html && break; sleep 0.3; done
 echo "== 찌릿 매듭 교실"; node web/knot.js > out-knot.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-knot.txt; grep -q 'ALL PASSED' out-knot.txt || fail=1
-mkdir -p out && mv -f out-play.txt out-knot.txt out-quiz.txt out-aquarium.txt out-advisor.txt out-brawl.txt out-duel.txt out-windmap.txt out-trip.txt out-web.txt out-claude.txt out-phone.txt out-live.txt out-shop.txt out-raid.txt out-planner.txt out-gyotaku.txt out-journey.txt out-turf.txt out/ 2>/dev/null
+echo "== the new 찌릿 on the real map (play/)"; node play/run.js > out-newplay.txt 2>&1; grep -E '✗|CRASH|PAGEERROR|ALL PASSED|FAILED' out-newplay.txt; grep -q 'ALL PASSED' out-newplay.txt || fail=1
+mkdir -p out && mv -f out-newplay.txt out-play.txt out-knot.txt out-quiz.txt out-aquarium.txt out-advisor.txt out-brawl.txt out-duel.txt out-windmap.txt out-trip.txt out-web.txt out-claude.txt out-phone.txt out-live.txt out-shop.txt out-raid.txt out-planner.txt out-gyotaku.txt out-journey.txt out-turf.txt out/ 2>/dev/null
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED (details in tests/out/)"
 exit $fail
