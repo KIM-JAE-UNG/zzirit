@@ -26,6 +26,8 @@ def main():
     page = rd(K + 'page.html').replace('/*CSS*/', rd(K + 'style.css')).replace('%V%', h)
     open(out + '/index.html', 'w', encoding='utf-8').write(page); open(out + '/play.js', 'w', encoding='utf-8').write(code)
     for f in ('hero.json', 'hero.bin', 'crowd.json', 'crowd.bin'): shutil.copyfile(R + '/night/data/' + f, out + '/data/' + f)
-    for f in os.listdir(R + '/night/data/tex'): shutil.copyfile(R + '/night/data/tex/' + f, out + '/data/tex/' + f)
+    for f in os.listdir(R + '/night/data/tex'):
+        if f.startswith('d_'): continue  # (pictures of the older game's dungeons)
+        shutil.copyfile(R + '/night/data/tex/' + f, out + '/data/tex/' + f)
     print(out, round((len(page.encode()) + len(code.encode())) / 1e6, 2), 'MB', h)
 main()
