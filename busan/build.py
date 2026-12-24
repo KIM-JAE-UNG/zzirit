@@ -4,7 +4,7 @@
 The engine, the hero, his clothes, the rod and the serpent come from night/."""
 import base64, json, os, sys
 D = os.path.dirname(os.path.abspath(__file__)); N = os.path.dirname(D) + '/night'; rd = lambda p: open(p, encoding='utf-8').read()
-JS = [N + '/src/' + n for n in ('gl', 'shade', 'post', 'hero', 'look')] + [D + '/src/' + n for n in ('map', 'place', 'town', 'sea')] + [N + '/src/' + n for n in ('beast', 'rod')] + [D + '/src/' + n for n in ('ride', 'fishes', 'view', 'open', 'cars', 'imugi', 'play', 'snd', 'ui', 'main')]
+JS = [N + '/src/' + n for n in ('gl', 'shade', 'post', 'hero', 'look')] + [D + '/src/' + n for n in ('map', 'place', 'town', 'sea')] + [N + '/src/' + n for n in ('beast', 'rod')] + [D + '/src/' + n for n in ('ride', 'folk', 'fishes', 'floats', 'view', 'open', 'cars', 'imugi', 'play', 'snd', 'ui', 'main')]
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 pack = {'hero.json': json.loads(rd(N + '/data/hero.json')), 'hero.bin': b64(N + '/data/hero.bin')}
 split = '--split' in sys.argv; args = [a for a in sys.argv[1:] if not a.startswith('--')]
