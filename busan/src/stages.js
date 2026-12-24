@@ -1,8 +1,8 @@
 /* ===== 찌릿 부산 — the dungeons on the map of Busan, and how hard each night is. Every one beaten gives a star ===== */
 const STAGES = [
   { id: 'gw', n: ['광안리', 'Gwangalli', '広安里', '广安里'], d: ['불빛 다리와 바닷가 거리', 'The lit bridge and the beach street', '光る橋と海辺の通り', '灯光大桥与海滨街'], at: [225, 80], need: 0, k: 1, big: ['chamdom', 'doldom', 'gamseong'], mix: [1, 1, 1, 0] },
-  { id: 'hu', n: ['해운대', 'Haeundae', '海雲台', '海云台'], d: ['높은 빌딩 숲과 하늘 열차길', 'Towers and the sky train track', '高層ビル群と空の線路', '高楼与空中列车道'], at: [288, 62], need: 1, k: 1.35, big: ['godeungeo', 'chamdom', 'doldom'], mix: [1, 0, 1, 0], soon: true },
-  { id: 'hr', n: ['하리항', 'Hari Port', '下里港', '下里港'], d: ['등대와 고깃배, 언덕 마을', 'Lighthouses, boats and a hill village', '灯台と漁船、丘の村', '灯塔、渔船与山坡村'], at: [186, 178], need: 3, k: 1.8, big: ['gamseong', 'godeungeo', 'chamdom'], mix: [1, 3, 1, 3], soon: true }
+  { id: 'hu', n: ['해운대', 'Haeundae', '海雲台', '海云台'], d: ['높은 빌딩 숲과 하늘 열차길', 'Towers and the sky train track', '高層ビル群と空の線路', '高楼与空中列车道'], at: [288, 62], need: 1, k: 1.35, big: ['godeungeo', 'chamdom', 'doldom'], mix: [1, 0, 1, 0] },
+  { id: 'hr', n: ['하리항', 'Hari Port', '下里港', '下里港'], d: ['등대와 고깃배, 언덕 마을', 'Lighthouses, boats and a hill village', '灯台と漁船、丘の村', '灯塔、渔船与山坡村'], at: [186, 170], need: 3, k: 1.8, big: ['gamseong', 'godeungeo', 'chamdom'], mix: [1, 3, 1, 3] }
 ], DIFF = [
   { id: 'easy', n: ['쉬움', 'Easy', 'やさしい', '简单'], hp: .72, dm: .62, rate: .72, cnt: .88, boss: .55, sc: 1, cut: .82 },
   { id: 'mid', n: ['중간', 'Normal', 'ふつう', '普通'], hp: 1.30, dm: 1.0, rate: 1.0, cnt: 1, boss: 1.35, sc: 1.6, cut: 1 },
