@@ -1,6 +1,9 @@
 /* ===== 밤 방파제 — how light falls: one set of rules for people, stone, the bridge and the beast ===== */
 const GL_COMMON = `
 uniform vec3 uEye;uniform float uT;uniform vec3 uMoonD,uMoonC,uSkyA,uSkyB,uGndC;uniform vec4 uLp[8];uniform vec4 uLc[8];uniform vec4 uGl;uniform vec3 uGlC;uniform vec3 uFl;uniform vec3 uBmP,uBmD,uBmC;uniform mat4 uSM;uniform sampler2DShadow uShd;uniform vec4 uFog;uniform vec3 uFogA,uFogB;uniform float uStorm;uniform sampler2D uNz;uniform vec3 uRim;
+uniform vec4 uSee;float ign(){return fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))));}
+// things between the lens and him melt away (uSee: where he is, on or off)
+bool thru(vec3 p){if(uSee.w<.5)return false;vec3 d=uSee.xyz-uEye;float q=dot(p-uEye,d)/dot(d,d);if(q<0.||q>.86)return false;float e=length(p-uEye-d*q)/mix(1.5,2.1,q);return e<1.&&ign()>smoothstep(.62,1.,e);}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;return fract(p*(p+p));}float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float shd(vec3 P,vec3 N,float s){vec4 q=uSM*vec4(P+N*(.02+.03*s),1.);vec3 c=q.xyz*.5+.5;if(c.z>1.||c.x<.003||c.y<.003||c.x>.997||c.y>.997)return 1.;c.z-=.0006;vec2 t=vec2(1.1/float(textureSize(uShd,0).x));float a=h21(gl_FragCoord.xy)*6.283;vec2 r=vec2(cos(a),sin(a))*t,u=vec2(-r.y,r.x);return (texture(uShd,vec3(c.xy+r,c.z))+texture(uShd,vec3(c.xy-r,c.z))+texture(uShd,vec3(c.xy+u*1.7,c.z))+texture(uShd,vec3(c.xy-u*1.7,c.z)))*.25;}
 // what a mirror would see at night: sky, moon, a belt of town lights at the horizon, dark sea
