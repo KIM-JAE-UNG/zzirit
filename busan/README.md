@@ -29,9 +29,10 @@ node busan/tests/play.cjs [page.html]         # 폰처럼·PC처럼 열어 손�
 | `src/map.js` | 지도: 해안선, 길, 다리, 집, 바닥 높이, 벽, 시야 |
 | `src/place.js` | 방파제·등대·광안대교 |
 | `src/town.js` | 땅과 길 무늬, 집과 간판(창 안쪽 방까지), 가로등, 야자수 |
+| `src/trim.js` | 집에 달린 것과 앞에 놓인 것: 실외기, 옥상 물탱크, 차양, 횟집 수족관, 전봇대와 전깃줄 |
 | `src/sea.js` | 하늘·바다·비·물보라 |
 | `src/ride.js` | 오토바이·제트스키·차 모양, 몸 동작 |
-| `src/folk.js` | 거리의 사람들 |
+| `src/folk.js` | 거리의 사람 여덟 가지와 몸짓 열 가지 (걷기, 사진, 가리키기, 환호, 앉아서 먹기…) |
 | `src/fishes.js` | 물고기 떼와 비늘 |
 | `src/giant.js` | 큰 물고기: 몸과 공격, 낚아채기 |
 | `src/arms.js` | 저절로 나가는 번개 8가지 |
@@ -47,6 +48,9 @@ node busan/tests/play.cjs [page.html]         # 폰처럼·PC처럼 열어 손�
 | `src/snd.js` | 모든 소리와 음악 (그 자리에서 만들어 냄) |
 | `src/ui.js`, `src/style.css` | 화면 글자·카드·지도·옷장·손가락 조종 |
 | `src/main.js`, `src/page.html` | 여는 곳 |
+
+사람 몸(`night/data/crowd.*`, `night/data/tex/p_*.webp`)은 MakeHuman 자료(CC0)로 만들었다.
+차·유리·비늘·젖은 옷에 비치는 빛은 진짜 주변이다: 매 장면 한 면씩 여섯 면을 작게 그려 둔다 (`view.js`의 `round`).
 
 ## 규칙
 
