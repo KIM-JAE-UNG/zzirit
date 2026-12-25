@@ -144,8 +144,9 @@ const reachable = (p, sel) => p.evaluate(s => {
     await A.click('[data-knsend]');
     const link = await until(() => A.$eval('.qz-sendbox code', n => n.textContent).catch(() => null), 3000);
     ok(!!link && new RegExp('#knot=clinch-\\d+-' + encodeURIComponent('매듭왕').replace(/%/g, '%') + '$').test(link), 'the dare link: only the knot, the time and the nickname (' + link + ')');
+    await until(() => A.$('.modal-wrap.in'), 3000); // (the box listens for Escape once it has come in; a finger is never that quick)
     await A.keyboard.press('Escape'); await A.waitForTimeout(300);
-    ok(await soon(async () => (!!(await A.$('#kn')))), 'Escape closes the link box first');
+    ok(await soon(async () => (!!(await A.$('#kn .kn-res')) && !(await A.$('.modal-wrap.in')))), 'Escape closes the link box first');
     // the picture
     r = await A.evaluate(async () => { const bl = await knBlob(KN.run); const im = await createImageBitmap(bl); return { w: im.width, h: im.height, size: bl.size }; });
     ok(r.w === 1080 && r.h === 1350 && r.size > 20000, `the picture to share is 1080×1350 (${r.size} bytes)`);

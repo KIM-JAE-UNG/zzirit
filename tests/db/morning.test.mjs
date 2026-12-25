@@ -106,7 +106,7 @@ check((await round(plain + ' 06:50')).length === 0 && (await round(plain + ' 09:
   { const rr = await round(nextDay(nextDay(d2)) + ' 07:40'); check(!rr.find(r => r.acct === B && r.items.some(i => i.k === 'rank')), 'switched off: no prize notice (the day\'s prices are random, so only the prize line counts): ' + J(rr)); }
   await rpc(B, `select public.push_prefs_set(true, true, true) p`);
   // a prize from long ago is old news
-  await q(`insert into public.zp_ledger (acct, delta, reason, ref, note, created_at) values ($1, 100, 'prize', 'live:2026-10-05', '3', now() - interval '40 days')`, [C]);
+  await q(`insert into public.zp_ledger (acct, delta, reason, ref, note, created_at) values ($1, 100, 'prize', 'live:2026-10-05', '3', ($2::timestamp at time zone 'Asia/Seoul') - interval '40 days')`, [C, d2 + ' 07:40']); // (40 days before the day the test plays, not before today)
   check(!(await round(nextDay(nextDay(nextDay(d2))) + ' 07:40')).find(r => r.acct === C), 'a prize from weeks ago is not news');
 }
 
