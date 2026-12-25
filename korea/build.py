@@ -4,7 +4,7 @@ The engine, the hero and his clothes come from night/, people, cars and fish fro
 import hashlib, os, shutil, sys
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(D); N, B, K = R + '/night/src/', R + '/busan/src/', D + '/src/'
 rd = lambda p: open(p, encoding='utf-8').read()
-NIGHT = ('gl', 'shade', 'post', 'hero', 'look'); BUSAN = ('place', 'town', 'sea'); LATE = ('ride', 'folk', 'fishes', 'giant', 'num', 'snd')
+NIGHT = ('gl', 'shade', 'post', 'hero', 'look', 'beast'); BUSAN = ('place', 'town', 'sea'); LATE = ('ride', 'folk', 'fishes', 'giant', 'num', 'snd')
 def folk(s):  # people stand on the real ground, which is not flat
     for a, b in (("out(q, q.oy, ", "out(q, q.oy + M.gy(q.x, q.z), "), ("hold(q, q.oy)", "hold(q, q.oy + M.gy(q.x, q.z))"), ("Math.abs(p.y) < 2.4", "Math.abs(p.y - M.gy(p.x, p.z)) < 2.4"), ("p.y < 60, c = f.s", "p.y - M.gy(p.x, p.z) < 60, c = f.s")):
         assert a in s, a
