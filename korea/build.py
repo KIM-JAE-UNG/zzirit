@@ -39,8 +39,13 @@ def cars(s):
     a = 'G.la[z + 12] = c[0]; G.la[z + 13] = c[1]; G.la[z + 14] = c[2];'
     assert a in s
     return s.replace(a, 'const lm = o.lamp ?? 1; G.la[z + 12] = c[0] * lm; G.la[z + 13] = c[1] * lm; G.la[z + 14] = c[2] * lm;')
+def beast(s):  # where he stands on the serpent's neck there is no fin, and the long plumes are short
+    for a, b in (('uniform float uT,uLen;out vec3 vP,vN;out vec3 vS;', 'uniform float uT,uLen,uSit;out vec3 vP,vN;out vec3 vS;'), ('*r*1.02;float w=', '*r*1.02*(uSit<0.?1.:smoothstep(.012,.055,abs(aP.x-uSit)));float w='), ('uniform vec3 uEye,uDrag;uniform float uT;', 'uniform vec3 uEye,uDrag;uniform float uT,uSit;'), ('float L=aI0.w;', 'float L=aI0.w*(uSit<0.?1.:.32);'), ('uGrowl: 0,', 'uGrowl: 0, uSit: B.st.sit ?? -1,')):
+        assert a in s, a
+        s = s.replace(a, b)
+    return s
 def js():
-    P = [{'post': sharp, 'shade': light}.get(n, str)(rd(N + n + '.js').replace('abs(b)>1e-4?', 'abs(b*l)>.002?')) for n in NIGHT] + [rd(D + '/lib/earcut.js'), rd(K + 'kit.js'), rd(K + 'base.js')]
+    P = [{'post': sharp, 'shade': light, 'beast': beast}.get(n, str)(rd(N + n + '.js').replace('abs(b)>1e-4?', 'abs(b*l)>.002?')) for n in NIGHT] + [rd(D + '/lib/earcut.js'), rd(K + 'kit.js'), rd(K + 'base.js')]
     P += [{'sea': sea, 'place': lamps}.get(n, str)(rd(B + n + '.js')).replace('const SEA = -4.3;', 'const SEA = 0;') for n in BUSAN] + [rd(N + 'rod.js')] + [{'folk': folk, 'ride': cars}.get(n, str)(rd(B + n + '.js')) for n in LATE]
     mine = [n for n in rd(D + '/files.txt').split() if n]
     return '\n'.join(P + [rd(K + n + '.js') for n in mine])
