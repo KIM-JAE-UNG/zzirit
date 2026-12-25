@@ -15,6 +15,7 @@ traffic
 trail
 school
 stone
+mini
 nation
 ui
 game
