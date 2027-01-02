@@ -9,7 +9,7 @@ const FOLK = [
   { id: 'n6', n: ['방파제 고수', 'Breakwater master', '防波堤の名人', '防波堤高手'], look: { b: 0, s: 2, h: 3, hc: 6, a: 3, ac: 2, t: 3, tc: 4, l: 1, lc: 2, o: 1, oc: 2, e: 0 }, fish: [51.6, -22.5, -1.62], say: 'grandpa', pull: 1 },
   { id: 'n7', n: ['부두의 미나', 'Mina at the pier', '桟橋のミナ', '码头的米娜'], look: { b: 1, s: 0, h: 4, hc: 5, t: 0, tc: 9, l: 2, lc: 0, o: 0, oc: 1, e: 2 }, fish: [-40.5, -30.4, Math.PI], say: 'mina', pull: 1 },
   { id: 'n8', n: ['캠핑족 도윤', 'Camper Doyun', 'キャンパーのドユン', '露营的道允'], look: { b: 0, s: 1, h: 0, hc: 1, t: 2, tc: 8, l: 1, lc: 12, o: 1, oc: 12, e: 0 }, seatN: 15, say: 'camp', pull: 1 },
-  { id: 'n9', n: ['캠핑족 서아', 'Camper Seoa', 'キャンパーのソア', '露营的瑞雅'], look: { b: 1, s: 0, h: 8, hc: 3, t: 1, tc: 7, l: 1, lc: 0, o: 0, oc: 1, e: 1 }, seatN: 16, say: 'camp2', pull: 1 },
+  { id: 'n9', n: ['캠핑족 서아', 'Camper Seoa', 'キャンパーのソア', '露营的瑞雅'], look: { b: 1, s: 0, h: 5, hc: 3, t: 1, tc: 7, l: 1, lc: 0, o: 0, oc: 1, e: 1 }, seatN: 16, say: 'camp2', pull: 1 },
   { id: 'n10', n: ['퇴근한 준호', 'Junho after work', '仕事帰りのジュノ', '下班的俊浩'], look: { b: 0, s: 1, h: 2, hc: 0, t: 5, tc: 0, l: 3, lc: 0, o: 2, oc: 0, e: 0 }, way: [[-58, 20.5], [34, 20.8], [34, 22.6], [-58, 22.8]], v: 1.35, say: 'walk', pull: 1 },
   { id: 'n11', n: ['달리는 지우', 'Running Jiwoo', 'ランニング中のジウ', '跑步的智友'], look: { b: 1, s: 1, h: 8, hc: 0, a: 5, ac: 1, t: 0, tc: 11, l: 2, lc: 0, o: 0, oc: 11, e: 0 }, way: [[40, 18.9], [-66, 18.7], [-66, 23.6], [40, 23.4]], v: 4.2, say: 'run' },
   { id: 'n12', n: ['관객 하린', 'Listener Harin', '観客のハリン', '听众夏琳'], look: { b: 1, s: 0, h: 6, hc: 7, t: 2, tc: 10, l: 4, lc: 0, o: 1, oc: 0, e: 3 }, at: [-2.3, 18.2, -.45], st: 'clap', say: 'fan', pull: 1 },
