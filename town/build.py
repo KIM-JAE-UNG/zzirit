@@ -19,7 +19,7 @@ def main():
     for a, _, fs in os.walk(D + '/data'):
         b = out + '/data' + a[len(D + '/data'):]; os.makedirs(b, exist_ok=True)
         for f in fs:
-            if not f.endswith(('.json', '.gz', '.bin', '.webp')): continue
+            if not f.endswith(('.json', '.gz', '.webp')): continue
             x, y = a + '/' + f, b + '/' + f
             if not os.path.exists(y) or os.path.getmtime(x) > os.path.getmtime(y) or os.path.getsize(x) != os.path.getsize(y): shutil.copyfile(x, y)
     print(out, h, round(len(code.encode()) / 1024), 'KB')

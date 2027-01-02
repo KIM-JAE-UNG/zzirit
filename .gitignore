@@ -8,3 +8,7 @@ supabase/.temp/
 tests/node_modules/
 tests/out/
 tests/out-*
+# 찌릿 마을: 도구가 다시 만들 수 있는 큰 파일
+town/data/*.bin
+town/tools/paint.json
+town/out/

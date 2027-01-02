@@ -28,6 +28,7 @@ def raster(parts, S=S):
             if not k2.any(): continue
             w = np.stack([l0[k2], l1[k2], l2[k2]], 1).astype(np.float32); r, s = yy[k2].astype(int), xx[k2].astype(int); ix = [a, b, c]; pos[r, s] = w @ P[ix]; nor[r, s] = w @ N[ix]; uv0[r, s] = w @ U0[ix]; arm[r, s] = w @ A[ix]; msk[r, s] = True; pid[r, s] = k
     ix = ndi.distance_transform_edt(~msk, return_distances=False, return_indices=True); g = lambda a: a[ix[0], ix[1]]; pos, nor, uv0, arm, pid = map(g, (pos, nor, uv0, arm, pid)); nor /= np.linalg.norm(nor, axis=2, keepdims=True) + 1e-9
+    b = lambda a: ndi.gaussian_filter(a, 7 * S / 1024); arm = b(arm * msk) / np.maximum(b(msk.astype(np.float32)), 1e-3) * msk + arm * ~msk # where a sleeve begins is a smooth line
     return dict(p=pos, n=nor, u=uv0, arm=arm, m=msk, S=S, id=pid, near=ndi.distance_transform_edt(~msk) < 10)
 rs = np.random.RandomState(7); H3 = rs.rand(64, 64, 64).astype(np.float32)
 def noise(p):
