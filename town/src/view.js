@@ -1,0 +1,22 @@
+/* ===== 찌릿 마을 — the eye: shadows, the mirror of the sea, the picture, the last polish ===== */
+function View(cv) {
+  const X = GLX(cv); if (!X) return null; const gl = X.gl, E = { X, W: 0, H: 0, night: 0, flash: 0, rings: new Float32Array(40), q: 1 }; let B = null, RF = null, scale = 1; const nz = noiseTex(X), land = Land(X), far = Far(X), signs = Signs(X, land), fx = Fx(X), post = Post(X), SS = X.shadow(2048), SD = X.shadow(1024); E.land = land; E.fx = fx; E.signs = signs;
+  const MD = V.norm([-.48, .74, .30]); let ready = false; const ssVP = M4.mul(M4.ortho(150, 116, 1, 200), M4.look([-12 + MD[0] * 90, MD[1] * 90, -4 + MD[2] * 90], [-12, 0, -4])), cam = E.cam = { eye: [0, 5, 24], at: [0, 2, 0], fov: 1.0 };
+  E.size = (w, h, s) => { scale = s || scale; const W = Math.max(2, Math.round(w * scale)), H = Math.max(2, Math.round(h * scale)); E.W = W; E.H = H; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } if (B) B.free(); if (RF) RF.free(); B = X.fbo(W, H, { depth: true, msaa: 4 }); RF = X.fbo(Math.round(W * .5), Math.round(H * .5), { depth: true }); post.size(W, H); };
+  const depth = (S, VP, f) => { gl.bindFramebuffer(gl.FRAMEBUFFER, S.f); gl.viewport(0, 0, S.s, S.s); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.colorMask(false, false, false, false); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); f(VP); gl.disable(gl.POLYGON_OFFSET_FILL); gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
+  E.ring = (x, z, k) => { let j = 0, b = 9; for (let i = 0; i < 10; i++) if (E.rings[i * 4 + 3] < b) { b = E.rings[i * 4 + 3]; j = i; } E.rings.set([x, z, .1, k], j * 4); };
+  /* where a place in the world is on the page: 0…1, and how far; null when behind */
+  E.on = p => { const m = E.VP; if (!m) return null; const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; if (w < .2) return null; return [.5 + .5 * (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, .5 - .5 * (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w, w]; };
+  E.tick = dt => { for (let i = 0; i < 10; i++) if (E.rings[i * 4 + 3] > 0) { E.rings[i * 4 + 2] += dt * 1.9; E.rings[i * 4 + 3] = Math.max(0, E.rings[i * 4 + 3] - dt * .55); } fx.step(dt); E.flash *= Math.exp(-5 * dt); if (E.flash < .01) E.flash = 0; };
+  E.frame = (t, dt, o = {}) => {
+    X.frames++; const asp = E.W / E.H, VP = M4.mul(M4.persp(cam.fov, asp, .2, 950), M4.look(cam.eye, cam.at)), IV = M4.inv(VP); E.VP = VP; const fw = V.norm(V.sub(cam.at, cam.eye)), rt = V.norm(V.cross(fw, [0, 1, 0])), up = V.cross(rt, fw);
+    if (!ready) { depth(SS, ssVP, v => land.depth(v, 0)); ready = true; } const c = o.focus || [0, 2, 10], sdVP = M4.mul(M4.ortho(26, 26, 1, 70), M4.look([c[0] + MD[0] * 34, c[1] + MD[1] * 34, c[2] + MD[2] * 34], c)); depth(SD, sdVP, v => o.depth && o.depth(v));
+    const F0 = land.fire, U = E.U = { uVP: VP, uIVP: IV, uEye: cam.eye, uT: t, uRes: [E.W, E.H], uNz: nz, uLit: land.light, uShS: SS.t, uShD: SD.t, uSS: ssVP, uSD: sdVP, uFire: [F0[0], beachY(F0[0], F0[1]) + .9, F0[1], .85 + .25 * Math.sin(t * 9) * Math.sin(t * 5.3) + .1 * Math.sin(t * 23)], uNight: E.night, uFlash: E.flash, uRt: rt, uUp: up };
+    fx.reset(); if (o.lights) o.lights(fx, t, dt); for (const g of land.glow) { const d = Math.hypot(g.x - cam.eye[0], g.y - cam.eye[1], g.z - cam.eye[2]); if (d > 260 && g.s < 3) continue; fx.dot(0, g.x, g.y, g.z, g.s * (1 + Math.min(1.2, d * .006)), g.c, g.k * Math.min(1, d * .25)); } const nd = fx.n;
+    /* the mirror */
+    const wet = cam.eye[1] < 60; if (wet) { const MV = M4.mul(VP, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])), UR = Object.assign({}, U, { uVP: MV, uRes: [RF.w, RF.h], uUp: [up[0], -up[1], up[2]], uRt: [rt[0], -rt[1], rt[2]] }), clip = [0, 1, 0, .04]; RF.bind(); gl.clear(gl.DEPTH_BUFFER_BIT); far.sky(UR, true); land.draw(UR, t, { clip }); signs.draw(UR, clip); if (o.cast) o.cast(UR, clip, true); fx.flush(UR, clip, nd); RF.done(); }
+    B.bind(); gl.clear(gl.DEPTH_BUFFER_BIT); far.sky(U); land.draw(U, t, { me: E.me }); if (o.cast) o.cast(U, null, false); far.sea(U, { ref: wet ? RF.t : null, shoal: land.shoal, rings: E.rings }); if (o.over) o.over(U); signs.draw(U); fx.flush(U); if (o.last) o.last(U); B.done();
+    post.run(B, { w: E.W, h: E.H, t, ex: o.ex ?? 1.06, th: 1.0, bk: .17, sat: 1.12, vg: .42, ca: .004, pw: 1.14, fade: o.fade ?? 1 });
+  };
+  return E;
+}

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>찌릿 마을</title>
+<meta name="description" content="광안리의 저녁, 접속한 사람들과 같이 걷고 낚시하는 마을"><meta name="theme-color" content="#0b1438"><meta property="og:title" content="찌릿 마을"><meta property="og:description" content="광안리의 저녁, 같이 낚시하는 마을"><meta property="og:image" content="https://kim-jae-ung.github.io/zzirit/town/og.jpg"><link rel="icon" href="../favicon.png"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans+KR:wght@500;600&display=swap" rel="stylesheet">
+<style>/*CSS*/</style></head><body><div id="app" style="position:fixed;inset:0"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" defer></script>
+<script src="town.js?v=%V%" defer></script>
+<script>addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search),m=q.get('net');/* the name somebody already has in the app on this phone */let n='';try{n=JSON.parse(localStorage.getItem('eosin.profile')||'null')?.nick||''}catch(e){}Town(document.getElementById('app'),{name:n,scale:+q.get('s')||0,quiet:q.has('q'),shift:+q.get('t')||0,net:{mode:m==='local'?'local':m==='solo'?'solo':'live',url:'%URL%',key:'%KEY%'}}).then(g=>{window.__town=g})})</script>
+</body></html>
