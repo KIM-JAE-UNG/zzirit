@@ -5,7 +5,7 @@ import hashlib, os, shutil, sys
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(D); S = D + '/src/'
 rd = lambda p: open(p, encoding='utf-8').read()
 URL, KEY = 'https://tnvzckfssjocgtmlxkii.supabase.co', 'sb_publishable_boTFYfsXMus91z3d6JpNvA_ffnrQvXk'  # both are public
-FILES = ('base', 'post', 'fish', 'light', 'far', 'land', 'signs', 'fx', 'view', 'gait', 'who', 'crowd', 'school', 'words', 'town', 'folk', 'net', 'stage', 'snd', 'ui', 'main')
+FILES = ('base', 'post', 'fish', 'light', 'far', 'land', 'signs', 'fx', 'view', 'gait', 'who', 'crowd', 'school', 'words', 'town', 'folk', 'quest', 'net', 'stage', 'snd', 'ui', 'ui2', 'main')
 def js():
     return '\n'.join([rd(R + '/night/src/gl.js')] + ['\n'.join(l for l in rd(S + f + '.js').split('\n') if not l.startswith("if (typeof module")) for f in FILES])
 def main():
